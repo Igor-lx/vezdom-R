@@ -1,0 +1,21 @@
+.item {
+  border-bottom: 1px solid var(--line);
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--control);
+    font-weight: var(--strong);
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  &[open] svg {
+    transform: rotate(180deg);
+  }
+  > div {
+    padding-block: var(--space-2) var(--space-4);
+  }
+}

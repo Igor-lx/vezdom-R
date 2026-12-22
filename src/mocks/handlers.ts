@@ -1,0 +1,59 @@
+import { http, HttpResponse, delay } from "msw";
+import { isLanguage } from "@/shared/config/routes";
+import { sessionFor, companies, bookings } from "./data/scenarios";
+import { store, requestSchema } from "./store";
+
+async function simulate() {
+  const { delay: ms, mode } = store.get();
+  if (ms) await delay(ms);
+  if (mode === "offline") return HttpResponse.error();
+  if (mode === "error" || mode === "forbidden")
+    return HttpResponse.json({ error: mode }, { status: mode === "error" ? 500 : 403 });
+}
+function list<T extends { id: string }>(records: T[]) {
+  const { mode } = store.get();
+  if (mode === "empty") return [];
+  if (mode !== "many" || !records.length) return records;
+  return Array.from({ length: 30 }, (_, i) => ({
+    ...records[i % records.length],
+    id: "BULK-" + (i + 1),
+  }));
+}
+export const handlers = [
+  http.get("/api/cabinets", ({ request }) => {
+    const lang = new URL(request.url).searchParams.get("lang");
+    return HttpResponse.json(sessionFor(store.get().profile, isLanguage(lang) ? lang : "ru"));
+  }),
+  http.post("/api/portal/logout", () => {
+    store.update({ profile: "guest" });
+    return HttpResponse.json({ ok: true });
+  }),
+  http.get(
+    "/api/portal/requests",
+    async () => (await simulate()) ?? HttpResponse.json({ requests: list(store.requests()) }),
+  ),
+  http.get(
+    "/api/rentals/companies",
+    async () => (await simulate()) ?? HttpResponse.json({ companies: list(companies) }),
+  ),
+  http.get(
+    "/api/rentals/mine",
+    async () =>
+      (await simulate()) ??
+      HttpResponse.json({ bookings: list(store.get().profile === "guest" ? [] : bookings) }),
+  ),
+  http.post("/api/service-requests", async ({ request }) => {
+    const scenario = store.get();
+    const error = await simulate();
+    if (error) return error;
+    const body = requestSchema.safeParse(await request.json().catch(() => null));
+    if (!body.success) return HttpResponse.json({ error: "invalid_request" }, { status: 400 });
+    // Never assign a delayed request to another user after a scenario change or reset.
+    if (scenario !== store.get()) return HttpResponse.json({error:"scenario_changed"},{status:409})
+    const id = store.create(body.data);
+    return id
+      ? HttpResponse.json({ id, demo: true }, { status: 201 })
+      : HttpResponse.json({ error: "key_conflict" }, { status: 409 });
+  }),
+  http.all("/api/*", () => HttpResponse.json({ error: "mock_not_implemented" }, { status: 501 })),
+];

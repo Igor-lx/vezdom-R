@@ -1,0 +1,10 @@
+.link {
+  color: var(--primary);
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:active {
+    text-decoration-thickness: 2px;
+  }
+}

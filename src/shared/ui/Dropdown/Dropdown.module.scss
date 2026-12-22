@@ -1,0 +1,39 @@
+.dropdown {
+  position: relative;
+  min-width: 0;
+}
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.options:not([hidden]) {
+  display: grid;
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  top: calc(100% + 8px);
+  padding: 8px;
+  min-width: 170px;
+  max-width: min(320px, 86vw);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
+  > a,
+  > button {
+    padding: 10px;
+    text-align: left;
+    justify-content: start;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+    border-radius: var(--radius-sm);
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
