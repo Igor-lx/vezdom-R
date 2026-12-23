@@ -8,7 +8,7 @@
   align-items: center;
 }
 .inner {
-  width: min(var(--content), calc(100% - 2 * clamp(16px, 5vw, 56px)));
+  width: var(--container-width);
   margin: auto;
   min-height: 80px;
   gap: 20px;
@@ -27,12 +27,6 @@
     width: 128px;
   }
 }
-.strap {
-  font-size: 0.95rem;
-  color: var(--muted);
-  border-left: 1px solid var(--line);
-  padding-left: 20px;
-}
 @media (max-width: 650px) {
   .inner {
     min-height: 68px;
@@ -40,9 +34,6 @@
   }
   .brand img {
     width: 98px;
-  }
-  .strap {
-    display: none;
   }
   .actions {
     gap: 6px;
@@ -58,8 +49,5 @@
 @media (max-width: 370px) {
   .brand img {
     width: 80px;
-  }
-  .actions > button > span:first-child {
-    display: none;
   }
 }

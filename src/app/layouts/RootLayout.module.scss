@@ -1,20 +1,11 @@
-.main,
-.footer {
-  width: min(var(--content), calc(100% - 2 * clamp(16px, 5vw, 56px)));
-  margin-inline: auto;
+.layout {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 .main {
-  min-height: calc(100dvh - 160px);
-  padding-top: clamp(22px, 4vw, 48px);
-}
-.footer {
-  display: flex;
-  justify-content: space-between;
-  padding-block: var(--space-5);
-  font-size: 0.8rem;
-  color: var(--muted);
-  span:first-child {
-    letter-spacing: 0.15em;
-    font-weight: var(--strong);
-  }
+  width: var(--container-width);
+  margin-inline: auto;
+  padding-block: clamp(22px, 4vw, 48px);
 }

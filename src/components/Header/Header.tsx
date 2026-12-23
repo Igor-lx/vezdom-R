@@ -1,11 +1,11 @@
 import { Check, Globe2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { SessionControl } from "@/features/session/SessionControl";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { languages, localize, href, type Language } from "@/shared/config/routes";
 import { Link, Dropdown } from "@/shared/ui";
 import s from "./Header.module.scss";
-export function Header({ lang, children }: { lang: Language; children?: ReactNode }) {
+export function Header({ lang }: { lang: Language }) {
   const location = useLocation();
   const { t } = useTranslation();
   return (
@@ -14,7 +14,7 @@ export function Header({ lang, children }: { lang: Language; children?: ReactNod
         <Link to={href("home", lang)} className={s.brand}>
           <img src="/brand/logo.svg" alt="VEZDOM" />
         </Link>
-        {__STAND__ && <span className={s.strap}>Стенд</span>}
+
         <div className={s.actions}>
           <Dropdown
             icon={<Globe2 />}
@@ -33,7 +33,7 @@ export function Header({ lang, children }: { lang: Language; children?: ReactNod
               </Link>
             ))}
           </Dropdown>
-          {children}
+          <SessionControl lang={lang} />
         </div>
       </div>
     </header>

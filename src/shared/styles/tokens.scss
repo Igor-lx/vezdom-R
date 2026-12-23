@@ -36,6 +36,7 @@
   --icon: 24px;
   --control: 48px;
   --content: 1200px;
+  --container-width: min(var(--content), calc(100% - 2 * clamp(16px, 5vw, 56px)));
   --font-body: Manrope, Arial, sans-serif;
   --font-heading: Onest, Manrope, Arial, sans-serif;
   --regular: 400;

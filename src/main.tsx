@@ -1,27 +1,29 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { RouterProvider } from "react-router-dom";
-import { initI18n } from "@/shared/i18n";
-import { createRouter } from "@/app/router";
-import { Providers } from "@/app/providers/Providers";
-import "@/shared/styles/global.scss";
+import App from "./app/App";
+import { initI18n } from "./shared/i18n";
+import "./shared/styles/global.scss";
 
-async function boot() {
+const container = document.getElementById("root");
+if (!container) throw new Error("Missing #root");
+
+const root = createRoot(container);
+
+async function start() {
   await initI18n();
-  const tools = __STAND__ ? await import("@/mocks/stand") : undefined;
-  await tools?.startMocks();
-  const router = createRouter(tools?.Workbench, tools?.SessionControl);
-  createRoot(document.getElementById("root")!).render(
+  if (__DEV_TOOLS__) {
+    const { startMocks } = await import("./mocks/browser");
+    await startMocks();
+  }
+
+  root.render(
     <StrictMode>
-      <Providers>
-        <RouterProvider router={router} />
-      </Providers>
+      <App />
     </StrictMode>,
   );
 }
-void boot().catch((error: unknown) => {
+
+void start().catch((error: unknown) => {
   console.error(error);
-  document.getElementById("root")!.textContent = __STAND__
-    ? "Не удалось запустить VEZDOM. Откройте стенд через localhost или 127.0.0.1 и разрешите Service Worker."
-    : "Не удалось запустить VEZDOM.";
+  root.render(<p role="alert">Не удалось запустить VEZDOM.</p>);
 });

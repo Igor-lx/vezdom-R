@@ -1,1 +1,1 @@
-declare const __STAND__: boolean;
+declare const __DEV_TOOLS__: boolean;

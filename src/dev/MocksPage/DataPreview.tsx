@@ -6,8 +6,8 @@ import { Button, Input, Select } from "@/shared/ui";
 import { api } from "@/services/api";
 import { useSession } from "@/features/session/useSession";
 import type { Language } from "@/shared/config/routes";
-import { useScenario } from "./useScenario";
-import s from "./Stand.module.scss";
+import { useScenario } from "@/mocks/useScenario";
+import s from "./MocksPage.module.scss";
 
 const sources = {
   requests: "Заявки",

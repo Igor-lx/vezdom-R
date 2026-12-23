@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button, Dialog, Select } from "@/shared/ui";
-import { profiles, responseModes, type Scenario } from "../data/scenarios";
-import { useScenario } from "./useScenario";
-import s from "./Stand.module.scss";
+import { profiles, responseModes, type Scenario } from "@/mocks/data/scenarios";
+import { useScenario } from "@/mocks/useScenario";
+import s from "./MocksPage.module.scss";
 
 export function Scenarios() {
   const [open, setOpen] = useState(false);

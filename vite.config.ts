@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-// Serve the worker shipped by the installed version of MSW, only on the stand.
+// Serve the worker shipped by the installed version of MSW, only in development and demo builds.
 function mockWorker(): Plugin {
   const require = createRequire(import.meta.url);
   const worker = readFileSync(require.resolve("msw/mockServiceWorker.js"));
@@ -24,10 +24,10 @@ function mockWorker(): Plugin {
 }
 
 export default defineConfig(({ command, mode, isPreview }) => {
-  const stand = mode === "demo" || (command === "serve" && !isPreview && mode === "development");
+  const devTools = mode === "demo" || (command === "serve" && !isPreview && mode === "development");
   return {
-    plugins: [react(), stand && mockWorker()],
-    define: { __STAND__: JSON.stringify(stand) },
+    plugins: [react(), devTools && mockWorker()],
+    define: { __DEV_TOOLS__: JSON.stringify(devTools) },
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
     server: { host: "127.0.0.1", port: 5173, strictPort: true },
     preview: { host: "127.0.0.1", port: 4173, strictPort: true },

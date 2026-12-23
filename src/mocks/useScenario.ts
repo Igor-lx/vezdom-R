@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { store } from "../store";
-import type { Scenario } from "../data/scenarios";
+import { store } from "./store";
+import type { Scenario } from "./data/scenarios";
 
 export function useScenario() {
   const scenario = useSyncExternalStore(store.subscribe, store.get);

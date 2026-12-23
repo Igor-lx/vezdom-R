@@ -1,29 +1,22 @@
+import { LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { LogOut, UserRound } from "lucide-react";
+import { href, type Language } from "@/shared/config/routes";
 import { Button, Dropdown, Link } from "@/shared/ui";
-import type { Language } from "@/shared/config/routes";
-import { useSession } from "@/features/session/useSession";
-import { api } from "@/services/api";
-import { useScenario } from "./useScenario";
-import s from "./Stand.module.scss";
+import { useLogout, useSession } from "./useSession";
+import s from "./SessionControl.module.scss";
 
 export function SessionControl({ lang }: { lang: Language }) {
   const { t } = useTranslation();
-  const { data, error, refetch } = useSession(lang);
-  const { change } = useScenario();
+  const { data, error, refetch, isLoading } = useSession(lang);
+  const logout = useLogout();
   if (error)
     return (
       <Button size="small" onClick={() => void refetch()}>
         {t("retry")}
       </Button>
     );
-  if (!data) return <Button size="small" loading disabled aria-label={t("loading")} />;
-  if (!data.display_name)
-    return (
-      <Button size="small" icon={<UserRound />} onClick={() => change({ profile: "customer" })}>
-        {t("signin")}
-      </Button>
-    );
+  if (isLoading) return <Button size="small" loading disabled aria-label={t("loading")} />;
+  if (!data?.display_name) return <Link to={href("signin", lang)}>{t("signin")}</Link>;
   const labels = {
     client: "customer",
     provider: "provider",
@@ -39,12 +32,9 @@ export function SessionControl({ lang }: { lang: Language }) {
             {t(labels[key])}
           </Link>
         ))}
-      <button
-        type="button"
-        onClick={() => void api.logout().then(() => change({ profile: "guest" }))}
-      >
+      <button type="button" disabled={logout.isPending} onClick={() => logout.mutate()}>
         <LogOut />
-        {t("logout")}
+        {t(logout.isError ? "retry" : "logout")}
       </button>
     </Dropdown>
   );
