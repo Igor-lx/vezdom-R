@@ -15,3 +15,9 @@ export const devRoutes: RouteObject = {
     },
   ],
 };
+
+// Keep the sample outside DevLayout so it has the same shell as a regular page.
+export const exampleRoute = {
+  path: "example",
+  lazy: { Component: async () => (await import("./ExamplePage/ExamplePage")).ExamplePage },
+} satisfies RouteObject;

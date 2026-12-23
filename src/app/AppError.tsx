@@ -13,7 +13,7 @@ export function AppError({ classNames }: AppErrorProps) {
   return (
     <main className={s.main} lang={lang === "me" ? "cnr-Latn" : lang}>
       <div role="alert">
-        <PageTitle>{appError}</PageTitle>
+        <PageTitle showBreadcrumbs={false}>{appError}</PageTitle>
       </div>
       <Button onClick={() => window.location.reload()}>{retry}</Button>
     </main>

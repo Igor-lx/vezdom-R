@@ -8,6 +8,6 @@
   .main {
     width: var(--container-width);
     margin-inline: auto;
-    padding-block: clamp(22px, 4vw, 48px);
+    padding-block: 20px clamp(22px, 4vw, 48px);
   }
 }

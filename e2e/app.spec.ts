@@ -104,3 +104,57 @@ test("the header navigation link follows the audience, locale and browser histor
   await expect(page).toHaveURL(/\/me$/);
   await expect(title).toHaveText("Za naručioce");
 });
+
+test("showcase header reserves two section links without dummy navigation", async ({ page }) => {
+  await page.goto("/ru");
+  const nav = page.getByRole("navigation", { name: "Основная навигация" });
+  for (const heading of ["Заказчикам", "Исполнителям"]) {
+    await expect(page.locator("h1")).toHaveText(heading);
+    const target = heading === "Заказчикам" ? "Исполнителям" : "Заказчикам";
+    await expect(nav.getByRole("link")).toHaveText([target, "Услуги", "Как это работает"]);
+    const url = page.url();
+    for (const name of ["Услуги", "Как это работает"]) {
+      const section = nav.getByRole("link", { name, exact: true });
+      await expect(section).toBeVisible();
+      await expect(section).toBeDisabled();
+      expect(await section.getAttribute("href")).toBeNull();
+      await section.dispatchEvent("click");
+      expect(page.url()).toBe(url);
+    }
+    await nav.getByRole("link", { name: target }).click();
+  }
+});
+
+test("breadcrumbs identify every page and lead to the localized customer showcase", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const [path, lang] of [
+    ["/ru", "ru"],
+    ["/ru/partners", "ru"],
+    ["/en/partners", "en"],
+    ["/me/partners", "me"],
+    ["/ru/provider/profile", "ru"],
+    ["/en/car-rental/providers/demo-rent", "en"],
+    ["/me/services/cleaning", "me"],
+    ["/_office/customers?lang=en", "en"],
+    ["/ru/dev/ui", "ru"],
+    ["/me/services/absent", "me"],
+    ["/en/unknown", "en"],
+  ] as const) {
+    await page.goto(path);
+    const nav = page.getByRole("navigation", { name: glossary.translation.breadcrumbs[lang] });
+    const home = nav.getByRole("link", { name: glossary.terms.home[lang], exact: true });
+    await expect(home).toHaveAttribute("href", "/" + lang);
+    await expect(home).toHaveCSS("text-decoration-line", "underline");
+    const current = nav.locator('[aria-current="page"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveText(await page.locator("h1").innerText());
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    await home.click();
+    await expect(page).toHaveURL(new URL("/" + lang, page.url()).href);
+    await expect(page.locator("h1")).toHaveText(glossary.translation.forCustomers[lang]);
+  }
+});

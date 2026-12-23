@@ -19,7 +19,7 @@ import { OfficeLoginPage } from "@/pages/OfficeLoginPage/OfficeLoginPage";
 import { CustomersPage } from "@/pages/CustomersPage/CustomersPage";
 import { OfficeRentalsPage } from "@/pages/OfficeRentalsPage/OfficeRentalsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
-import { devRoutes } from "@/dev/routes";
+import { devRoutes, exampleRoute } from "@/dev/routes";
 
 function HomeRedirect() {
   const { search, hash } = useLocation();
@@ -35,7 +35,12 @@ export const router = createBrowserRouter([
       {
         path: ":lang",
         children: [
-          { index: true, Component: ForCustomersPage },
+          {
+            index: true,
+            element: (
+              <ForCustomersPage examplePath={__DEV_TOOLS__ ? exampleRoute.path : undefined} />
+            ),
+          },
           { path: pages.forProviders, Component: ForProvidersPage },
           { path: pages.privacy, Component: PrivacyPage },
           { path: pages.signin, Component: SignInPage },
@@ -47,7 +52,7 @@ export const router = createBrowserRouter([
           { path: pages.company, Component: RentalCompanyPage },
           { path: pages.fleet, Component: FleetPage },
           { path: pages.service, Component: ServicePage },
-          ...(__DEV_TOOLS__ ? [devRoutes] : []),
+          ...(__DEV_TOOLS__ ? [devRoutes, exampleRoute] : []),
         ],
       },
       { path: officePages.office, Component: OfficePage },

@@ -6,16 +6,17 @@
 
 [Правила проекта](../../../AGENTS.md) действуют при разработке и при рефакторинге. Техническое поведение принадлежит компоненту. Родитель выбирает действие, передаёт данные и переводит весь текст, включая доступные имена. Импортируйте готовые элементы и типы через `@/shared/ui`.
 
-| Компоненты                    | Содержание и поведение извне                                                               | Общие части оформления                         |
-| ----------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`               |
-| `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children` | `root`, `label`, `control`, `hint`, `error`    |
-| `Checkbox`, `Radio`           | `label`, `checked` или `defaultChecked`, события поля                                      | `root`, `label`, `control`                     |
-| `CheckboxGroup`, `RadioGroup` | `legend`, `options`, `value`, `onChange`                                                   | `root`, `legend`, `option`, `control`, `label` |
-| `Card`                        | `children`, атрибуты и события контейнера                                                  | `root`                                         |
-| `Dropdown`                    | `label`, `children`, `onOpenChange(open)`, действия дочерних элементов                     | `classNames` и `triggerClassNames` для кнопки  |
-| `Accordion`                   | `items`, `multiple`, `onItemToggle(id, open)`                                              | `classNames` для разделов и содержимого        |
-| `Dialog`                      | `title`, `children`, `closeLabel`, `open`, `onClose`                                       | `classNames` и `closeClassNames` для кнопки    |
+| Компоненты                    | Содержание и поведение извне                                                               | Общие части оформления                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `Breadcrumbs`                 | `ancestors`, `current`, `aria-label`, необязательный `separator`                           | `root`, `list`, `item`, `link`, `separator`, `current` |
+| `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`                       |
+| `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children` | `root`, `label`, `control`, `hint`, `error`            |
+| `Checkbox`, `Radio`           | `label`, `checked` или `defaultChecked`, события поля                                      | `root`, `label`, `control`                             |
+| `CheckboxGroup`, `RadioGroup` | `legend`, `options`, `value`, `onChange`                                                   | `root`, `legend`, `option`, `control`, `label`         |
+| `Card`                        | `children`, атрибуты и события контейнера                                                  | `root`                                                 |
+| `Dropdown`                    | `label`, `children`, `onOpenChange(open)`, действия дочерних элементов                     | `classNames` и `triggerClassNames` для кнопки          |
+| `Accordion`                   | `items`, `multiple`, `onItemToggle(id, open)`                                              | `classNames` для разделов и содержимого                |
+| `Dialog`                      | `title`, `children`, `closeLabel`, `open`, `onClose`                                       | `classNames` и `closeClassNames` для кнопки            |
 
 ## Подключение
 
@@ -83,6 +84,7 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 
 | Компонент                     | Ключи `classNames`                                                                                            |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `Breadcrumbs`                 | `root`, `list`, `item`, `link`, `separator`, `current`                                                        |
 | `Button`                      | `appearance`, `root`, `disabled`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
 | `Link`                        | `appearance`, `root`, `active`, `disabled`                                                                    |
 | `Card`                        | `root`                                                                                                        |
@@ -96,6 +98,8 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 | `Dialog`                      | `root`, `content`, `header`, `title`, `close`, `icon`                                                         |
 
 ## Поведение
+
+- `Breadcrumbs` получает упорядоченный массив `ancestors` со ссылками `{ to, label }` и отдельное название `current`. Разделитель по умолчанию — косая черта. Только текущая страница помечается `aria-current="page"`. На странице галереи компонент виден над служебным меню.
 
 - Передавайте переведённый текст через `children`, `label`, `legend`, `title`, `closeLabel` и атрибуты доступности. Компонент с одной иконкой должен иметь доступное имя. При смене языка сохраняйте значения, ключи элементов и идентификаторы вариантов.
 - У кнопки по умолчанию `type="button"`. Для отправки формы укажите `type="submit"`. Состояние `loading` блокирует повторные нажатия.

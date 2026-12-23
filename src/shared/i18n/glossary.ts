@@ -318,6 +318,8 @@ export function createGlossary(forms = words) {
     customers: tr(cap(ru.customer.many), cap(en.customer.many), cap(me.customer.many)),
     officeRentals: tr("Управление прокатом", "Rental management", "Upravljanje najmom"),
     missing: tr("Страница не найдена", "Page not found", "Stranica nije pronađena"),
+    examplePage: tr("Пример страницы", "Example page", "Primjer stranice"),
+    breadcrumbs: tr("Навигационная цепочка", "Breadcrumbs", "Putanja stranice"),
     mainNavigation: tr("Основная навигация", "Main navigation", "Glavna navigacija"),
     language: tr("Язык", "Language", "Jezik"),
     services: terms.services,

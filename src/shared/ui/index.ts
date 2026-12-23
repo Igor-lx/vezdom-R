@@ -5,3 +5,4 @@ export * from "./Link";
 export * from "./Accordion";
 export * from "./Card";
 export * from "./Dialog";
+export * from "./Breadcrumbs";

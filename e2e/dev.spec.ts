@@ -288,3 +288,21 @@ test("button and link appearances can be swapped without swapping their behavior
   await home.click();
   await expect(page).toHaveURL(/\/ru$/);
 });
+
+test("the sample page is reachable from the customer showcase and returns via breadcrumbs", async ({
+  page,
+}) => {
+  await page.goto("/ru");
+  const sample = page.getByRole("main").getByRole("link", { name: "Пример страницы" });
+  await expect(sample).toHaveAttribute("href", "/ru/example");
+  await sample.click();
+  await expect(page).toHaveURL(/\/ru\/example$/);
+  await expect(page.locator("main > h1")).toHaveText("Пример страницы");
+  const crumbs = page.getByRole("navigation", { name: "Навигационная цепочка" });
+  await expect(crumbs.locator("li")).toHaveText(["Главная/", "Пример страницы"]);
+  await crumbs.getByRole("link", { name: "Главная" }).click();
+  await expect(page).toHaveURL(/\/ru$/);
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText("Заказчикам");
+  await page.getByRole("banner").getByRole("link", { name: "Исполнителям" }).click();
+  await expect(sample).toHaveCount(0);
+});
