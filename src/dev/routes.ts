@@ -16,8 +16,10 @@ export const devRoutes: RouteObject = {
   ],
 };
 
-// Keep the sample outside DevLayout so it has the same shell as a regular page.
-export const exampleRoute = {
-  path: "example",
-  lazy: { Component: async () => (await import("./ExamplePage/ExamplePage")).ExamplePage },
-} satisfies RouteObject;
+// React Router resolves lazy properties in place. Each section needs its own lazy object.
+export function createExampleRoute() {
+  return {
+    path: "example",
+    lazy: { Component: async () => (await import("./ExamplePage/ExamplePage")).ExamplePage },
+  } satisfies RouteObject;
+}

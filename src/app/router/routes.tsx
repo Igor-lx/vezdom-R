@@ -1,3 +1,7 @@
+import type { ComponentType } from "react";
+import type { PageProps } from "@/pages/types";
+import { sectionHomes } from "@/shared/navigation/sections";
+import { ExampleLink } from "../layouts/ExampleLink";
 import { Navigate, useLocation, type RouteObject } from "react-router-dom";
 import type { Section, SectionHandle } from "@/shared/navigation/types";
 import { AppError } from "../AppError";
@@ -20,16 +24,41 @@ import { OfficeLoginPage } from "@/pages/OfficeLoginPage/OfficeLoginPage";
 import { CustomersPage } from "@/pages/CustomersPage/CustomersPage";
 import { OfficeRentalsPage } from "@/pages/OfficeRentalsPage/OfficeRentalsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
-import { devRoutes, exampleRoute } from "@/dev/routes";
+import { devRoutes, createExampleRoute } from "@/dev/routes";
 
 function HomeRedirect() {
   const { search, hash } = useLocation();
   return <Navigate to={{ pathname: href("forCustomers", "ru"), search, hash }} replace />;
 }
 
-// Pathless groups attach navigation metadata without changing public URLs or rendering another layout.
-function sectionRoutes(section: Section, children: RouteObject[]): RouteObject {
-  return { handle: { section } satisfies SectionHandle, children };
+// Keep each showcase and its optional sample under the same section handle.
+function sectionRoutes(
+  section: Section,
+  Showcase: ComponentType<PageProps>,
+  children: RouteObject[],
+): RouteObject {
+  const example = __DEV_TOOLS__ ? createExampleRoute() : undefined;
+  return {
+    handle: { section } satisfies SectionHandle,
+    children: [
+      {
+        path: pages[sectionHomes[section]],
+        children: [
+          {
+            index: true,
+            element: (
+              <>
+                <Showcase />
+                {example && <ExampleLink to={example.path} />}
+              </>
+            ),
+          },
+          ...(example ? [example] : []),
+        ],
+      },
+      ...children,
+    ],
+  };
 }
 
 export const appRoutes: RouteObject[] = [
@@ -41,21 +70,13 @@ export const appRoutes: RouteObject[] = [
       {
         path: ":lang",
         children: [
-          sectionRoutes("customers", [
-            {
-              index: true,
-              element: (
-                <ForCustomersPage examplePath={__DEV_TOOLS__ ? exampleRoute.path : undefined} />
-              ),
-            },
+          sectionRoutes("customers", ForCustomersPage, [
             { path: pages.customer, Component: RequestsPage },
             { path: pages.service, Component: ServicePage },
             { path: pages.rentals, Component: RentalsPage },
             { path: pages.fleet, Component: FleetPage },
-            ...(__DEV_TOOLS__ ? [exampleRoute] : []),
           ]),
-          sectionRoutes("providers", [
-            { path: pages.forProviders, Component: ForProvidersPage },
+          sectionRoutes("providers", ForProvidersPage, [
             { path: pages.provider, Component: ProviderPage },
             { path: pages.profile, Component: ProviderProfilePage },
             { path: pages.company, Component: RentalCompanyPage },

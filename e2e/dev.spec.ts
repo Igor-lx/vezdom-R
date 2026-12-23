@@ -294,20 +294,27 @@ test("button and link appearances can be swapped without swapping their behavior
   await expect(page).toHaveURL(/\/ru$/);
 });
 
-test("the sample page is reachable from the customer showcase and returns via breadcrumbs", async ({
-  page,
-}) => {
+test("the same example inherits its home from each showcase", async ({ page }) => {
   await page.goto("/ru");
   const sample = page.getByRole("main").getByRole("link", { name: "Пример страницы" });
-  await expect(sample).toHaveAttribute("href", "/ru/example");
-  await sample.click();
-  await expect(page).toHaveURL(/\/ru\/example$/);
-  await expect(page.locator("main > h1")).toHaveText("Пример страницы");
   const crumbs = page.getByRole("navigation", { name: "Навигационная цепочка" });
-  await expect(crumbs.locator("li")).toHaveText(["Главная/", "Пример страницы"]);
-  await crumbs.getByRole("link", { name: "Главная" }).click();
-  await expect(page).toHaveURL(/\/ru$/);
-  await expect(crumbs.locator('[aria-current="page"]')).toHaveText("Заказчикам");
-  await page.getByRole("banner").getByRole("link", { name: "Исполнителям" }).click();
-  await expect(sample).toHaveCount(0);
+  for (const [path, heading] of [
+    ["/ru", "Заказчикам"],
+    ["/ru/partners", "Исполнителям"],
+  ] as const) {
+    if (path === "/ru/partners")
+      await page.getByRole("banner").getByRole("link", { name: heading }).click();
+    await expect(sample).toHaveAttribute("href", path + "/example");
+    await sample.click();
+    await expect(page).toHaveURL(new URL(path + "/example", page.url()).href);
+    await expect(page.locator("main > h1")).toHaveText("Пример страницы");
+    await expect(crumbs.locator("li")).toHaveText(["Главная/", "Пример страницы"]);
+    await expect(sample).toHaveCount(0);
+    const home = crumbs.getByRole("link", { name: "Главная" });
+    await expect(home).toHaveAttribute("href", path);
+    await page.reload();
+    await home.click();
+    await expect(page).toHaveURL(new URL(path, page.url()).href);
+    await expect(crumbs.locator('[aria-current="page"]')).toHaveText(heading);
+  }
 });
