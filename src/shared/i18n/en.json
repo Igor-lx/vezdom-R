@@ -23,5 +23,7 @@
   "loading": "Loading…",
   "error": "Failed to load",
   "retry": "Try again",
-  "account": "My account"
+  "account": "My account",
+  "appError": "Unable to open the page",
+  "uiLink": "UI components"
 }

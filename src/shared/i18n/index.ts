@@ -10,8 +10,14 @@ const resources: Record<Language, { translation: typeof ru }> = {
   en: { translation: en },
   me: { translation: me },
 };
-export function initI18n() {
+// The error screen also needs text if startup fails before React is mounted.
+export function errorLabels(language: Language) {
+  const { appError, retry } = resources[language].translation;
+  return { appError, retry };
+}
+
+export function initI18n(lng: Language) {
   return i18n
     .use(initReactI18next)
-    .init({ resources, lng: "ru", fallbackLng: "ru", interpolation: { escapeValue: false } });
+    .init({ resources, lng, fallbackLng: "ru", interpolation: { escapeValue: false } });
 }

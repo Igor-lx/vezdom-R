@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { sessionSchema, requestSchema } from "../contracts";
+
+const session = {
+  authenticated: true,
+  display_name: "Name",
+  provider_state: null,
+  client: true,
+  admin: false,
+  company: false,
+  provider: false,
+  roles: ["client"],
+  destinations: { client: "/ru/requests" },
+};
+
+describe("session destinations", () => {
+  it("accepts local paths and requires a destination for each role", () => {
+    expect(sessionSchema.safeParse(session).success).toBe(true);
+    expect(sessionSchema.safeParse({ ...session, roles: ["client", "provider"] }).success).toBe(
+      false,
+    );
+  });
+  it.each(["https://example.org", "//example.org", "/\\example.org", "", "page"])(
+    "rejects invalid destinations (%s)",
+    (client) => {
+      expect(sessionSchema.safeParse({ ...session, destinations: { client } }).success).toBe(false);
+    },
+  );
+});
+it("validates and trims a request before the mock store receives it", () => {
+  const draft = {
+    request_key: crypto.randomUUID(),
+    category: "home",
+    city: " Kotor ",
+    message: "  Task ",
+  };
+  expect(requestSchema.parse(draft)).toMatchObject({ city: "Kotor", message: "Task" });
+  expect(requestSchema.safeParse({ ...draft, message: "   " }).success).toBe(false);
+});

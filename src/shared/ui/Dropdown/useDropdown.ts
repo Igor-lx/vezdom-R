@@ -1,0 +1,40 @@
+import { useEffect, useRef, useState, type HTMLAttributes } from "react";
+
+export function useDropdown(disabled: boolean) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  // Re-enabling the control must not reopen an old menu.
+  if (disabled && open) setOpen(false);
+
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+
+  const events: HTMLAttributes<HTMLDivElement> = {
+    onBlur(event) {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    },
+    onKeyDown(event) {
+      if (open && event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    },
+  };
+  return {
+    root,
+    trigger,
+    events,
+    open,
+    toggle: () => setOpen((previous) => !previous),
+    close: () => setOpen(false),
+  };
+}

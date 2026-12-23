@@ -23,5 +23,7 @@
   "loading": "Učitavanje…",
   "error": "Greška pri učitavanju",
   "retry": "Pokušajte ponovo",
-  "account": "Moj nalog"
+  "account": "Moj nalog",
+  "appError": "Nije moguće otvoriti stranicu",
+  "uiLink": "UI komponente"
 }

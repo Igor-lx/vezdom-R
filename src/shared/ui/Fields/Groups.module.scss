@@ -1,0 +1,15 @@
+@layer vezdom.ui {
+  .root {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    .legend {
+      font-size: 0.875rem;
+      font-weight: var(--medium);
+    }
+  }
+}

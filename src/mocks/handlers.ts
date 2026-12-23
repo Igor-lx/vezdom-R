@@ -1,7 +1,8 @@
 import { http, HttpResponse, delay } from "msw";
 import { isLanguage } from "@/shared/config/routes";
 import { sessionFor, companies, bookings, examples } from "./data/scenarios";
-import { store, requestSchema } from "./store";
+import { store } from "./store";
+import { requestSchema } from "@/services/contracts";
 
 async function simulate() {
   const { delay: ms, mode } = store.get();

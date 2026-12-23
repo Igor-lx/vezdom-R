@@ -3,18 +3,15 @@ import { useTranslation } from "react-i18next";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
-import { isLanguage } from "@/shared/config/routes";
+import { isLanguage, languageFromUrl } from "@/shared/config/routes";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
+import { Link } from "@/shared/ui";
 import s from "./RootLayout.module.scss";
 
 export function RootLayout() {
-  const { pathname, search } = useLocation();
+  const lang = languageFromUrl(useLocation());
   const params = useParams();
-  const requested = pathname.startsWith("/_office")
-    ? new URLSearchParams(search).get("lang")
-    : pathname.split("/")[1];
-  const lang = isLanguage(requested) ? requested : "ru";
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   useIsomorphicLayoutEffect(() => {
     document.documentElement.lang = lang === "me" ? "cnr-Latn" : lang;
@@ -31,7 +28,9 @@ export function RootLayout() {
           <Outlet context={lang} />
         )}
       </main>
-      <Footer lang={lang} />
+      <Footer lang={lang}>
+        {__DEV_TOOLS__ && <Link to={`/${lang}/dev/ui`}>{t("uiLink")}</Link>}
+      </Footer>
     </div>
   );
 }

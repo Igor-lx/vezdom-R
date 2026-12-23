@@ -1,17 +1,17 @@
 import { href, type Language } from "@/shared/config/routes";
-import type { Session } from "@/services/api";
-export const profiles = {
-  guest: "Гость",
-  history: "Гость с заявками",
-  customer: "Заказчик",
-  pending: "Исполнитель на проверке",
-  provider: "Исполнитель",
-  suspended: "Доступ приостановлен",
-  multi: "Заказчик и исполнитель",
-  company: "Прокатчик",
-  admin: "Менеджер",
-};
-export type Profile = keyof typeof profiles;
+import type { Session } from "@/services/contracts";
+export const profiles = [
+  "guest",
+  "history",
+  "customer",
+  "pending",
+  "provider",
+  "suspended",
+  "multi",
+  "company",
+  "admin",
+] as const;
+export type Profile = (typeof profiles)[number];
 const names: Record<Profile, string> = {
   guest: "",
   history: "",
@@ -47,15 +47,8 @@ export function sessionFor(profile: Profile, lang: Language): Session {
     destinations,
   };
 }
-export const responseModes = {
-  normal: "Обычный ответ",
-  empty: "Пустой список",
-  many: "Много данных",
-  error: "Ошибка 500",
-  forbidden: "Доступ запрещён",
-  offline: "Нет сети",
-};
-export type Scenario = { profile: Profile; mode: keyof typeof responseModes; delay: number };
+export const responseModes = ["normal", "empty", "many", "error", "forbidden", "offline"] as const;
+export type Scenario = { profile: Profile; mode: (typeof responseModes)[number]; delay: number };
 export const initial: Scenario = { profile: "guest", mode: "normal", delay: 150 };
 export const companies = [
   { id: "demo-rent", name: "Demo Rent", city: "Budva" },

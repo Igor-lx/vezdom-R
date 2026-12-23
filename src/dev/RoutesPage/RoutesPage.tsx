@@ -11,7 +11,7 @@ export function RoutesPage() {
   const ids = Object.keys({ ...pages, ...officePages }) as PageId[];
   return (
     <>
-      <PageTitle>Страницы</PageTitle>
+      <PageTitle>{t("pages", { ns: "dev" })}</PageTitle>
       <ul>
         {ids
           .filter((id) => id !== "service")

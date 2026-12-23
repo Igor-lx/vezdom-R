@@ -1,3 +1,4 @@
+import type { ClassNames } from "@/shared/styles";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 export type ButtonVariant = "primary" | "outline" | "text" | "danger";
 export type ButtonProps = ComponentPropsWithRef<"button"> & {
@@ -5,5 +6,5 @@ export type ButtonProps = ComponentPropsWithRef<"button"> & {
   size?: "normal" | "small";
   icon?: ReactNode;
   loading?: boolean;
-  classNames?: Partial<Record<"root" | "label" | "icon", string>>;
+  classNames?: ClassNames<"root" | "label" | "icon" | "spinner" | "small" | ButtonVariant>;
 };

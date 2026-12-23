@@ -3,6 +3,17 @@ export type Language = keyof typeof languages;
 export const isLanguage = (input: unknown): input is Language =>
   input === "ru" || input === "en" || input === "me";
 
+const officePath = /^\/_office(?:\/|$)/;
+export function languageFromUrl({
+  pathname,
+  search,
+}: Pick<Location, "pathname" | "search">): Language {
+  const code = officePath.test(pathname)
+    ? new URLSearchParams(search).get("lang")
+    : pathname.split("/")[1];
+  return isLanguage(code) ? code : "ru";
+}
+
 export const pages = {
   home: "",
   partners: "partners",
@@ -35,7 +46,7 @@ export function href(id: PageId, lang: Language, parameter?: string) {
 }
 export function localize(url: Pick<Location, "pathname" | "search" | "hash">, lang: Language) {
   const query = new URLSearchParams(url.search);
-  if (url.pathname.startsWith("/_office")) query.set("lang", lang);
+  if (officePath.test(url.pathname)) query.set("lang", lang);
   const pathname = url.pathname.replace(/^\/(ru|en|me)(?=\/|$)/, "/" + lang);
   return pathname + (query.size ? "?" + query.toString() : "") + url.hash;
 }

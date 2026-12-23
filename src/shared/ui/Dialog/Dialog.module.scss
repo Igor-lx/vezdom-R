@@ -1,23 +1,25 @@
-.dialog {
-  width: min(440px, calc(100% - 32px));
-  max-height: 90dvh;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow: var(--shadow-raised);
-  &::backdrop {
-    background: var(--veil);
+@layer vezdom.ui {
+  .root {
+    width: min(440px, calc(100% - 32px));
+    max-height: 90dvh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+    &::backdrop {
+      background: var(--veil);
+    }
   }
-}
-.content {
-  padding: var(--space-5);
-  display: grid;
-  gap: var(--space-4);
-}
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  .content {
+    padding: var(--space-5);
+    display: grid;
+    gap: var(--space-4);
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 }

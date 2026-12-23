@@ -1,51 +1,47 @@
-import { useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { useIsomorphicLayoutEffect } from "@/shared/hooks";
+import { useStyleMap, type ClassNames } from "@/shared/styles";
 import { Button } from "../Button";
-import s from "./Dialog.module.scss";
+import { useModalDialog } from "./useModalDialog";
+import styles from "./Dialog.module.scss";
 
-export function Dialog({
-  title,
-  closeLabel,
-  children,
-  open,
-  onClose,
-}: {
-  title: string;
+export type DialogProps = {
+  title: ReactNode;
   closeLabel: string;
   children: ReactNode;
   open: boolean;
   onClose: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
+  classNames?: ClassNames<"root" | "content" | "header" | "title" | "close" | "icon">;
+};
+
+export function Dialog({ title, closeLabel, children, open, onClose, classNames }: DialogProps) {
+  const ref = useModalDialog(open);
   const id = useId();
-  useIsomorphicLayoutEffect(() => {
-    const dialog = ref.current;
-    if (!dialog || !open) return;
-    dialog.showModal();
-    return () => dialog.close();
-  }, [open]);
+  const classes = useStyleMap(styles, classNames);
   return (
     <dialog
       ref={ref}
       aria-labelledby={id}
-      className={s.dialog}
-      onCancel={(e) => {
-        e.preventDefault();
+      className={classes.root}
+      onCancel={(event) => {
+        event.preventDefault();
         onClose();
       }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={s.content}>
-        <div className={s.row}>
-          <h2 id={id}>{title}</h2>
+      <div className={classes.content}>
+        <div className={classes.header}>
+          <h2 id={id} className={classes.title}>
+            {title}
+          </h2>
           <Button
             variant="text"
             size="small"
             aria-label={closeLabel}
-            icon={<X />}
+            className={classes.close}
+            icon={<X className={classes.icon} />}
             onClick={onClose}
           />
         </div>

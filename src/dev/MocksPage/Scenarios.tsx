@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button, Dialog, Select } from "@/shared/ui";
@@ -6,6 +7,7 @@ import { useScenario } from "@/mocks/useScenario";
 import s from "./MocksPage.module.scss";
 
 export function Scenarios() {
+  const { t } = useTranslation("dev");
   const [open, setOpen] = useState(false);
   const { scenario, change } = useScenario();
   return (
@@ -14,36 +16,41 @@ export function Scenarios() {
         icon={<SlidersHorizontal />}
         size="small"
         variant="outline"
-        aria-label="Сценарии"
+        aria-label={t("scenarios")}
         onClick={() => setOpen(true)}
       >
-        Сценарии
+        {t("scenarios")}
       </Button>
-      <Dialog title="Сценарии" closeLabel="Закрыть" open={open} onClose={() => setOpen(false)}>
+      <Dialog
+        title={t("scenarios")}
+        closeLabel={t("close", { ns: "translation" })}
+        open={open}
+        onClose={() => setOpen(false)}
+      >
         <Select
-          label="Пользователь"
+          label={t("user")}
           value={scenario.profile}
           onChange={(e) => change({ profile: e.target.value as Scenario["profile"] })}
         >
-          {Object.entries(profiles).map(([key, text]) => (
+          {profiles.map((key) => (
             <option key={key} value={key}>
-              {text}
+              {t(`profiles.${key}`)}
             </option>
           ))}
         </Select>
         <Select
-          label="Ответ API для данных"
+          label={t("response")}
           value={scenario.mode}
           onChange={(e) => change({ mode: e.target.value as Scenario["mode"] })}
         >
-          {Object.entries(responseModes).map(([key, text]) => (
+          {responseModes.map((key) => (
             <option key={key} value={key}>
-              {text}
+              {t(`modes.${key}`)}
             </option>
           ))}
         </Select>
         <label className={s.delay}>
-          Задержка ответа · {scenario.delay} мс
+          {t("delay")} · {t("duration", { ms: scenario.delay })}
           <input
             type="range"
             min="0"
@@ -55,9 +62,9 @@ export function Scenarios() {
         </label>
         <div className={s.row}>
           <Button variant="text" onClick={() => change()}>
-            Сбросить
+            {t("reset")}
           </Button>
-          <Button onClick={() => setOpen(false)}>Готово</Button>
+          <Button onClick={() => setOpen(false)}>{t("done")}</Button>
         </div>
       </Dialog>
     </>

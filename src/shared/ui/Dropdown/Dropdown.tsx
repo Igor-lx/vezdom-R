@@ -1,68 +1,61 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { useStyleMap, type ClassNames } from "@/shared/styles";
 import { Button } from "../Button";
-import s from "./Dropdown.module.scss";
+import { useDropdown } from "./useDropdown";
+import styles from "./Dropdown.module.scss";
 
-// Disclosure for links and actions. Form choices use Select.
+export type DropdownProps = {
+  label: ReactNode;
+  "aria-label"?: string;
+  children: ReactNode;
+  disabled?: boolean;
+  icon?: ReactNode;
+  classNames?: ClassNames<"root" | "trigger" | "label" | "icon" | "arrow" | "options">;
+};
+
+// Disclosure for actions and links. Forms use the native Select.
 export function Dropdown({
   label,
   children,
   disabled = false,
   icon,
-}: {
-  label: ReactNode;
-  children: ReactNode;
-  disabled?: boolean;
-  icon?: ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  classNames,
+  "aria-label": ariaLabel,
+}: DropdownProps) {
   const id = useId();
-  useEffect(() => {
-    if (!open) return;
-    function outside(e: PointerEvent) {
-      if (e.target instanceof Node && !root.current?.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
-  if (disabled && open) setOpen(false);
+  const classes = useStyleMap(styles, classNames);
+  const buttonParts = useMemo(
+    () => ({ label: classes.label, icon: classes.icon }),
+    [classes.label, classes.icon],
+  );
+  const { root, trigger, events, open, toggle, close } = useDropdown(disabled);
   return (
-    <div
-      ref={root}
-      className={s.dropdown}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={(e) => {
-        if (open && e.key === "Escape") {
-          e.stopPropagation();
-          setOpen(false);
-          trigger.current?.focus();
-        }
-      }}
-    >
+    <div ref={root} className={classes.root} {...events}>
       <Button
         ref={trigger}
         variant="outline"
         size="small"
         icon={icon}
         disabled={disabled}
+        aria-label={ariaLabel}
         aria-controls={id}
-        aria-expanded={open && !disabled}
-        onClick={() => setOpen(!open)}
-        classNames={{ label: s.trigger }}
+        aria-expanded={open}
+        onClick={toggle}
+        className={classes.trigger}
+        classNames={buttonParts}
       >
         {label}
-        <ChevronDown aria-hidden="true" />
+        <ChevronDown className={classes.arrow} aria-hidden="true" />
       </Button>
       <div
-        className={s.options}
         id={id}
-        hidden={!open || disabled}
-        onClick={(e) => {
-          if (e.target instanceof Element && e.target.closest("button,a")) setOpen(false);
+        className={classes.options}
+        hidden={!open}
+        onClick={(event) => {
+          if (!(event.target instanceof Element)) return;
+          const action = event.target.closest("button,a");
+          if (action && action.getAttribute("aria-disabled") !== "true") close();
         }}
       >
         {children}

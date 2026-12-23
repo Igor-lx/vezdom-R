@@ -39,3 +39,19 @@ test("direct URL, language, back, office and unknown paths", async ({ page }) =>
     await expect(page.locator("h1")).toContainText("404");
   }
 });
+
+test("a failed development worker does not leave a blank app or leak API calls", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.startsWith("/api/")) requests.push(r.url());
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "serviceWorker", { value: undefined });
+  });
+  await page.goto("/en");
+  await expect(page.getByRole("alert")).toContainText("Unable to open the page");
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  expect(requests).toEqual([]);
+});

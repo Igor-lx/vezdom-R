@@ -1,39 +1,7 @@
-import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
-import s from "./Fields.module.scss";
-
-type DescribedField = { label: ReactNode; error?: string; hint?: string };
-type Parts = { id: string; "aria-invalid": boolean; "aria-describedby": string | undefined };
-
-function Field({
-  id,
-  label,
-  error,
-  hint,
-  children,
-}: { id: string; children: (parts: Parts) => ReactNode } & DescribedField) {
-  const message = error || hint;
-  return (
-    <div className={s.field}>
-      <label htmlFor={id}>{label}</label>
-      {children({
-        id,
-        "aria-invalid": Boolean(error),
-        "aria-describedby": message ? id + "-note" : undefined,
-      })}
-      {message && (
-        <small
-          id={id + "-note"}
-          className={error ? s.error : s.hint}
-          role={error ? "alert" : undefined}
-        >
-          {message}
-        </small>
-      )}
-    </div>
-  );
-}
+import { Field } from "./Field";
+import type { InputProps, TextareaProps, SelectProps } from "./types";
 
 export function Input({
   label,
@@ -41,27 +9,38 @@ export function Input({
   hint,
   id,
   className,
+  classNames,
+  "aria-describedby": describedBy,
   ...props
-}: DescribedField & ComponentPropsWithRef<"input">) {
-  const uid = useId();
+}: InputProps) {
   return (
-    <Field {...{ label, error, hint }} id={id ?? uid}>
-      {(parts) => <input {...parts} {...props} className={clsx(s.control, className)} />}
+    <Field {...{ label, error, hint, id, classNames, describedBy }}>
+      {(attributes, classes) => (
+        <input {...attributes} {...props} className={clsx(classes.control, className)} />
+      )}
     </Field>
   );
 }
+
 export function Textarea({
   label,
   error,
   hint,
   id,
   className,
+  classNames,
+  "aria-describedby": describedBy,
   ...props
-}: DescribedField & ComponentPropsWithRef<"textarea">) {
-  const uid = useId();
+}: TextareaProps) {
   return (
-    <Field {...{ label, error, hint }} id={id ?? uid}>
-      {(parts) => <textarea {...parts} {...props} className={clsx(s.control, s.area, className)} />}
+    <Field {...{ label, error, hint, id, classNames, describedBy }}>
+      {(attributes, classes) => (
+        <textarea
+          {...attributes}
+          {...props}
+          className={clsx(classes.control, classes.area, className)}
+        />
+      )}
     </Field>
   );
 }
@@ -72,33 +51,18 @@ export function Select({
   hint,
   id,
   className,
+  classNames,
+  "aria-describedby": describedBy,
   ...props
-}: DescribedField & Omit<ComponentPropsWithRef<"select">, "multiple" | "size">) {
-  const uid = useId();
+}: SelectProps) {
   return (
-    <Field {...{ label, error, hint }} id={id ?? uid}>
-      {(parts) => (
-        <div className={s.select}>
-          <select {...parts} {...props} className={clsx(s.control, className)} />
-          <ChevronDown aria-hidden="true" />
+    <Field {...{ label, error, hint, id, classNames, describedBy }}>
+      {(attributes, classes) => (
+        <div className={classes.wrapper}>
+          <select {...attributes} {...props} className={clsx(classes.control, className)} />
+          <ChevronDown className={classes.icon} aria-hidden="true" />
         </div>
       )}
     </Field>
   );
-}
-
-type ChoiceProps = Omit<ComponentPropsWithRef<"input">, "type" | "children"> & { label: ReactNode };
-function Choice({ label, className, ...props }: ChoiceProps & { type: "checkbox" | "radio" }) {
-  return (
-    <label className={clsx(s.choice, className)}>
-      <input {...props} />
-      <span>{label}</span>
-    </label>
-  );
-}
-export function Checkbox(props: ChoiceProps) {
-  return <Choice {...props} type="checkbox" />;
-}
-export function Radio(props: ChoiceProps) {
-  return <Choice {...props} type="radio" />;
 }

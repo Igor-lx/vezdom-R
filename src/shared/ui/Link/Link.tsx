@@ -1,25 +1,57 @@
+import type { ComponentPropsWithRef } from "react";
 import { NavLink } from "react-router-dom";
-import type { ComponentProps } from "react";
 import clsx from "clsx";
-import s from "./Link.module.scss";
-type LinkProps = Omit<ComponentProps<"a">, "href"> & {
+import { useStyleMap, type ClassNames } from "@/shared/styles";
+import styles from "./Link.module.scss";
+
+export type LinkProps = Omit<ComponentPropsWithRef<"a">, "href"> & {
   to: string;
   end?: boolean;
   activeClassName?: string;
+  disabled?: boolean;
+  classNames?: ClassNames<"root" | "active" | "disabled">;
 };
-export function Link({ to, end, activeClassName, className, target, rel, ...props }: LinkProps) {
-  const classes = clsx(s.link, className);
-  const external = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(to);
-  if (external || props.download || target === "_blank")
+
+export function Link({
+  to,
+  end,
+  activeClassName,
+  disabled = false,
+  className,
+  classNames,
+  target,
+  rel,
+  ...props
+}: LinkProps) {
+  const classes = useStyleMap(styles, classNames);
+  const base = clsx(classes.root, className);
+  if (disabled) {
     return (
       <a
         {...props}
-        className={classes}
+        className={clsx(base, classes.disabled)}
+        role="link"
+        aria-disabled="true"
+        tabIndex={-1}
+        onClick={(event) => event.preventDefault()}
+      />
+    );
+  }
+  const native =
+    /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(to) ||
+    (props.download != null && props.download !== false) ||
+    target === "_blank";
+  if (native) {
+    return (
+      <a
+        {...props}
+        className={base}
         href={to}
         target={target}
         rel={rel ?? (target === "_blank" ? "noopener noreferrer" : undefined)}
       />
     );
+  }
   return (
     <NavLink
       {...props}
@@ -27,7 +59,9 @@ export function Link({ to, end, activeClassName, className, target, rel, ...prop
       end={end}
       target={target}
       rel={rel}
-      className={({ isActive }) => clsx(classes, isActive && activeClassName)}
+      className={({ isActive }) =>
+        clsx(base, isActive && classes.active, isActive && activeClassName)
+      }
     />
   );
 }

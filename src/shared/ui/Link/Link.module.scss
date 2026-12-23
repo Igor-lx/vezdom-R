@@ -1,10 +1,16 @@
-.link {
-  color: var(--primary);
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline;
-  }
-  &:active {
-    text-decoration-thickness: 2px;
+@layer vezdom.ui {
+  .root {
+    color: var(--primary);
+    text-decoration: none;
+    &.disabled {
+      cursor: not-allowed;
+      color: var(--muted);
+    }
+    &:not(.disabled):hover {
+      text-decoration: underline;
+    }
+    &:active {
+      text-decoration-thickness: 2px;
+    }
   }
 }

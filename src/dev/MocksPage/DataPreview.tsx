@@ -1,64 +1,16 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
+import { AddRequest } from "./AddRequest";
 import { useTranslation } from "react-i18next";
-import { Button, Input, Select } from "@/shared/ui";
+import { Button, Select } from "@/shared/ui";
 import { api } from "@/services/api";
 import { useSession } from "@/features/session/useSession";
 import type { Language } from "@/shared/config/routes";
 import { useScenario } from "@/mocks/useScenario";
 import s from "./MocksPage.module.scss";
 
-const sources = {
-  requests: "Заявки",
-  companies: "Прокатчики",
-  bookings: "Бронирования",
-  session: "Сессия",
-};
-type Source = keyof typeof sources;
-
-function AddRequest({ lang }: { lang: Language }) {
-  const { scenario } = useScenario();
-  const client = useQueryClient();
-  const { register, handleSubmit, reset } = useForm<{ message: string }>();
-  const mutation = useMutation({
-    mutationFn: (message: string) =>
-      api.createRequest({
-        message,
-        language: lang,
-        category: "home",
-        city: "Budva",
-        request_key: crypto.randomUUID(),
-      }),
-    onSuccess: () => {
-      reset();
-      void client.invalidateQueries({ queryKey: ["data", "requests"] });
-    },
-  });
-  return (
-    <form
-      className={s.form}
-      onSubmit={handleSubmit(({ message }) => mutation.mutate(message.trim()))}
-    >
-      <Input
-        label="Тестовая заявка"
-        placeholder="Например, собрать шкаф"
-        {...register("message")}
-        required
-        pattern=".*\S.*"
-        disabled={mutation.isPending}
-      />
-      <Button
-        type="submit"
-        loading={mutation.isPending}
-        disabled={scenario.mode === "empty" || scenario.mode === "many"}
-      >
-        Добавить
-      </Button>
-      {mutation.isError && <span role="alert">Не удалось создать заявку</span>}
-    </form>
-  );
-}
+const sources = ["requests", "companies", "bookings", "session"] as const;
+type Source = (typeof sources)[number];
 
 function List({ source }: { source: Exclude<Source, "session"> }) {
   const { t } = useTranslation();
@@ -85,28 +37,38 @@ function List({ source }: { source: Exclude<Source, "session"> }) {
         </Button>
       </div>
     );
-  if (!data.length) return <p role="status">Нет данных</p>;
+  if (!data.length) return <p role="status">{t("noData", { ns: "dev" })}</p>;
   return <pre>{JSON.stringify(data, null, 2)}</pre>;
 }
-export function DataPreview({ lang }: { lang: Language }) {
-  const [source, setSource] = useState<Source>("requests");
+function SessionPreview({ lang }: { lang: Language }) {
   const session = useSession(lang);
+  return <pre>{JSON.stringify(session.data, null, 2)}</pre>;
+}
+export function DataPreview({ lang }: { lang: Language }) {
+  const { t } = useTranslation("dev");
+  const [source, setSource] = useState<Source>("requests");
   const { scenario } = useScenario();
   return (
     <div className={s.data}>
-      <Select label="Источник" value={source} onChange={(e) => setSource(e.target.value as Source)}>
-        {Object.entries(sources).map(([k, v]) => (
+      <Select
+        label={t("source")}
+        value={source}
+        onChange={(e) => setSource(e.target.value as Source)}
+      >
+        {sources.map((k) => (
           <option key={k} value={k}>
-            {v}
+            {t(`sources.${k}`)}
           </option>
         ))}
       </Select>
-      {source === "requests" && <AddRequest lang={lang} key={scenario.profile} />}
-      {source === "session" ? (
-        <pre>{JSON.stringify(session.data, null, 2)}</pre>
-      ) : (
-        <List source={source} />
+      {source === "requests" && (
+        <AddRequest
+          lang={lang}
+          key={scenario.profile}
+          disabled={scenario.mode === "empty" || scenario.mode === "many"}
+        />
       )}
+      {source === "session" ? <SessionPreview lang={lang} /> : <List source={source} />}
     </div>
   );
 }

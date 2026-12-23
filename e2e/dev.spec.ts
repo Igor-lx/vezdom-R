@@ -114,3 +114,110 @@ test("the development footer opens the interactive UI gallery", async ({ page })
   await page.getByRole("link", { name: "Прокат авто" }).click();
   await expect(page).toHaveURL(/\/ru\/car-rental$/);
 });
+
+test("accordion exclusivity, dialog dismissal and channel selection", async ({ page }) => {
+  await page.goto("/ru/dev/ui");
+  const question = page.getByText("Как оставить заявку?");
+  await question.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/Выберите услугу/)).toBeVisible();
+  await page.getByText("Где проверить статус?").click();
+  await expect(page.getByText(/Выберите услугу/)).toBeHidden();
+  await clickButton(page, "Выбрать всё");
+  await clickButton(page, "Открыть окно");
+  await expect(page.getByRole("dialog")).toContainText("каналов уведомлений — 2");
+  await clickButton(page, "Закрыть");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await clickButton(page, "Снять выбор");
+  await clickButton(page, "Открыть окно");
+  await expect(page.getByRole("dialog")).toContainText("каналов уведомлений — 0");
+  await page.mouse.click(2, 2);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Открыть окно" })).toBeFocused();
+});
+
+test("language switches update visible and accessible text without resetting controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/ru/dev/ui");
+  await page.getByLabel("Имя", { exact: true }).fill("Иван");
+  await page.getByLabel("Город").selectOption("Kotor");
+  await page.getByLabel("Telegram").check();
+  await page.getByLabel("Завтра").check();
+  for (const sample of [
+    {
+      language: "English",
+      heading: "Components",
+      name: "Name",
+      city: "City",
+      tomorrow: "Tomorrow",
+      open: "Open dialog",
+      close: "Close",
+      summary: "Selected notification channels — 2.",
+    },
+    {
+      language: "Crnogorski",
+      heading: "Komponente",
+      name: "Ime",
+      city: "Grad",
+      tomorrow: "Sjutra",
+      open: "Otvori dijalog",
+      close: "Zatvori",
+      summary: "Broj izabranih kanala za obavještenja — 2.",
+    },
+    {
+      language: "Русский",
+      heading: "Компоненты",
+      name: "Имя",
+      city: "Город",
+      tomorrow: "Завтра",
+      open: "Открыть окно",
+      close: "Закрыть",
+      summary: "Выбрано каналов уведомлений — 2.",
+    },
+  ]) {
+    await page.getByRole("banner").getByRole("button").first().click();
+    await page.getByRole("link", { name: sample.language }).click();
+    await expect(page.locator("h1")).toHaveText(sample.heading);
+    await expect(page.getByLabel(sample.name, { exact: true })).toHaveValue("Иван");
+    await expect(page.getByLabel(sample.city)).toHaveValue("Kotor");
+    await expect(page.getByLabel(sample.tomorrow)).toBeChecked();
+    await clickButton(page, sample.open);
+    await expect(page.getByRole("dialog")).toContainText(sample.summary);
+    await clickButton(page, sample.close);
+    await expect(page.getByRole("button", { name: sample.open })).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  }
+});
+
+test("mock profiles and API response labels follow the route language", async ({ page }) => {
+  await page.goto("/en/dev/mocks");
+  await clickButton(page, "Scenarios");
+  await page.getByLabel("User", { exact: true }).selectOption("provider");
+  await page.getByLabel("API response for data").selectOption("empty");
+  await clickButton(page, "Done");
+  await expect(page.getByText("No data")).toBeVisible();
+  await page.getByRole("button", { name: /Language English/ }).click();
+  await page.getByRole("link", { name: "Crnogorski" }).click();
+  await expect(page.getByText("Nema podataka")).toBeVisible();
+  await expect(page.getByText(/Izvođač · Prazna lista/)).toBeVisible();
+  await expect(page.getByText("Marko Jović")).toBeVisible();
+});
+
+test("application classes override library styles even when loaded first", async ({ page }) => {
+  await page.goto("/ru/dev/ui");
+  const button = page.getByRole("button", { name: "Открыть окно" });
+  await expect(button).toBeVisible();
+  await button.evaluate((element) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = ".customButton {background-color: rgb(1, 2, 3);}";
+    document.head.prepend(sheet);
+    element.classList.add("customButton");
+  });
+  await button.hover();
+  await expect(button).toHaveCSS("background-color", "rgb(1, 2, 3)");
+  await expect(button).toHaveCSS("min-height", "48px");
+});

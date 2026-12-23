@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { LoaderCircle } from "lucide-react";
-import { mergeStyleMaps } from "@/shared/styles";
+import { useStyleMap } from "@/shared/styles";
 import styles from "./Button.module.scss";
 import type { ButtonProps } from "./types";
 
@@ -16,18 +16,18 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const classes = mergeStyleMaps(styles, classNames);
+  const classes = useStyleMap(styles, classNames);
   return (
     <button
       {...rest}
       type={type}
-      className={clsx(classes.root, styles[variant], size === "small" && styles.small, className)}
+      className={clsx(classes.root, classes[variant], size === "small" && classes.small, className)}
       disabled={disabled || loading}
-      aria-busy={loading || undefined}
+      aria-busy={loading || rest["aria-busy"]}
     >
       {(loading || icon) && (
         <span className={classes.icon} aria-hidden="true">
-          {loading ? <LoaderCircle className={styles.spinner} /> : icon}
+          {loading ? <LoaderCircle className={classes.spinner} /> : icon}
         </span>
       )}
       {children != null && <span className={classes.label}>{children}</span>}

@@ -1,0 +1,46 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { Button, Input } from "@/shared/ui";
+import { api } from "@/services/api";
+import type { Language } from "@/shared/config/routes";
+import s from "./MocksPage.module.scss";
+
+export function AddRequest({ lang, disabled }: { lang: Language; disabled: boolean }) {
+  const { t } = useTranslation("dev");
+  const client = useQueryClient();
+  const { register, handleSubmit, reset } = useForm<{ message: string }>();
+  const mutation = useMutation({
+    mutationFn: (message: string) =>
+      api.createRequest({
+        message,
+        language: lang,
+        category: "home",
+        city: "Budva",
+        request_key: crypto.randomUUID(),
+      }),
+    onSuccess: () => {
+      reset();
+      void client.invalidateQueries({ queryKey: ["data", "requests"] });
+    },
+  });
+  return (
+    <form
+      className={s.form}
+      onSubmit={handleSubmit(({ message }) => mutation.mutate(message.trim()))}
+    >
+      <Input
+        label={t("testRequest")}
+        placeholder={t("sampleRequest")}
+        {...register("message")}
+        required
+        pattern=".*\S.*"
+        disabled={mutation.isPending}
+      />
+      <Button type="submit" loading={mutation.isPending} disabled={disabled}>
+        {t("add")}
+      </Button>
+      {mutation.isError && <span role="alert">{t("createError")}</span>}
+    </form>
+  );
+}

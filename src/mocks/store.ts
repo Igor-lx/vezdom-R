@@ -1,15 +1,9 @@
 import { initial, type Scenario, type Profile, examples } from "./data/scenarios";
-import { z } from "zod";
-export const requestSchema = z.object({
-  request_key: z.uuid(),
-  message: z.string().trim().min(1),
-  city: z.string().trim().min(1),
-  category: z.string(),
-});
-type Draft = z.infer<typeof requestSchema>;
+import type { RequestDraft } from "@/services/contracts";
+
 export function createMockStore() {
   let scenario = { ...initial };
-  const additions = new Map<string, { owner: Profile; data: Draft; id: string }>();
+  const additions = new Map<string, { owner: Profile; data: RequestDraft; id: string }>();
   const listeners = new Set<() => void>();
   const notify = () => listeners.forEach((listener) => listener());
   return {
@@ -29,7 +23,7 @@ export function createMockStore() {
       scenario = { ...initial };
       notify();
     },
-    create(data: Draft) {
+    create(data: RequestDraft) {
       const previous = additions.get(data.request_key);
       if (previous)
         return previous.owner === scenario.profile &&

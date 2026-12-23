@@ -1,0 +1,167 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import {
+  Accordion,
+  Button,
+  Card,
+  Checkbox,
+  CheckboxGroup,
+  Dialog,
+  Dropdown,
+  Input,
+  Link,
+  Radio,
+  RadioGroup,
+  Select,
+  Textarea,
+} from "..";
+
+afterEach(cleanup);
+
+it("adds classes to named parts while preserving built-in button styles", () => {
+  const { container, rerender } = render(
+    <Button variant="danger" loading>
+      Save
+    </Button>,
+  );
+  const builtIn = screen.getByRole("button").className.split(" ");
+  rerender(
+    <Button
+      variant="danger"
+      loading
+      classNames={{
+        root: "extra",
+        danger: "dangerSkin",
+        label: "caption",
+        icon: "graphic",
+        spinner: "wheel",
+      }}
+    >
+      Save
+    </Button>,
+  );
+  const button = screen.getByRole("button");
+  for (const className of [...builtIn, "extra", "dangerSkin"])
+    expect(button.classList.contains(className)).toBe(true);
+  expect(container.querySelector(".graphic .wheel")).toBeTruthy();
+  expect(container.querySelector(".caption")?.textContent).toBe("Save");
+  rerender(<Button>Save</Button>);
+  expect(button.classList.contains("extra")).toBe(false);
+});
+
+it("applies part styles to the actual DOM and combines external descriptions with field hints", () => {
+  const options = [{ value: 1, label: "One" }];
+  const { container } = render(
+    <MemoryRouter>
+      <Card classNames={{ root: "surface" }}>
+        <span id="external">Explanation</span>
+        <Input
+          label="Name"
+          id="name"
+          hint="Hint"
+          aria-describedby="external"
+          classNames={{ root: "field", control: "text", label: "title", hint: "hint" }}
+        />
+        <Textarea label="Comment" error="Missing" classNames={{ error: "message" }} />
+        <Select label="City" classNames={{ wrapper: "select", icon: "chevron", control: "city" }}>
+          <option>Bar</option>
+        </Select>
+        <Checkbox label="A" classNames={{ control: "check" }} />
+        <Radio label="B" classNames={{ label: "radioLabel" }} />
+        <CheckboxGroup
+          value={[]}
+          name="many"
+          options={options}
+          onChange={() => {}}
+          legend="Many"
+          classNames={{ root: "checks", option: "option", control: "optionControl" }}
+        />
+        <RadioGroup
+          value={1}
+          name="one"
+          options={options}
+          onChange={() => {}}
+          legend="Single"
+          classNames={{ legend: "legend", label: "optionLabel" }}
+        />
+        <Link to="/" classNames={{ root: "link", active: "active" }}>
+          Here
+        </Link>
+        <Dropdown
+          label="Menu"
+          icon={<i />}
+          classNames={{
+            root: "dropdown",
+            trigger: "trigger",
+            label: "triggerLabel",
+            icon: "icon",
+            arrow: "arrow",
+            options: "panel",
+          }}
+        >
+          Item
+        </Dropdown>
+        <Accordion
+          items={[{ id: "item", label: "Header", content: "Content" }]}
+          classNames={{ item: "item", summary: "summary", icon: "marker", content: "body" }}
+        />
+        <Dialog
+          open={false}
+          title="Test"
+          closeLabel="Close"
+          onClose={() => {}}
+          classNames={{
+            root: "modal",
+            content: "frame",
+            header: "header",
+            close: "close",
+            title: "heading",
+          }}
+        >
+          Content
+        </Dialog>
+      </Card>
+    </MemoryRouter>,
+  );
+  for (const selector of [
+    ".surface .field input.text",
+    ".field label.title",
+    ".field small.hint",
+    "small.message",
+    ".select select.city",
+    ".select svg.chevron",
+    "input.check",
+    "span.radioLabel",
+    ".checks .option .optionControl",
+    "legend.legend",
+    "span.optionLabel",
+    "a.link.active",
+    ".dropdown button.trigger .triggerLabel .arrow",
+    ".trigger .icon",
+    ".dropdown .panel",
+    "details.item .summary .marker",
+    "details.item .body",
+    "dialog.modal .frame .header .close",
+    ".header h2.heading",
+  ])
+    expect(container.querySelector(selector), selector).toBeTruthy();
+  expect(screen.getByLabelText("Name").getAttribute("aria-describedby")).toBe("external name-note");
+  expect(container.querySelector("[classnames]")).toBeNull();
+});
+
+it("does not navigate or invoke onClick for disabled links", async () => {
+  const click = vi.fn();
+  render(
+    <Link to="/other" disabled onClick={click}>
+      Locked
+    </Link>,
+  );
+  const link = screen.getByRole("link");
+  await userEvent.click(link);
+  expect(link.getAttribute("aria-disabled")).toBe("true");
+  expect(link.hasAttribute("href")).toBe(false);
+  expect(link.tabIndex).toBe(-1);
+  expect(click).not.toHaveBeenCalled();
+});

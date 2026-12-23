@@ -6,7 +6,7 @@ export function mergeStyleMaps<T extends StyleMap>(...maps: (Partial<T> | null |
 
   for (const map of maps) {
     if (!map) continue;
-    for (const key in map) {
+    for (const key of Object.keys(map)) {
       const value = map[key];
       if (!value) continue;
       result[key] = result[key] ? `${result[key]} ${value}` : value;

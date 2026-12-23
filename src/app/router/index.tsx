@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, useLocation } from "react-router-dom";
+import { AppError } from "../AppError";
 import { RootLayout } from "../layouts/RootLayout";
 import { pages, officePages } from "@/shared/config/routes";
 import { HomePage } from "@/pages/HomePage/HomePage";
@@ -28,6 +29,7 @@ function HomeRedirect() {
 export const router = createBrowserRouter([
   {
     Component: RootLayout,
+    ErrorBoundary: AppError,
     children: [
       { index: true, Component: HomeRedirect },
       {

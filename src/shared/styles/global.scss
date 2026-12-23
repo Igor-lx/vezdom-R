@@ -1,86 +1,91 @@
 @use "./tokens";
 @import "./fonts/fonts.css";
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-:root {
-  font: var(--regular) 100%/1.55 var(--font-body);
-  color: var(--ink);
-  background: var(--paper);
-  color-scheme: light;
-}
-body,
-h1,
-h2,
-h3,
-p,
-figure {
-  margin: 0;
-}
-h1,
-h2,
-h3 {
-  font-family: var(--font-heading);
-  font-weight: var(--medium);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--primary);
-}
-h1 {
-  font-size: clamp(2rem, 4vw, 2.7rem);
-}
-h2 {
-  font-size: 1.45rem;
-}
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-}
-button,
-summary,
-select {
-  cursor: pointer;
-}
-a {
-  color: var(--primary);
-  text-underline-offset: 0.2em;
-}
-a:hover {
-  text-decoration-thickness: 2px;
-}
-button {
-  border: 0;
-  background: none;
-  padding: 0;
-}
-button:disabled,
-select:disabled,
-input:disabled {
-  cursor: not-allowed;
-}
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--surface);
-}
-svg.lucide {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
-  flex-shrink: 0;
-  stroke-width: 1.75;
-}
-@media (prefers-reduced-motion: reduce) {
+
+// Page and feature modules can override both layers without !important.
+@layer vezdom.base, vezdom.ui;
+@layer vezdom.base {
   *,
   *::before,
   *::after {
-    transition: none !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
+    box-sizing: border-box;
+  }
+  :root {
+    font: var(--regular) 100%/1.55 var(--font-body);
+    color: var(--ink);
+    background: var(--paper);
+    color-scheme: light;
+  }
+  body,
+  h1,
+  h2,
+  h3,
+  p,
+  figure {
+    margin: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: var(--medium);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--primary);
+  }
+  h1 {
+    font-size: clamp(2rem, 4vw, 2.7rem);
+  }
+  h2 {
+    font-size: 1.45rem;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+  a {
+    color: var(--primary);
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--surface);
+  }
+  svg.lucide {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    flex-shrink: 0;
+    stroke-width: 1.75;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { languages, localize, href, type Language } from "@/shared/config/routes";
 import { Link, Dropdown } from "@/shared/ui";
 import s from "./Header.module.scss";
+const languageStyles = { icon: s.languageIcon };
+
 export function Header({ lang }: { lang: Language }) {
   const location = useLocation();
   const { t } = useTranslation();
@@ -18,9 +20,9 @@ export function Header({ lang }: { lang: Language }) {
         <div className={s.actions}>
           <Dropdown
             icon={<Globe2 />}
-            label={
-              <span aria-label={t("language") + " " + languages[lang]}>{lang.toUpperCase()}</span>
-            }
+            classNames={languageStyles}
+            aria-label={t("language") + " " + languages[lang]}
+            label={<span>{lang.toUpperCase()}</span>}
           >
             {(Object.keys(languages) as Language[]).map((code) => (
               <Link

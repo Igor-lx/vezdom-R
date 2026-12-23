@@ -1,64 +1,71 @@
-import type { ReactNode } from "react";
-import { Radio, Checkbox } from "./Fields";
-import s from "./Fields.module.scss";
+import { useMemo } from "react";
+import { useStyleMap } from "@/shared/styles";
+import { Checkbox, Radio } from "./Choice";
+import type { CheckboxGroupProps, ChoiceValue, GroupProps, RadioGroupProps } from "./types";
+import styles from "./Groups.module.scss";
 
-// Adapted from Components/03_Input Elements. Keep the original value type.
-type Choice = string | number;
-type GroupProps<T extends Choice> = {
-  legend: ReactNode;
-  name: string;
-  disabled?: boolean;
-  options: readonly { value: T; label: ReactNode; disabled?: boolean }[];
+type OptionsProps<T extends ChoiceValue> = GroupProps<T> & {
+  type: "checkbox" | "radio";
+  selected: (key: T) => boolean;
+  onSelect: (key: T) => void;
 };
-export function CheckboxGroup<T extends Choice>({
-  name,
+
+function Options<T extends ChoiceValue>({
+  type,
   options,
   legend,
+  name,
   disabled,
-  value,
-  onChange,
-}: GroupProps<T> & { value: readonly T[]; onChange: (next: T[]) => void }) {
-  const toggle = (key: T) =>
-    onChange(value.includes(key) ? value.filter((v) => v !== key) : [...value, key]);
+  selected,
+  onSelect,
+  classNames,
+}: OptionsProps<T>) {
+  const classes = useStyleMap(styles, classNames);
+  const Control = type === "checkbox" ? Checkbox : Radio;
+  const parts = useMemo(
+    () =>
+      classNames
+        ? { root: classes.option, control: classes.control, label: classes.label }
+        : undefined,
+    [classNames, classes],
+  );
   return (
-    <fieldset className={s.group} disabled={disabled}>
-      <legend>{legend}</legend>
-      {options.map((opt) => (
-        <Checkbox
-          key={opt.value}
-          label={opt.label}
+    <fieldset className={classes.root} disabled={disabled}>
+      <legend className={classes.legend}>{legend}</legend>
+      {options.map(({ value, label, disabled: locked }) => (
+        <Control
+          key={typeof value + ":" + value}
           name={name}
-          disabled={opt.disabled}
-          value={opt.value}
-          checked={value.includes(opt.value)}
-          onChange={() => toggle(opt.value)}
+          value={value}
+          label={label}
+          classNames={parts}
+          disabled={locked}
+          checked={selected(value)}
+          onChange={() => onSelect(value)}
         />
       ))}
     </fieldset>
   );
 }
-export function RadioGroup<T extends Choice>({
-  name,
-  options,
-  legend,
-  disabled,
+
+export function CheckboxGroup<T extends ChoiceValue>({
   value,
   onChange,
-}: GroupProps<T> & { value: T; onChange: (next: T) => void }) {
+  ...props
+}: CheckboxGroupProps<T>) {
+  const selected = useMemo(() => new Set(value), [value]);
+  function toggle(key: T) {
+    onChange(selected.has(key) ? value.filter((v) => v !== key) : [...value, key]);
+  }
   return (
-    <fieldset className={s.group} disabled={disabled}>
-      <legend>{legend}</legend>
-      {options.map((opt) => (
-        <Radio
-          key={opt.value}
-          label={opt.label}
-          name={name}
-          disabled={opt.disabled}
-          value={opt.value}
-          checked={opt.value === value}
-          onChange={() => onChange(opt.value)}
-        />
-      ))}
-    </fieldset>
+    <Options {...props} type="checkbox" selected={(key) => selected.has(key)} onSelect={toggle} />
   );
+}
+
+export function RadioGroup<T extends ChoiceValue>({
+  value,
+  onChange,
+  ...props
+}: RadioGroupProps<T>) {
+  return <Options {...props} type="radio" selected={(key) => key === value} onSelect={onChange} />;
 }
