@@ -1,15 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { SessionControl } from "@/features/session/SessionControl";
-import { ForCustomersPage } from "@/pages/ForCustomersPage/ForCustomersPage";
-import { ForProvidersPage } from "@/pages/ForProvidersPage/ForProvidersPage";
-import { pages } from "@/shared/config/routes";
 import { initI18n } from "@/shared/i18n";
-import { RootLayout } from "../layouts/RootLayout";
+import { appRoutes } from "../router/routes";
 import { Providers } from "../providers/Providers";
 
 vi.mock("@/components/Header/Header", { spy: true });
@@ -21,18 +18,10 @@ afterEach(cleanup);
 it("switches audiences without rendering the header, footer or account again", async () => {
   await initI18n("ru");
   const user = userEvent.setup();
+  const router = createMemoryRouter(appRoutes, { initialEntries: ["/ru"] });
   render(
     <Providers>
-      <MemoryRouter initialEntries={["/ru"]}>
-        <Routes>
-          <Route element={<RootLayout />}>
-            <Route path=":lang">
-              <Route index element={<ForCustomersPage />} />
-              <Route path={pages.forProviders} element={<ForProvidersPage />} />
-            </Route>
-          </Route>
-        </Routes>
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </Providers>,
   );
   const unchanged = [Header, Footer, SessionControl];

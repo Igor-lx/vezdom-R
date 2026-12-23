@@ -19,7 +19,12 @@ test("mock profile follows SPA links to a standalone page and back", async ({ pa
   await page.getByRole("link", { name: "Кабинет исполнителя" }).click();
   await expect(page).toHaveURL(/\/ru\/provider$/);
   await expect(page.locator("h1")).toHaveText("Кабинет исполнителя");
+  const home = page
+    .getByRole("navigation", { name: "Навигационная цепочка" })
+    .getByRole("link", { name: "Главная" });
+  await expect(home).toHaveAttribute("href", "/ru/partners");
   await page.goBack();
+  await expect(home).toHaveAttribute("href", "/ru");
   await expect(page.getByText("Marko Jović")).toBeVisible();
 });
 

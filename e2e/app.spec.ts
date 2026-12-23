@@ -125,27 +125,30 @@ test("showcase header reserves two section links without dummy navigation", asyn
   }
 });
 
-test("breadcrumbs identify every page and lead to the localized customer showcase", async ({
-  page,
-}) => {
+test("breadcrumbs identify every page and lead to the localized section home", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  for (const [path, lang] of [
-    ["/ru", "ru"],
-    ["/ru/partners", "ru"],
-    ["/en/partners", "en"],
-    ["/me/partners", "me"],
-    ["/ru/provider/profile", "ru"],
-    ["/en/car-rental/providers/demo-rent", "en"],
-    ["/me/services/cleaning", "me"],
-    ["/_office/customers?lang=en", "en"],
-    ["/ru/dev/ui", "ru"],
-    ["/me/services/absent", "me"],
-    ["/en/unknown", "en"],
+  for (const [path, lang, homePage] of [
+    ["/ru", "ru", "forCustomers"],
+    ["/ru/partners", "ru", "forProviders"],
+    ["/en/partners", "en", "forProviders"],
+    ["/me/partners", "me", "forProviders"],
+    ["/ru/provider/profile", "ru", "forProviders"],
+    ["/en/provider?ref=customer#inbox", "en", "forProviders"],
+    ["/me/car-rental/company", "me", "forProviders"],
+    ["/ru/requests", "ru", "forCustomers"],
+    ["/en/car-rental/providers/demo-rent", "en", "forCustomers"],
+    ["/me/services/cleaning", "me", "forCustomers"],
+    ["/_office/customers?lang=en", "en", "forCustomers"],
+    ["/ru/dev/ui", "ru", "forCustomers"],
+    ["/me/services/absent", "me", "forCustomers"],
+    ["/en/unknown", "en", "forCustomers"],
+    ["/de/provider", "ru", "forCustomers"],
   ] as const) {
+    const homePath = "/" + lang + (homePage === "forProviders" ? "/partners" : "");
     await page.goto(path);
     const nav = page.getByRole("navigation", { name: glossary.translation.breadcrumbs[lang] });
     const home = nav.getByRole("link", { name: glossary.terms.home[lang], exact: true });
-    await expect(home).toHaveAttribute("href", "/" + lang);
+    await expect(home).toHaveAttribute("href", homePath);
     await expect(home).toHaveCSS("text-decoration-line", "underline");
     const current = nav.locator('[aria-current="page"]');
     await expect(current).toHaveCount(1);
@@ -154,7 +157,33 @@ test("breadcrumbs identify every page and lead to the localized customer showcas
       320,
     );
     await home.click();
-    await expect(page).toHaveURL(new URL("/" + lang, page.url()).href);
-    await expect(page.locator("h1")).toHaveText(glossary.translation.forCustomers[lang]);
+    await expect(page).toHaveURL(new URL(homePath, page.url()).href);
+    await expect(page.locator("h1")).toHaveText(glossary.translation[homePage][lang]);
   }
+});
+
+test("the section home survives language changes, reload and browser history", async ({ page }) => {
+  await page.goto("/ru/provider/profile");
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /Русский/ })
+    .click();
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/provider\/profile$/);
+  const home = page
+    .getByRole("navigation", { name: "Breadcrumbs" })
+    .getByRole("link", { name: "Home" });
+  await expect(home).toHaveAttribute("href", "/en/partners");
+  await page.reload();
+  await home.click();
+  await expect(page).toHaveURL(/\/en\/partners$/);
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: glossary.translation.forCustomers.en })
+    .click();
+  await expect(home).toHaveAttribute("href", "/en");
+  await page.goBack();
+  await expect(home).toHaveAttribute("href", "/en/partners");
+  await page.goForward();
+  await expect(home).toHaveAttribute("href", "/en");
 });
