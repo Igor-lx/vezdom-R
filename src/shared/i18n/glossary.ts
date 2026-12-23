@@ -295,6 +295,7 @@ export function createGlossary(forms = words) {
     privacy: terms.privacy,
     signin: terms["auth.sign_in"],
     logout: terms["auth.sign_out"],
+    retryLogout: tr("Повторить выход", "Try signing out again", "Ponovite odjavu"),
     customer: terms["account.requests"],
     manager: terms.manager,
     provider: terms["account.provider"],

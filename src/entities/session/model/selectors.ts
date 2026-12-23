@@ -1,4 +1,5 @@
 import type { Session, Cabinet, ActiveLogoutScope } from "./types";
+import { pageRules } from "@/shared/navigation/pageContext";
 import type { PageAccess } from "@/shared/navigation/types";
 
 export function hasProviderProfile(session: Session) {
@@ -22,13 +23,15 @@ export function canAccess(session: Session, access: PageAccess) {
   }
 }
 
+const cabinets: readonly Cabinet[] = ["customer", "provider", "company", "office"];
+
 export function selectCabinets(session: Session) {
-  const cabinets: Cabinet[] = [];
-  if (session.identity === "account") cabinets.push("customer");
-  if (hasProviderProfile(session)) cabinets.push("provider");
-  if (session.company) cabinets.push("company");
-  if (session.manager) cabinets.push("office");
-  return cabinets;
+  // Guest history opens the request list without creating a personal account.
+  return cabinets.filter(
+    (id) =>
+      (id !== "customer" || session.identity === "account") &&
+      canAccess(session, pageRules[id].access),
+  );
 }
 
 export function selectLogoutScope(session: Session): ActiveLogoutScope {

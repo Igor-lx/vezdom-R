@@ -4,7 +4,7 @@ import type { PageId } from "../config/types";
 import type { PageContext, PageRules, PageMatch } from "./types";
 
 // The compiler requires an explicit access decision for every registered product page.
-const rules = {
+export const pageRules = {
   forCustomers: { kind: "showcase", access: "public" },
   forProviders: { kind: "showcase", access: "public" },
   service: { kind: "service", access: "public" },
@@ -24,7 +24,7 @@ const rules = {
 } as const satisfies PageRules;
 
 function isPageId(id: string): id is PageId {
-  return Object.hasOwn(rules, id);
+  return Object.hasOwn(pageRules, id);
 }
 
 export function resolvePageContext(matches: readonly PageMatch[]): PageContext {
@@ -35,5 +35,5 @@ export function resolvePageContext(matches: readonly PageMatch[]): PageContext {
   if (!match || !isPageId(match.id) || (match.id === "service" && !service)) {
     return { id: null, kind: "other", access: "public", section, home };
   }
-  return { id: match.id, section, home, service, ...rules[match.id] };
+  return { id: match.id, section, home, service, ...pageRules[match.id] };
 }

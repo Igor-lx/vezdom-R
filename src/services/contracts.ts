@@ -44,7 +44,7 @@ export const requestSchema = z.object({
   category: z.string(),
 });
 
-export const logoutSchema = z.object({ ok: z.boolean() });
+export const logoutSchema = z.object({ ok: z.literal(true) });
 export const createdRequestSchema = z.object({ id: z.string() });
 export const requestsSchema = z.object({
   requests: z.array(

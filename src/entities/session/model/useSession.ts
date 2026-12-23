@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { defaultLocale } from "@/shared/config/locale";
 import type { SiteLocale } from "@/shared/config/types";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { guestSession, mapSession } from "../api/mapSession";
@@ -21,17 +22,12 @@ export function sessionOptions(locale: SiteLocale) {
 }
 
 export function useSession(): SessionState {
-  const locale = useSiteLocale();
+  const { country } = useSiteLocale();
+  // Identity and permissions belong to the market. Language only changes legacy destinations.
+  // Share one cache entry across translations, even while the first request is pending.
   const query = useQuery({
-    ...sessionOptions(locale),
+    ...sessionOptions({ country, lang: defaultLocale.lang }),
     select: mapSession,
-    // Preserve mounted forms across translations, never across countries or a session reset.
-    placeholderData: (data, previous) =>
-      previous?.queryKey[1].country === locale.country &&
-      previous.state.status === "success" &&
-      !previous.state.isInvalidated
-        ? data
-        : undefined,
   });
   // Production has no authentication server yet. A failed request is never a guest session.
   if (!__DEV_TOOLS__) return { status: "ready", session: guestSession };
