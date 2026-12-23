@@ -5,6 +5,7 @@ import { Check, Plus } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import {
   buttonStyles,
+  linkStyles,
   type ButtonSize,
   Button,
   Card,
@@ -36,7 +37,7 @@ export function ButtonExamples({ blocked, onToggleFields, classNames }: ButtonEx
           >
             {t(blocked ? "enable" : "disable")}
           </Button>
-          <Button size={size} variant="text" onClick={() => setChannels(["email", "telegram"])}>
+          <Button classNames={linkStyles} onClick={() => setChannels(["email", "telegram"])}>
             {t("all")}
           </Button>
           <Button size={size} variant="danger" onClick={() => setChannels([])}>

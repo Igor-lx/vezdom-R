@@ -266,3 +266,25 @@ test("switches button style modules in place without losing focus, state or nati
   await expect(page.getByRole("button", { name: "Недоступно" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Загрузка" })).toHaveAttribute("aria-busy", "true");
 });
+
+test("button and link appearances can be swapped without swapping their behavior", async ({
+  page,
+}) => {
+  await page.goto("/ru/dev/ui");
+  const action = page.getByRole("button", { name: "Выбрать всё" });
+  await expect(action).toHaveCSS("padding", "0px");
+  await expect(action).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await action.hover();
+  await expect(action).toHaveCSS("text-decoration-line", "underline");
+  await action.click();
+  await expect(page.getByLabel("Telegram")).toBeChecked();
+  const home = page.getByRole("link", { name: "На главную" });
+  await expect(home).toHaveAttribute("href", "/ru");
+  await expect(home).toHaveCSS("background-color", "rgb(20, 62, 53)");
+  await expect(home).toHaveCSS("min-height", "48px");
+  await home.hover();
+  await expect(home).toHaveCSS("background-color", "rgb(16, 46, 40)");
+  await expect(home).toHaveCSS("text-decoration-line", "none");
+  await home.click();
+  await expect(page).toHaveURL(/\/ru$/);
+});

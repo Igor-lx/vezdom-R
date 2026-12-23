@@ -3,6 +3,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    text-decoration: none;
+    text-align: center;
+    overflow-wrap: anywhere;
     gap: var(--space-2);
     min-height: var(--control);
     padding: 10px 18px;
@@ -13,7 +16,7 @@
     transition:
       background-color var(--motion),
       border-color var(--motion);
-    &:enabled:active {
+    &:not(:disabled, [aria-disabled="true"]):active {
       transform: translateY(1px);
     }
   }
@@ -35,7 +38,7 @@
     background: var(--primary);
   }
   @media (hover: hover) {
-    .primary:enabled:hover {
+    .primary:not(:disabled, [aria-disabled="true"]):hover {
       background: var(--dark);
     }
   }

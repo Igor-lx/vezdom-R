@@ -2,6 +2,21 @@
 
 Публичный интерфейс библиотеки находится в [index.ts](index.ts). Все компоненты принадлежат этому репозиторию. Примеры можно открыть в [галерее](http://127.0.0.1:5173/ru/dev/ui) после `npm run dev`.
 
+## Контракт библиотеки
+
+[Правила проекта](../../../AGENTS.md) действуют при разработке и при рефакторинге. Техническое поведение принадлежит компоненту. Родитель выбирает действие, передаёт данные и переводит весь текст, включая доступные имена. Импортируйте готовые элементы и типы через `@/shared/ui`.
+
+| Компоненты                    | Содержание и поведение извне                                                               | Общие части оформления                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`               |
+| `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children` | `root`, `label`, `control`, `hint`, `error`    |
+| `Checkbox`, `Radio`           | `label`, `checked` или `defaultChecked`, события поля                                      | `root`, `label`, `control`                     |
+| `CheckboxGroup`, `RadioGroup` | `legend`, `options`, `value`, `onChange`                                                   | `root`, `legend`, `option`, `control`, `label` |
+| `Card`                        | `children`, атрибуты и события контейнера                                                  | `root`                                         |
+| `Dropdown`                    | `label`, `children`, `onOpenChange(open)`, действия дочерних элементов                     | `classNames` и `triggerClassNames` для кнопки  |
+| `Accordion`                   | `items`, `multiple`, `onItemToggle(id, open)`                                              | `classNames` для разделов и содержимого        |
+| `Dialog`                      | `title`, `children`, `closeLabel`, `open`, `onClose`                                       | `classNames` и `closeClassNames` для кнопки    |
+
 ## Подключение
 
 ```tsx
@@ -39,7 +54,20 @@ export function RetryButton({ retry }: RetryButtonProps) {
 </Button>
 ```
 
-`buttonStyles` экспортируется из `@/shared/ui`. Пример работает на [странице компонентов](../../dev/UiPage/ButtonExamples.tsx) с `useTranslation("dev")`. У кнопки по умолчанию основное оформление. Для одного из готовых вариантов можно также указать `variant="outline"`, `variant="text"` или `variant="danger"`. Выбирайте готовый вариант одним способом. Свой SCSS-модуль без слоя можно передать поверх любого варианта.
+`buttonStyles` экспортируется из `@/shared/ui`. Пример работает на [странице компонентов](../../dev/UiPage/ButtonExamples.tsx) с `useTranslation("dev")`. У кнопки по умолчанию основное оформление. Для одного из готовых вариантов можно также указать `variant="outline"`, `variant="text"` или `variant="danger"`. Свой SCSS-модуль без слоя можно передать поверх любого варианта.
+
+### Общее оформление Button и Link
+
+```tsx
+import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
+
+<Link classNames={buttonStyles.primary} to={homeUrl}>{homeLabel}</Link>
+<Button classNames={linkStyles} onClick={selectAll}>{selectAllLabel}</Button>
+```
+
+`useActionStyles` выбирает полное оформление по ключу `appearance`. Готовая карта с этим ключом имеет приоритет над `variant`. Карта без него, например `{ root: s.extra }`, дополняет текущий вид. Для дополнительного класса поверх готовой карты можно использовать `className`. Ссылка сохраняет `href` и навигацию, кнопка сохраняет тип, события и блокировку. Для вложенных кнопок `Dropdown` и `Dialog` доступны те же карты.
+
+Родитель передаёт `onClick` по необходимости. Тип наследуется из `ComponentPropsWithRef<"button">`. Управлять отправкой можно через `onSubmit` формы. Остальные нативные пропсы передаются на DOM-элемент через spread.
 
 Порядок классов в HTML не задаёт приоритет CSS. В [global.scss](../styles/global.scss) закреплена последовательность слоёв от общих правил к более приоритетным.
 
@@ -53,19 +81,19 @@ export function RetryButton({ retry }: RetryButtonProps) {
 
 ## Части для стилизации
 
-| Компонент                     | Ключи `classNames`                                                                  |
-| ----------------------------- | ----------------------------------------------------------------------------------- |
-| `Button`                      | `root`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
-| `Link`                        | `root`, `active`, `disabled`                                                        |
-| `Card`                        | `root`                                                                              |
-| `Input`                       | `root`, `label`, `control`, `hint`, `error`                                         |
-| `Textarea`                    | Те же части и `area`                                                                |
-| `Select`                      | Части `Input`, а также `wrapper` и `icon`                                           |
-| `Checkbox`, `Radio`           | `root`, `control`, `label`                                                          |
-| `CheckboxGroup`, `RadioGroup` | `root`, `legend`, `option`, `control`, `label`                                      |
-| `Dropdown`                    | `root`, `trigger`, `icon`, `label`, `arrow`, `options`                              |
-| `Accordion`                   | `root`, `item`, `summary`, `icon`, `content`                                        |
-| `Dialog`                      | `root`, `content`, `header`, `title`, `close`, `icon`                               |
+| Компонент                     | Ключи `classNames`                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `Button`                      | `appearance`, `root`, `disabled`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
+| `Link`                        | `appearance`, `root`, `active`, `disabled`                                                                    |
+| `Card`                        | `root`                                                                                                        |
+| `Input`                       | `root`, `label`, `control`, `hint`, `error`                                                                   |
+| `Textarea`                    | Те же части и `area`                                                                                          |
+| `Select`                      | Части `Input`, а также `wrapper` и `icon`                                                                     |
+| `Checkbox`, `Radio`           | `root`, `control`, `label`                                                                                    |
+| `CheckboxGroup`, `RadioGroup` | `root`, `legend`, `option`, `control`, `label`                                                                |
+| `Dropdown`                    | `root`, `trigger`, `icon`, `label`, `arrow`, `options`                                                        |
+| `Accordion`                   | `root`, `item`, `summary`, `icon`, `content`                                                                  |
+| `Dialog`                      | `root`, `content`, `header`, `title`, `close`, `icon`                                                         |
 
 ## Поведение
 

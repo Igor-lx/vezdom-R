@@ -4,7 +4,7 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router-dom";
 import { href, type Language } from "@/shared/config/routes";
-import { Accordion, Card, Checkbox, Dropdown, Link, Radio } from "@/shared/ui";
+import { buttonStyles, Accordion, Card, Checkbox, Dropdown, Link, Radio } from "@/shared/ui";
 import styles from "./UiPage.module.scss";
 
 export const NavigationExamples = memo(function NavigationExamples({
@@ -17,7 +17,9 @@ export const NavigationExamples = memo(function NavigationExamples({
     <Card className={s.stack}>
       <h2>{t("links")}</h2>
       <div className={s.menu}>
-        <Link to={href("forCustomers", lang)}>{t("backHome", { ns: "translation" })}</Link>
+        <Link classNames={buttonStyles.primary} to={href("forCustomers", lang)}>
+          {t("backHome", { ns: "translation" })}
+        </Link>
         <Dropdown label={t("sections")}>
           <Link to={href("forProviders", lang)}>{t("forProviders", { ns: "translation" })}</Link>
           <Link to={href("rentals", lang)}>{t("rentals", { ns: "translation" })}</Link>

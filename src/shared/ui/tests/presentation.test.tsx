@@ -1,10 +1,13 @@
-import { afterEach, expect, it, vi } from "vitest";
+import type { MissingStyleContract } from "./types";
+import { afterEach, expect, expectTypeOf, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import {
   Accordion,
   Button,
+  buttonStyles,
+  linkStyles,
   Card,
   Checkbox,
   CheckboxGroup,
@@ -19,6 +22,10 @@ import {
 } from "..";
 
 afterEach(cleanup);
+
+it("requires classNames on every public UI component", () => {
+  expectTypeOf<MissingStyleContract>().toBeNever();
+});
 
 it("adds classes to named parts while preserving built-in button styles", () => {
   const { container, rerender } = render(
@@ -91,6 +98,7 @@ it("applies part styles to the actual DOM and combines external descriptions wit
         </Link>
         <Dropdown
           label="Menu"
+          triggerClassNames={{ ...linkStyles, root: "customTrigger" }}
           icon={<i />}
           classNames={{
             root: "dropdown",
@@ -111,6 +119,7 @@ it("applies part styles to the actual DOM and combines external descriptions wit
           open={false}
           title="Test"
           closeLabel="Close"
+          closeClassNames={{ ...buttonStyles.outline, root: "customClose" }}
           onClose={() => {}}
           classNames={{
             root: "modal",
@@ -138,12 +147,12 @@ it("applies part styles to the actual DOM and combines external descriptions wit
     "legend.legend",
     "span.optionLabel",
     "a.link.active",
-    ".dropdown button.trigger .triggerLabel .arrow",
+    ".dropdown button.trigger.customTrigger .triggerLabel .arrow",
     ".trigger .icon",
     ".dropdown .panel",
     "details.item .summary .marker",
     "details.item .body",
-    "dialog.modal .frame .header .close",
+    "dialog.modal .frame .header .close.customClose",
     ".header h2.heading",
   ])
     expect(container.querySelector(selector), selector).toBeTruthy();
@@ -189,4 +198,69 @@ it("changes RadioGroup styles and labels without moving focus or changing select
   expect(input.classList.contains("current")).toBe(true);
   expect(screen.getByText("Two").classList.contains("caption")).toBe(true);
   expect(onChange).not.toHaveBeenCalled();
+});
+
+it("keeps the native button and uses the latest handler when its appearance changes", async () => {
+  const first = vi.fn();
+  const next = vi.fn();
+  const user = userEvent.setup();
+  const { rerender } = render(<Button onClick={first}>Choose</Button>);
+  const button = screen.getByRole("button");
+  await user.click(button);
+  expect(first).toHaveBeenCalledTimes(1);
+  rerender(
+    <Button classNames={linkStyles} variant="danger" onClick={next}>
+      Choose
+    </Button>,
+  );
+  expect(screen.getByRole("button")).toBe(button);
+  expect(button.classList.contains(linkStyles.appearance)).toBe(true);
+  expect(button.classList.contains(buttonStyles.danger.root!)).toBe(false);
+  await user.keyboard("{Enter}");
+  expect(first).toHaveBeenCalledTimes(1);
+  expect(next).toHaveBeenCalledTimes(1);
+  rerender(
+    <Button classNames={linkStyles} loading onClick={next}>
+      Choose
+    </Button>,
+  );
+  await user.click(button);
+  expect(next).toHaveBeenCalledTimes(1);
+});
+
+it("preserves link targets, click cancellation and disabled behavior with a button appearance", async () => {
+  const user = userEvent.setup();
+  const click = vi.fn();
+  const { rerender } = render(
+    <MemoryRouter>
+      <Link
+        to="/next"
+        classNames={buttonStyles.outline}
+        onClick={(event) => {
+          event.preventDefault();
+          click(event.currentTarget);
+        }}
+      >
+        Next
+      </Link>
+    </MemoryRouter>,
+  );
+  const link = screen.getByRole("link");
+  await user.click(link);
+  expect(click).toHaveBeenCalledExactlyOnceWith(link);
+  expect(link.getAttribute("href")).toBe("/next");
+  expect(link.hasAttribute("aria-current")).toBe(false);
+  expect(link.classList.contains(buttonStyles.outline.root!)).toBe(true);
+  rerender(
+    <MemoryRouter>
+      <Link to="/next" disabled classNames={buttonStyles.danger} onClick={click}>
+        Next
+      </Link>
+    </MemoryRouter>,
+  );
+  const locked = screen.getByRole("link");
+  expect(locked.hasAttribute("href")).toBe(false);
+  expect(locked.getAttribute("aria-disabled")).toBe("true");
+  await user.click(locked);
+  expect(click).toHaveBeenCalledTimes(1);
 });

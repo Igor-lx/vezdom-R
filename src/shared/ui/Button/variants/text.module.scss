@@ -5,7 +5,7 @@
     text-underline-offset: 4px;
   }
   @media (hover: hover) {
-    .root:enabled:hover {
+    .root:not(:disabled, [aria-disabled="true"]):hover {
       text-decoration: underline;
     }
   }

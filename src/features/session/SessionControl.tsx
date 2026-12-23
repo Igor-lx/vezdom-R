@@ -3,7 +3,7 @@ import { useStyleMap } from "@/shared/styles";
 import { LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { href } from "@/shared/config/routes";
-import { Button, Dropdown, Link } from "@/shared/ui";
+import { Button, Dropdown, Link, linkStyles } from "@/shared/ui";
 import { useLogout, useSession } from "./useSession";
 import styles from "./SessionControl.module.scss";
 
@@ -41,15 +41,15 @@ export function SessionControl({ lang, classNames }: SessionControlProps) {
             {t(labels[key])}
           </Link>
         ))}
-      <button
+      <Button
         className={s.logout}
-        type="button"
+        classNames={linkStyles}
+        icon={<LogOut />}
         disabled={logout.isPending}
         onClick={() => logout.mutate()}
       >
-        <LogOut />
         {t(logout.isError ? "retry" : "logout")}
-      </button>
+      </Button>
     </Dropdown>
   );
 }

@@ -1,8 +1,8 @@
 import type { LinkProps } from "./types";
 import { NavLink } from "react-router-dom";
 import clsx from "clsx";
-import { useStyleMap } from "@/shared/styles";
-import styles from "./Link.module.scss";
+import { useActionStyles } from "../actionStyles/useActionStyles";
+import { linkStyles } from "./styles";
 
 export function Link({
   to,
@@ -13,10 +13,11 @@ export function Link({
   classNames,
   target,
   rel,
+  onClick,
   ...props
 }: LinkProps) {
-  const classes = useStyleMap(styles, classNames);
-  const base = clsx(classes.root, className);
+  const classes = useActionStyles(linkStyles, classNames);
+  const base = clsx(classes.appearance, classes.root, className);
   if (disabled) {
     return (
       <a
@@ -39,6 +40,7 @@ export function Link({
         {...props}
         className={base}
         href={to}
+        onClick={onClick}
         target={target}
         rel={rel ?? (target === "_blank" ? "noopener noreferrer" : undefined)}
       />
@@ -48,6 +50,7 @@ export function Link({
     <NavLink
       {...props}
       to={to}
+      onClick={onClick}
       end={end}
       target={target}
       rel={rel}

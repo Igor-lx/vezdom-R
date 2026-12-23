@@ -2,11 +2,11 @@
   .root {
     color: var(--primary);
     text-decoration: none;
-    &.disabled {
+    &:is(:disabled, [aria-disabled="true"]) {
       cursor: not-allowed;
       color: var(--muted);
     }
-    &:not(.disabled):hover {
+    &:not(:disabled, [aria-disabled="true"]):hover {
       text-decoration: underline;
     }
     &:active {

@@ -1,9 +1,11 @@
+import type { ButtonProps } from "../Button";
 import type { ReactNode } from "react";
 import type { StyleProps } from "@/shared/styles";
 
 export type DialogProps = {
   title: ReactNode;
   closeLabel: string;
+  closeClassNames?: ButtonProps["classNames"];
   children: ReactNode;
   open: boolean;
   onClose: () => void;

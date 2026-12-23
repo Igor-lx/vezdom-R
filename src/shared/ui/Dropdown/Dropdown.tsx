@@ -13,15 +13,18 @@ export function Dropdown({
   disabled = false,
   icon,
   classNames,
+  triggerClassNames,
+  onOpenChange,
   "aria-label": ariaLabel,
 }: DropdownProps) {
   const id = useId();
   const classes = useStyleMap(styles, classNames);
-  const buttonParts = useMemo(
+  const triggerDefaults = useMemo(
     () => ({ label: classes.label, icon: classes.icon }),
     [classes.label, classes.icon],
   );
-  const { root, trigger, events, open, toggle, close } = useDropdown(disabled);
+  const buttonParts = useStyleMap(triggerDefaults, triggerClassNames);
+  const { root, trigger, events, open, toggle, close } = useDropdown(disabled, onOpenChange);
   return (
     <div ref={root} className={classes.root} {...events}>
       <Button

@@ -1,9 +1,11 @@
 import { createRef, StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import {
+  Accordion,
+  Card,
   Button,
   Checkbox,
   CheckboxGroup,
@@ -177,4 +179,74 @@ it("closes on selection, blur, outside press and disable without losing focus on
   rerender(menu(true));
   rerender(menu(false));
   expect(expanded()).toBe("false");
+});
+
+it("reports accordion transitions with the caller's item id", async () => {
+  const change = vi.fn();
+  const user = userEvent.setup();
+  render(
+    <Accordion
+      items={[{ id: "intro", label: "Read", content: <div>Text</div> }]}
+      onItemToggle={change}
+    />,
+  );
+  expect(change).not.toHaveBeenCalled();
+  await user.click(screen.getByText("Read"));
+  await waitFor(() => expect(change).toHaveBeenLastCalledWith("intro", true));
+  await user.click(screen.getByText("Read"));
+  await waitFor(() => expect(change).toHaveBeenLastCalledWith("intro", false));
+  expect(change).toHaveBeenCalledTimes(2);
+});
+
+it("notifies dropdown callers once per transition, including Escape and disable", async () => {
+  const changed = vi.fn();
+  const user = userEvent.setup();
+  const menu = (disabled = false) => (
+    <StrictMode>
+      <Dropdown label="Actions" disabled={disabled} onOpenChange={changed}>
+        <Button>Item</Button>
+      </Dropdown>
+    </StrictMode>
+  );
+  const { rerender } = render(menu());
+  expect(changed).not.toHaveBeenCalled();
+  const trigger = screen.getByRole("button", { name: "Actions" });
+  await user.click(trigger);
+  await user.keyboard("{Escape}");
+  await user.click(trigger);
+  rerender(menu(true));
+  rerender(menu());
+  await user.click(trigger);
+  await user.click(screen.getByRole("button", { name: "Item" }));
+  expect(changed.mock.calls).toEqual([[true], [false], [true], [false], [true], [false]]);
+});
+
+it("passes native field events to the caller and accepts shared style maps", async () => {
+  const user = userEvent.setup();
+  const changes = vi.fn();
+  const focus = vi.fn();
+  const parts = { root: "container", control: "target", label: "caption" };
+  render(
+    <Card onFocus={focus}>
+      <Input label="Name" classNames={parts} onChange={changes} />
+      <Textarea label="Message" classNames={parts} onChange={changes} />
+      <Select label="City" classNames={parts} onChange={changes}>
+        <option>A</option>
+        <option>B</option>
+      </Select>
+      <Checkbox label="Answer" classNames={parts} onChange={changes} />
+      <Radio label="Day" classNames={parts} onChange={changes} />
+    </Card>,
+  );
+  const controls = ["Name", "Message", "City", "Answer", "Day"].map((label) =>
+    screen.getByLabelText(label),
+  );
+  for (const field of controls) expect(field.matches(".container .target")).toBe(true);
+  await user.type(controls[0]!, "A");
+  await user.type(controls[1]!, "B");
+  await user.selectOptions(controls[2]!, "B");
+  await user.click(controls[3]!);
+  await user.click(controls[4]!);
+  expect(changes.mock.calls.map(([event]) => event.target)).toEqual(controls);
+  expect(focus).toHaveBeenCalledTimes(5);
 });

@@ -1,7 +1,8 @@
 import clsx from "clsx";
 import { LoaderCircle } from "lucide-react";
-import { useStyleMap } from "@/shared/styles";
-import { defaults } from "./styles";
+import { useActionStyles } from "../actionStyles/useActionStyles";
+import { buttonStyles } from "./styles";
+import styles from "./Button.module.scss";
 import type { ButtonProps } from "./types";
 
 export function Button({
@@ -10,27 +11,36 @@ export function Button({
   size = "normal",
   loading = false,
   disabled,
+  onClick,
   icon,
   classNames,
   className,
   children,
   ...rest
 }: ButtonProps) {
-  const classes = useStyleMap(defaults, classNames);
+  const classes = useActionStyles(buttonStyles[variant], classNames);
   return (
     <button
       {...rest}
       type={type}
-      className={clsx(classes.root, classes[variant], size === "small" && classes.small, className)}
+      onClick={onClick}
+      className={clsx(
+        classes.appearance,
+        classes.root,
+        classes[variant],
+        size === "small" && classes.small,
+        (disabled || loading) && classes.disabled,
+        className,
+      )}
       disabled={disabled || loading}
       aria-busy={loading || rest["aria-busy"]}
     >
       {(loading || icon) && (
-        <span className={classes.icon} aria-hidden="true">
-          {loading ? <LoaderCircle className={classes.spinner} /> : icon}
+        <span className={clsx(styles.icon, classes.icon)} aria-hidden="true">
+          {loading ? <LoaderCircle className={clsx(styles.spinner, classes.spinner)} /> : icon}
         </span>
       )}
-      {children != null && <span className={classes.label}>{children}</span>}
+      {children != null && <span className={clsx(styles.label, classes.label)}>{children}</span>}
     </button>
   );
 }

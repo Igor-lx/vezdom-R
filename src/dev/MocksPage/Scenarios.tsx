@@ -4,7 +4,7 @@ import type { Scenario } from "@/mocks/data/types";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { Button, Dialog, Select } from "@/shared/ui";
+import { Button, Dialog, Input, Select } from "@/shared/ui";
 import { profiles, responseModes } from "@/mocks/data/scenarios";
 import { useScenario } from "@/mocks/useScenario";
 import styles from "./MocksPage.module.scss";
@@ -53,17 +53,16 @@ export function Scenarios({ classNames }: ScenariosProps) {
             </option>
           ))}
         </Select>
-        <label className={s.delay}>
-          {t("delay")} · {t("duration", { ms: scenario.delay })}
-          <input
-            type="range"
-            min="0"
-            max="3000"
-            step="50"
-            value={scenario.delay}
-            onChange={(e) => change({ delay: e.target.valueAsNumber })}
-          />
-        </label>
+        <Input
+          classNames={{ root: s.delay }}
+          label={t("delay") + " · " + t("duration", { ms: scenario.delay })}
+          type="range"
+          min="0"
+          max="3000"
+          step="50"
+          value={scenario.delay}
+          onChange={(e) => change({ delay: e.target.valueAsNumber })}
+        />
         <div className={s.row}>
           <Button variant="text" onClick={() => change()}>
             {t("reset")}

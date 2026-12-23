@@ -6,7 +6,15 @@ import { Button } from "../Button";
 import { useModalDialog } from "./useModalDialog";
 import styles from "./Dialog.module.scss";
 
-export function Dialog({ title, closeLabel, children, open, onClose, classNames }: DialogProps) {
+export function Dialog({
+  title,
+  closeLabel,
+  closeClassNames,
+  children,
+  open,
+  onClose,
+  classNames,
+}: DialogProps) {
   const ref = useModalDialog(open);
   const id = useId();
   const classes = useStyleMap(styles, classNames);
@@ -33,6 +41,7 @@ export function Dialog({ title, closeLabel, children, open, onClose, classNames 
             size="small"
             aria-label={closeLabel}
             className={classes.close}
+            classNames={closeClassNames}
             icon={<X className={classes.icon} />}
             onClick={onClose}
           />

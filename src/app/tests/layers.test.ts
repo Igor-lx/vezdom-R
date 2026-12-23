@@ -6,6 +6,8 @@ import {
   createSourceFile,
   ScriptTarget,
   type Node,
+  isJsxOpeningElement,
+  isJsxSelfClosingElement,
   isJsxText,
   isJsxAttribute,
   isStringLiteral,
@@ -51,12 +53,21 @@ it("keeps product layers independent of their consumers and development tools", 
   expect(violations).toEqual([]);
 });
 
-it("keeps literal captions and accessibility labels out of JSX", () => {
+it("keeps controls in shared/ui and literal captions out of JSX", () => {
   const violations: string[] = [];
   for (const file of globSync("**/*.tsx", { cwd: "src" })) {
-    if (file.replaceAll("\\", "/").includes("/tests/")) continue;
+    const path = file.replaceAll("\\", "/");
+    if (path.includes("/tests/")) continue;
     const source = createSourceFile(file, readFileSync("src/" + file, "utf8"), ScriptTarget.Latest);
     function inspect(node: Node) {
+      if (
+        !path.startsWith("shared/ui/") &&
+        (isJsxOpeningElement(node) || isJsxSelfClosingElement(node))
+      ) {
+        const tag = node.tagName.getText(source);
+        if (["button", "a", "input", "textarea", "select", "dialog", "details"].includes(tag))
+          violations.push(file + " → use the shared control for <" + tag + ">");
+      }
       if (isJsxText(node) && /\p{L}/u.test(node.text))
         violations.push(file + " → " + node.text.trim());
       if (

@@ -4,7 +4,7 @@
     background: var(--error);
   }
   @media (hover: hover) {
-    .root:enabled:hover {
+    .root:not(:disabled, [aria-disabled="true"]):hover {
       background: var(--error-hover);
     }
   }

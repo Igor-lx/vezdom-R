@@ -1,3 +1,4 @@
+import type { ActionPart } from "../actionStyles/types";
 import type { ComponentPropsWithRef } from "react";
 import type { StyleProps } from "@/shared/styles";
 
@@ -6,4 +7,4 @@ export type LinkProps = Omit<ComponentPropsWithRef<"a">, "href"> & {
   end?: boolean;
   activeClassName?: string;
   disabled?: boolean;
-} & StyleProps<"root" | "active" | "disabled">;
+} & StyleProps<ActionPart | "active">;
