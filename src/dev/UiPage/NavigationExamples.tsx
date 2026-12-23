@@ -12,9 +12,9 @@ export const NavigationExamples = memo(function NavigationExamples() {
     <Card className={s.stack}>
       <h2>{t("links")}</h2>
       <div className={s.menu}>
-        <Link to={href("home", lang)}>{t("backHome", { ns: "translation" })}</Link>
+        <Link to={href("forCustomers", lang)}>{t("backHome", { ns: "translation" })}</Link>
         <Dropdown label={t("sections")}>
-          <Link to={href("partners", lang)}>{t("partners", { ns: "translation" })}</Link>
+          <Link to={href("forProviders", lang)}>{t("forProviders", { ns: "translation" })}</Link>
           <Link to={href("rentals", lang)}>{t("rentals", { ns: "translation" })}</Link>
           <Link to={href("customer", lang)}>{t("customer", { ns: "translation" })}</Link>
         </Dropdown>

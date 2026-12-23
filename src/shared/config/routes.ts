@@ -15,8 +15,8 @@ export function languageFromUrl({
 }
 
 export const pages = {
-  home: "",
-  partners: "partners",
+  forCustomers: "",
+  forProviders: "partners",
   privacy: "privacy",
   signin: "sign-in",
   customer: "requests",

@@ -9,7 +9,7 @@ export function NotFoundPage() {
   return (
     <>
       <PageTitle>{`404 · ${t("missing")}`}</PageTitle>
-      <Link to={href("home", lang)}>{t("backHome")}</Link>
+      <Link to={href("forCustomers", lang)}>{t("backHome")}</Link>
     </>
   );
 }

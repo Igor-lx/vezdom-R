@@ -1,6 +1,6 @@
 {
-  "home": "Home",
-  "partners": "For providers",
+  "forProviders": "For providers",
+  "forCustomers": "For customers",
   "privacy": "Privacy",
   "signin": "Sign in",
   "logout": "Sign out",

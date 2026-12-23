@@ -1,6 +1,6 @@
 {
-  "home": "Početna",
-  "partners": "Za izvođače",
+  "forProviders": "Za izvođače",
+  "forCustomers": "Za naručioce",
   "privacy": "Privatnost",
   "signin": "Prijavite se",
   "logout": "Odjavite se",

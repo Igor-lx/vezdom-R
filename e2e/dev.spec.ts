@@ -12,8 +12,8 @@ test("mock profile follows SPA links to a standalone page and back", async ({ pa
   await page.goto("/ru/dev/mocks");
   await scenario(page, "Пользователь", "provider");
   await page.getByRole("link", { name: "Страницы", exact: true }).click();
-  await page.getByRole("link", { name: "Главная · /ru" }).click();
-  await expect(page.locator("main > h1")).toHaveText("Главная");
+  await page.getByRole("link", { name: "Заказчикам · /ru" }).click();
+  await expect(page.locator("main > h1")).toHaveText("Заказчикам");
   await expect(page.getByRole("navigation", { name: "Разработка" })).toHaveCount(0);
   await page.getByRole("button", { name: "Marko Jović" }).click();
   await page.getByRole("link", { name: "Кабинет исполнителя" }).click();
@@ -220,4 +220,23 @@ test("application classes override library styles even when loaded first", async
   await button.hover();
   await expect(button).toHaveCSS("background-color", "rgb(1, 2, 3)");
   await expect(button).toHaveCSS("min-height", "48px");
+});
+
+test("mobile audience switch keeps the active account and fits next to a long name", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/ru/dev/mocks");
+  await scenario(page, "Пользователь", "multi");
+  const account = page.getByRole("button", { name: "Александра Константинопольская" });
+  await expect(account).toBeVisible();
+  await page.getByRole("link", { name: "VEZDOM" }).click();
+  for (const label of ["Исполнителям", "Заказчикам"]) {
+    await clickButton(page, label);
+    await expect(page.locator("main h1")).toHaveText(label);
+    await expect(account).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  }
 });

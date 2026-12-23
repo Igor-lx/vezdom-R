@@ -1,9 +1,9 @@
 import { createBrowserRouter, Navigate, useLocation } from "react-router-dom";
 import { AppError } from "../AppError";
 import { RootLayout } from "../layouts/RootLayout";
-import { pages, officePages } from "@/shared/config/routes";
-import { HomePage } from "@/pages/HomePage/HomePage";
-import { PartnersPage } from "@/pages/PartnersPage/PartnersPage";
+import { href, pages, officePages } from "@/shared/config/routes";
+import { ForCustomersPage } from "@/pages/ForCustomersPage/ForCustomersPage";
+import { ForProvidersPage } from "@/pages/ForProvidersPage/ForProvidersPage";
 import { PrivacyPage } from "@/pages/PrivacyPage/PrivacyPage";
 import { SignInPage } from "@/pages/SignInPage/SignInPage";
 import { RequestsPage } from "@/pages/RequestsPage/RequestsPage";
@@ -23,7 +23,7 @@ import { devRoutes } from "@/dev/routes";
 
 function HomeRedirect() {
   const { search, hash } = useLocation();
-  return <Navigate to={{ pathname: "/ru", search, hash }} replace />;
+  return <Navigate to={{ pathname: href("forCustomers", "ru"), search, hash }} replace />;
 }
 
 export const router = createBrowserRouter([
@@ -35,8 +35,8 @@ export const router = createBrowserRouter([
       {
         path: ":lang",
         children: [
-          { index: true, Component: HomePage },
-          { path: pages.partners, Component: PartnersPage },
+          { index: true, Component: ForCustomersPage },
+          { path: pages.forProviders, Component: ForProvidersPage },
           { path: pages.privacy, Component: PrivacyPage },
           { path: pages.signin, Component: SignInPage },
           { path: pages.customer, Component: RequestsPage },

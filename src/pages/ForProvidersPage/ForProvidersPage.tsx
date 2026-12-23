@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
 
-export function HomePage() {
+export function ForProvidersPage() {
   const { t } = useTranslation();
-  return <PageTitle>{t("home")}</PageTitle>;
+  return <PageTitle>{t("forProviders")}</PageTitle>;
 }
