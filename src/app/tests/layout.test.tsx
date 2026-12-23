@@ -38,11 +38,11 @@ it("switches audiences without rendering the header, footer or account again", a
   const unchanged = [Header, Footer, SessionControl];
   for (const component of unchanged) expect(component).toHaveBeenCalled();
   vi.clearAllMocks();
-  const button = screen.getByRole("button", { name: "Исполнителям" });
+  const link = screen.getByRole("link", { name: "Исполнителям" });
   for (const heading of ["Исполнителям", "Заказчикам"]) {
-    await user.click(button);
+    await user.click(link);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(heading);
-    expect(document.activeElement).toBe(button);
+    expect(document.activeElement).toBe(link);
     for (const component of unchanged) expect(component).not.toHaveBeenCalled();
   }
 });

@@ -232,7 +232,10 @@ test("mobile audience switch keeps the active account and fits next to a long na
   await expect(account).toBeVisible();
   await page.getByRole("link", { name: "VEZDOM" }).click();
   for (const label of ["Исполнителям", "Заказчикам"]) {
-    await clickButton(page, label);
+    await page
+      .getByRole("navigation", { name: "Основная навигация" })
+      .getByRole("link", { name: label })
+      .click();
     await expect(page.locator("main h1")).toHaveText(label);
     await expect(account).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

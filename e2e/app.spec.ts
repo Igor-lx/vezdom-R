@@ -57,19 +57,26 @@ test("a failed development worker does not leave a blank app or leak API calls",
   expect(requests).toEqual([]);
 });
 
-test("the primary header button follows the audience, locale and browser history", async ({
+test("the header navigation link follows the audience, locale and browser history", async ({
   page,
 }) => {
   await page.goto("/");
   const banner = page.getByRole("banner");
   const title = page.getByRole("heading", { level: 1 });
   await expect(title).toHaveText("Заказчикам");
-  const toggle = banner.getByRole("button", { name: "Исполнителям" });
-  await expect(toggle).toHaveCSS("background-color", "rgb(20, 62, 53)");
-  await toggle.click();
+  const toggle = banner.getByRole("link", { name: "Исполнителям" });
+  await expect(toggle).toHaveAttribute("href", "/ru/partners");
+  await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(toggle).toHaveCSS("text-decoration-line", "none");
+  await toggle.hover();
+  await expect(toggle).toHaveCSS("text-decoration-line", "underline");
+  await toggle.press("Enter");
   await expect(page).toHaveURL(/\/ru\/partners$/);
   await expect(title).toHaveText("Исполнителям");
-  await expect(banner.getByRole("button", { name: "Заказчикам" })).toBeFocused();
+  const back = banner.getByRole("link", { name: "Заказчикам" });
+  await expect(back).toBeFocused();
+  await expect(back).toHaveAttribute("href", "/ru");
+  await expect(back).not.toHaveAttribute("aria-current", "page");
   await page.goBack();
   await expect(title).toHaveText("Заказчикам");
   await page.goForward();
@@ -78,21 +85,21 @@ test("the primary header button follows the audience, locale and browser history
   await banner.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/en\/partners$/);
   await expect(page).toHaveTitle(glossary.translation.forProviders.en + " · " + brand);
-  await banner.getByRole("button", { name: "For customers" }).click();
+  await banner.getByRole("link", { name: "For customers" }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(title).toHaveText("For customers");
-  await banner.getByRole("button", { name: glossary.translation.forProviders.en }).click();
+  await banner.getByRole("link", { name: glossary.translation.forProviders.en }).click();
   await banner.getByRole("link", { name: "VEZDOM" }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(title).toHaveText("For customers");
   await page.goto("/me/partners");
   await expect(title).toHaveText("Za izvođače");
-  await banner.getByRole("button", { name: "Za naručioce" }).click();
+  await banner.getByRole("link", { name: "Za naručioce" }).click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(title).toHaveText("Za naručioce");
-  await expect(banner.getByRole("button", { name: "Za izvođače" })).toBeVisible();
+  await expect(banner.getByRole("link", { name: "Za izvođače" })).toBeVisible();
   await page.goto("/me/unknown");
-  await expect(banner.getByRole("button", { name: /Za izvođače|Za naručioce/ })).toHaveCount(0);
+  await expect(banner.getByRole("link", { name: /Za izvođače|Za naručioce/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Na početnu" }).click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(title).toHaveText("Za naručioce");
