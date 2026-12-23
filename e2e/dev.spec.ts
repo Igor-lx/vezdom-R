@@ -38,9 +38,15 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "customer");
   await expect(page.getByText("Анна Волкова")).toBeVisible();
+  const city = page.getByLabel("Город");
+  await expect(city).toHaveAttribute("placeholder", "Например, Будва, Бечичи");
+  await expect(city).toHaveValue("");
+  await city.fill("  Подгорица  ");
   await page.getByLabel("Тестовая заявка").fill("Собрать тестовый стол");
   await clickButton(page, "Добавить");
   await expect(page.locator("pre")).toContainText("Собрать тестовый стол");
+  await expect(page.locator("pre")).toContainText('"city": "Подгорица"');
+  await expect(city).toHaveValue("");
   await scenario(page, "Ответ API", "error");
   await expect(page.getByRole("alert")).toContainText("500");
   await scenario(page, "Ответ API", "normal");
@@ -146,6 +152,10 @@ test("language switches update visible and accessible text without resetting con
 }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/montenegro/ru/dev/ui");
+  await expect(page.getByLabel("Город")).toHaveValue("");
+  await expect(page.getByLabel("Город").locator("option:checked")).toHaveText(
+    "Например, Будва, Бечичи",
+  );
   await page.getByLabel("Имя", { exact: true }).fill("Иван");
   await page.getByLabel("Город").selectOption("Kotor");
   await page.getByLabel("Telegram").check();
@@ -156,6 +166,7 @@ test("language switches update visible and accessible text without resetting con
       heading: "Components",
       name: "Name",
       city: "City",
+      cityPlaceholder: "For example, Budva, Bečići",
       tomorrow: "Tomorrow",
       open: "Open dialog",
       close: "Close",
@@ -166,6 +177,7 @@ test("language switches update visible and accessible text without resetting con
       heading: "Komponente",
       name: "Ime",
       city: "Grad",
+      cityPlaceholder: "Na primjer, Budva, Bečići",
       tomorrow: "Sjutra",
       open: "Otvori dijalog",
       close: "Zatvori",
@@ -176,6 +188,7 @@ test("language switches update visible and accessible text without resetting con
       heading: "Компоненты",
       name: "Имя",
       city: "Город",
+      cityPlaceholder: "Например, Будва, Бечичи",
       tomorrow: "Завтра",
       open: "Открыть окно",
       close: "Закрыть",
@@ -187,6 +200,9 @@ test("language switches update visible and accessible text without resetting con
     await expect(page.locator("h1")).toHaveText(sample.heading);
     await expect(page.getByLabel(sample.name, { exact: true })).toHaveValue("Иван");
     await expect(page.getByLabel(sample.city)).toHaveValue("Kotor");
+    await expect(page.getByLabel(sample.city).locator('option[value=""]')).toHaveText(
+      sample.cityPlaceholder,
+    );
     await expect(page.getByLabel(sample.tomorrow)).toBeChecked();
     await clickButton(page, sample.open);
     await expect(page.getByRole("dialog")).toContainText(sample.summary);
@@ -317,4 +333,24 @@ test("the same example inherits its home from each showcase", async ({ page }) =
     await expect(page).toHaveURL(new URL(path, page.url()).href);
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText(heading);
   }
+});
+
+test("city examples are translated independently of user input and mock defaults", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru/dev/mocks");
+  await page.getByLabel("Город").fill("Bar");
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /Русский/ })
+    .click();
+  await page.getByRole("link", { name: "English" }).click();
+  const city = page.getByLabel("City");
+  await expect(city).toHaveAttribute("placeholder", "For example, Budva, Bečići");
+  await expect(city).toHaveValue("Bar");
+  await city.clear();
+  await page.getByLabel("Test request").fill("Test city fallback");
+  await clickButton(page, "Add");
+  await expect(page.locator("pre")).toContainText('"city": "Budva"');
+  await expect(page.locator("pre")).not.toContainText("For example");
 });

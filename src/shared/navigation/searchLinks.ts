@@ -16,7 +16,7 @@ export function searchLinks(id: string, locale: SiteLocale, slug?: string) {
   const alternates = searchLanguages.some((lang) => lang === locale.lang)
     ? (Object.keys(countries) as Country[]).flatMap((country) =>
         searchLanguages.map((lang) => ({
-          hrefLang: lang + "-" + countries[country],
+          hrefLang: lang + "-" + countries[country].region,
           href: url({ country, lang }),
         })),
       )

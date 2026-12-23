@@ -250,3 +250,26 @@ it("passes native field events to the caller and accepts shared style maps", asy
   expect(changes.mock.calls.map(([event]) => event.target)).toEqual(controls);
   expect(focus).toHaveBeenCalledTimes(5);
 });
+
+it("updates optional placeholders without changing the values or focus", async () => {
+  const user = userEvent.setup();
+  const fields = (example?: string) => (
+    <>
+      <Input label="City" placeholder={example} />
+      <Textarea label="Location" placeholder={example} />
+    </>
+  );
+  const { rerender } = render(fields());
+  const city = screen.getByLabelText("City");
+  const location = screen.getByLabelText("Location");
+  expect(city.hasAttribute("placeholder")).toBe(false);
+  rerender(fields("First example"));
+  expect(screen.getAllByPlaceholderText("First example")).toEqual([city, location]);
+  await user.type(city, "A");
+  await user.type(location, "B");
+  rerender(fields("Second example"));
+  expect(screen.getAllByPlaceholderText("Second example")).toEqual([city, location]);
+  expect(document.activeElement).toBe(location);
+  expect(screen.getByDisplayValue("A")).toBe(city);
+  expect(screen.getByDisplayValue("B")).toBe(location);
+});

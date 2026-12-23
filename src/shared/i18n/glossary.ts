@@ -40,7 +40,6 @@ export const words = {
     profile: "профиль",
     dashboard: "кабинет",
     company: "компании",
-    budva: "Будва",
     proposal: "предложение",
     response: "отклик",
     rentalCompany: { one: "прокатчик", many: "прокатчики" },
@@ -65,7 +64,6 @@ export const words = {
     company: "company",
     companies: "companies",
     response: "response",
-    budva: "Budva",
     proposal: "proposal",
     account: "account",
   },
@@ -97,7 +95,6 @@ export const words = {
     profile: "profil",
     dashboard: "panel",
     company: "kompanije",
-    budva: "Budva",
     account: "nalog",
     proposal: { one: "ponuda", object: "ponudu" },
     response: { one: "prijava za posao", object: "prijavu" },
@@ -106,6 +103,14 @@ export const words = {
 };
 
 const tr = (ru: string, en: string, me: string) => ({ ru, en, me });
+export const cityNames = {
+  Budva: tr("Будва", "Budva", "Budva"),
+  Becici: tr("Бечичи", "Bečići", "Bečići"),
+  Kotor: tr("Котор", "Kotor", "Kotor"),
+  Tivat: tr("Тиват", "Tivat", "Tivat"),
+};
+const contactExample = "{{callingCode}}… / name@email.com / @username";
+
 const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export function createGlossary(forms = words) {
@@ -272,17 +277,19 @@ export function createGlossary(forms = words) {
       `${cap(me.profile)} je poslat na provjeru`,
     ),
     "country.cities_example": tr(
-      `Например, ${ru.budva}, Бечичи`,
-      `For example, ${en.budva}, Bečići`,
-      `Na primjer, ${me.budva}, Bečići`,
+      "Например, {{first}}, {{second}}",
+      "For example, {{first}}, {{second}}",
+      "Na primjer, {{first}}, {{second}}",
     ),
+    "country.contact_example": tr(contactExample, contactExample, contactExample),
     "country.address": tr(
-      `4. Proleterske bb, ${ru.budva}`,
-      `4. Proleterske bb, ${en.budva}`,
-      `4. Proleterske bb, ${me.budva}`,
+      `4. Proleterske bb, ${cityNames.Budva.ru}`,
+      `4. Proleterske bb, ${cityNames.Budva.en}`,
+      `4. Proleterske bb, ${cityNames.Budva.me}`,
     ),
   };
   const translation = {
+    city: tr("Город", "City", "Grad"),
     forProviders: terms["audience.providers"],
     forCustomers: terms["audience.customers"],
     privacy: terms.privacy,
@@ -359,7 +366,7 @@ export function createGlossary(forms = words) {
       "Pomoć za poseban zadatak",
     ),
   };
-  return { forms, terms, translation, countryNames, serviceNames };
+  return { forms, terms, translation, countryNames, cityNames, serviceNames };
 }
 export const glossary = createGlossary();
 
@@ -394,7 +401,6 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
     fields: tr("Поля формы", "Form fields", "Polja obrasca"),
     name: tr("Имя", "Name", "Ime"),
     exampleName: tr("Анна", "Anna", "Ana"),
-    city: tr("Город", "City", "Grad"),
     comment: tr("Комментарий", "Comment", "Komentar"),
     message: tr("Текст сообщения", "Your message", "Tekst poruke"),
     exampleError: tr(
@@ -498,9 +504,6 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
       forbidden: tr("Доступ запрещён", "Forbidden", "Pristup zabranjen"),
       offline: tr("Нет сети", "Offline", "Nema mreže"),
     },
-    budva: tr(ru.budva, en.budva, me.budva),
-    kotor: tr("Котор", "Kotor", "Kotor"),
-    tivat: tr("Тиват", "Tivat", "Tivat"),
     exampleEmail: tr("demo@", "demo@", "demo@"),
   };
 }

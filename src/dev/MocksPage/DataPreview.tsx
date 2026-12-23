@@ -10,7 +10,7 @@ import { sources } from "./sources";
 import { SessionPreview } from "./SessionPreview";
 import { List } from "./List";
 
-export function DataPreview({ lang, classNames }: DataPreviewProps) {
+export function DataPreview({ classNames }: DataPreviewProps) {
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const [source, setSource] = useState<Source>("requests");
@@ -30,7 +30,6 @@ export function DataPreview({ lang, classNames }: DataPreviewProps) {
       </Select>
       {source === "requests" && (
         <AddRequest
-          lang={lang}
           key={scenario.profile}
           disabled={scenario.mode === "empty" || scenario.mode === "many"}
         />

@@ -1,7 +1,6 @@
 import type { MocksPageProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
 import { useTranslation } from "react-i18next";
-import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
 import { useScenario } from "@/mocks/useScenario";
 import { DataPreview } from "./DataPreview";
@@ -11,7 +10,6 @@ import styles from "./MocksPage.module.scss";
 export function MocksPage({ classNames }: MocksPageProps) {
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
-  const { lang } = useSiteLocale();
   const { scenario } = useScenario();
   return (
     <>
@@ -23,7 +21,7 @@ export function MocksPage({ classNames }: MocksPageProps) {
           {t("duration", { ms: scenario.delay })}
         </span>
       </div>
-      <DataPreview lang={lang} />
+      <DataPreview />
     </>
   );
 }

@@ -2,14 +2,22 @@ import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import i18n from "i18next";
+import { useCountryPlaceholders } from "@/features/location/useCountryPlaceholders";
 import { initI18n } from "@/shared/i18n";
 import { isCountry, localize } from "@/shared/config/locale";
+import { RootLayout } from "../layouts/RootLayout";
 import { appRoutes } from "../router/routes";
 import { Providers } from "../providers/Providers";
 
-vi.mock("@/shared/config/countries", () => ({
-  countries: { montenegro: "ME", serbia: "RS" },
-}));
+vi.mock(import("@/shared/config/countries"), async (importOriginal) => {
+  const { countries } = await importOriginal();
+  return {
+    countries: {
+      ...countries,
+      serbia: { region: "RS", callingCode: "+381", cityExamples: ["Belgrade", "NoviSad"] },
+    },
+  };
+});
 
 afterEach(cleanup);
 
@@ -53,4 +61,42 @@ it("switches the country alone, including section links, translations and search
   expect(screen.getByText("Сербия")).toBeTruthy();
   await act(() => router.navigate(-1));
   expect(screen.getByText("Черногория")).toBeTruthy();
+});
+
+function PlaceholderPreview() {
+  const { city, contact } = useCountryPlaceholders();
+  return (
+    <>
+      <span>{city}</span>
+      <span>{contact}</span>
+    </>
+  );
+}
+
+it("gets city examples and the calling code from the country, wording from the language", async () => {
+  await initI18n("ru");
+  i18n.addResourceBundle("ru", "cities", { Belgrade: "Белград", NoviSad: "Нови-Сад" });
+  i18n.addResourceBundle("en", "cities", { Belgrade: "Belgrade", NoviSad: "Novi Sad" });
+  const router = createMemoryRouter(
+    [
+      {
+        Component: RootLayout,
+        children: [{ path: ":country/:lang", Component: PlaceholderPreview }],
+      },
+    ],
+    { initialEntries: ["/montenegro/ru"] },
+  );
+  render(
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>,
+  );
+  expect(screen.getByText("Например, Будва, Бечичи")).toBeTruthy();
+  expect(screen.getByText(/^\+382/)).toBeTruthy();
+  await act(() => router.navigate("/serbia/ru"));
+  expect(screen.getByText("Например, Белград, Нови-Сад")).toBeTruthy();
+  expect(screen.getByText(/^\+381/)).toBeTruthy();
+  await act(() => router.navigate("/serbia/en"));
+  expect(screen.getByText("For example, Belgrade, Novi Sad")).toBeTruthy();
+  expect(screen.getByText(/^\+381/)).toBeTruthy();
 });
