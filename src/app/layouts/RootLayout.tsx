@@ -3,6 +3,7 @@ import { useStyleMap } from "@/shared/styles";
 import { memo, useMemo } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
@@ -35,7 +36,10 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
     <SiteLocaleContext value={locale}>
       {locale && <PublicPageLinks />}
       <div className={s.layout}>
-        <Header />
+        <div>
+          <Header />
+          <PageCountry classNames={{ root: s.country }} />
+        </div>
         <main className={s.main}>{locale ? <Outlet /> : <NotFoundPage />}</main>
         <Footer lang={lang}>
           {__DEV_TOOLS__ && <Link to={siteRoot(current) + "/dev/ui"}>{t("uiLink")}</Link>}

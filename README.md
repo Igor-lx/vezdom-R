@@ -32,7 +32,7 @@ npm run dev
 
 [RootLayout](src/app/layouts/RootLayout.tsx) проверяет параметры и передаёт их через контекст. В компонентах читайте `const locale = useSiteLocale()`. Для ссылки на услугу используйте `href("service", locale, "cleaning")`. Для меню языка и будущего меню страны используйте `localize(location, { lang })` и `localize(location, { country })`. Они сохраняют остальной путь, параметры запроса и якорь. Значения из адреса сохраняются после обновления и при переходах по истории.
 
-[PageCountry](src/components/PageTitle/PageCountry.tsx) показывает название страны над крошками. В заголовки, названия услуг и тексты страниц страну не включайте. Для добавления страны внесите постоянный ключ и двухбуквенный код в [countries.ts](src/shared/config/countries.ts), затем переводы названия в `countryNames` в [глоссарии](src/shared/i18n/glossary.ts). Типы проверят все языки. Отдельная страна в [тесте переключения](src/app/tests/country.test.tsx) существует только в этом тесте.
+[PageCountry](src/components/PageCountry/PageCountry.tsx) выводится один раз в общем макете сразу под шапкой. Крошки входят в заголовок страницы. В заголовки, названия услуг и тексты страниц страну не включайте. Для добавления страны внесите постоянный ключ и двухбуквенный код в [countries.ts](src/shared/config/countries.ts), затем переводы названия в `countryNames` в [глоссарии](src/shared/i18n/glossary.ts). Типы проверят все языки. Отдельная страна в [тесте переключения](src/app/tests/country.test.tsx) существует только в этом тесте.
 
 ### Подготовка к индексации
 

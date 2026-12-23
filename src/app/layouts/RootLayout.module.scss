@@ -5,9 +5,15 @@
     grid-template-rows: auto 1fr auto;
     grid-template-columns: minmax(0, 1fr);
   }
+  .country,
   .main {
     width: var(--container-width);
     margin-inline: auto;
+  }
+  .country {
+    margin-block-start: 0.375rem;
+  }
+  .main {
     padding-block: 20px clamp(22px, 4vw, 48px);
   }
 }

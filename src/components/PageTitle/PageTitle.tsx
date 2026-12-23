@@ -1,4 +1,3 @@
-import { PageCountry } from "./PageCountry";
 import { brand } from "@/shared/i18n/glossary";
 import type { PageTitleProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
@@ -11,10 +10,7 @@ export function PageTitle({ children, classNames, showBreadcrumbs = true }: Page
     <>
       <title>{children + " · " + brand}</title>
       {showBreadcrumbs && (
-        <>
-          <PageCountry classNames={{ root: s.country }} />
-          <PageBreadcrumbs current={children} classNames={{ root: s.breadcrumbs }} />
-        </>
+        <PageBreadcrumbs current={children} classNames={{ root: s.breadcrumbs }} />
       )}
       <h1 className={s.title}>{children}</h1>
     </>

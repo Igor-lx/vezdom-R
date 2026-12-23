@@ -23,7 +23,7 @@ test("the app opens the home page directly with no development UI", async ({ pag
 
 test("direct URL, language, back, office and unknown paths", async ({ page }) => {
   await page.goto("/montenegro/ru/services/cleaning?ref=test#section");
-  const country = page.locator("main [data-country]");
+  const country = page.locator("[data-country]");
   await expect(country).toHaveText("Черногория");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Уборка и химчистка");
   await expect(page).toHaveTitle("Уборка и химчистка · VEZDOM");
@@ -152,17 +152,25 @@ test("breadcrumbs identify every page and lead to the localized section home", a
     const homePath = "/montenegro/" + lang + (homePage === "forProviders" ? "/partners" : "");
     await page.goto(path);
     const nav = page.getByRole("navigation", { name: glossary.translation.breadcrumbs[lang] });
-    const country = page.locator("main [data-country]");
+    const country = page.locator("[data-country]");
     if (path.startsWith("/montenegro/")) {
       await expect(country).toHaveText(glossary.countryNames.montenegro[lang]);
-      await expect(country).toHaveCSS(
-        "font-size",
-        await nav.locator("ol").evaluate((el) => getComputedStyle(el).fontSize),
-      );
-      await expect(page.locator("[data-country] + nav")).toHaveAttribute(
-        "aria-label",
-        glossary.translation.breadcrumbs[lang],
-      );
+      const countrySize = await country.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      const crumbSize = await nav
+        .locator("ol")
+        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(countrySize).toBeGreaterThan(crumbSize);
+      await expect(page.locator("header + [data-country]")).toHaveCount(1);
+      const headerBottom = await page
+        .getByRole("banner")
+        .evaluate((el) => el.getBoundingClientRect().bottom);
+      const { top, bottom } = await country.evaluate((el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return { top, bottom };
+      });
+      const navTop = await nav.evaluate((el) => el.getBoundingClientRect().top);
+      expect(top).toBeGreaterThanOrEqual(headerBottom);
+      expect(navTop - bottom).toBeGreaterThan(top - headerBottom);
     }
     const home = nav.getByRole("link", { name: glossary.terms.home[lang], exact: true });
     await expect(home).toHaveAttribute("href", homePath);
@@ -216,7 +224,7 @@ test("unknown countries, languages and unscoped paths stay on a 404", async ({ p
     await page.goto(path);
     await expect(page.locator("h1")).toContainText("404");
     await expect(page).toHaveURL(path);
-    await expect(page.locator("main [data-country]")).toHaveCount(0);
+    await expect(page.locator("[data-country]")).toHaveCount(0);
     await expect(page.locator("main nav a")).toHaveAttribute("href", "/montenegro/ru");
   }
 });
