@@ -1,0 +1,39 @@
+import { findService } from "../config/services";
+import { currentSection, sectionHomes } from "./sections";
+import type { PageId } from "../config/types";
+import type { PageContext, PageRules, PageMatch } from "./types";
+
+// The compiler requires an explicit access decision for every registered product page.
+const rules = {
+  forCustomers: { kind: "showcase", access: "public" },
+  forProviders: { kind: "showcase", access: "public" },
+  service: { kind: "service", access: "public" },
+  privacy: { kind: "general", access: "public" },
+  manager: { kind: "general", access: "public" },
+  signin: { kind: "auth", access: "public" },
+  rentals: { kind: "catalog", access: "public" },
+  fleet: { kind: "catalog", access: "public" },
+  customer: { kind: "account", access: "customer" },
+  provider: { kind: "account", access: "provider" },
+  profile: { kind: "account", access: "account" },
+  company: { kind: "account", access: "company" },
+  officeLogin: { kind: "auth", access: "public" },
+  office: { kind: "account", access: "manager" },
+  customers: { kind: "account", access: "manager" },
+  officeRentals: { kind: "account", access: "manager" },
+} as const satisfies PageRules;
+
+function isPageId(id: string): id is PageId {
+  return Object.hasOwn(rules, id);
+}
+
+export function resolvePageContext(matches: readonly PageMatch[]): PageContext {
+  const match = matches.at(-1);
+  const section = currentSection(matches);
+  const home = sectionHomes[section ?? "customers"];
+  const service = match?.id === "service" ? findService(match.params.slug) : undefined;
+  if (!match || !isPageId(match.id) || (match.id === "service" && !service)) {
+    return { id: null, kind: "other", access: "public", section, home };
+  }
+  return { id: match.id, section, home, service, ...rules[match.id] };
+}

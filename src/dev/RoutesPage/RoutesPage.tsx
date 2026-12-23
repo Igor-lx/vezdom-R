@@ -6,12 +6,16 @@ import { useTranslation } from "react-i18next";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
 import { pages, href, type PageId } from "@/shared/config/routes";
 import { services } from "@/shared/config/services";
+import { primaryAction } from "@/components/Header/model/navigation";
+import { useSession } from "@/entities/session";
 import { Link } from "@/shared/ui";
 
 export function RoutesPage({ classNames }: RoutesPageProps) {
   const locale = useSiteLocale();
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation();
+  const state = useSession();
+  const session = state.status === "ready" ? state.session : undefined;
   const ids = Object.keys(pages) as PageId[];
   return (
     <>
@@ -20,23 +24,30 @@ export function RoutesPage({ classNames }: RoutesPageProps) {
         {ids
           .filter((id) => id !== "service")
           .map((id) => {
+            const action = primaryAction(id, session);
             const url = href(id, locale, id === "fleet" ? "demo-rent" : undefined);
             return (
               <li key={id}>
                 <Link to={url}>
                   {t(id)} · {url}
                 </Link>
+                {action && <span> · {t(action.kind, { ns: "terms" })}</span>}
               </li>
             );
           })}
       </ul>
       <h2>{t("services")}</h2>
       <ul className={s.list}>
-        {services.map(({ slug }) => (
-          <li key={slug}>
-            <Link to={href("service", locale, slug)}>{t(slug, { ns: "services" })}</Link>
-          </li>
-        ))}
+        {services.map((service) => {
+          const { slug } = service;
+          const action = primaryAction("service", session, service);
+          return (
+            <li key={slug}>
+              <Link to={href("service", locale, slug)}>{t(slug, { ns: "services" })}</Link>
+              {action && <span> · {t(action.kind, { ns: "terms" })}</span>}
+            </li>
+          );
+        })}
       </ul>
     </>
   );

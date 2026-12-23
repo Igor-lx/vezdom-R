@@ -1,27 +1,27 @@
 import { expect, it } from "vitest";
-import { sectionHome } from "../sections";
+import { currentSection } from "../sections";
 
 it("inherits the section through nested pages and ignores unrelated route metadata", () => {
   expect(
-    sectionHome([
+    currentSection([
       { handle: { section: "providers" } },
       { handle: { title: "Settings" } },
       { handle: undefined },
     ]),
-  ).toBe("forProviders");
+  ).toBe("providers");
 });
 
 it("prefers the closest explicit section", () => {
   expect(
-    sectionHome([
+    currentSection([
       { handle: { section: "providers" } },
       { handle: { section: "customers" } },
       { handle: null },
     ]),
-  ).toBe("forCustomers");
+  ).toBe("customers");
 });
 
-it("falls back to the customer showcase for unscoped pages and unknown keys", () => {
-  expect(sectionHome([])).toBe("forCustomers");
-  expect(sectionHome([{ handle: { section: "toString" } }])).toBe("forCustomers");
+it("distinguishes unscoped pages from customer pages and ignores unknown keys", () => {
+  expect(currentSection([])).toBeNull();
+  expect(currentSection([{ handle: { section: "toString" } }])).toBeNull();
 });

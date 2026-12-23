@@ -1,0 +1,59 @@
+import { expect, it } from "vitest";
+import { matchRoutes } from "react-router-dom";
+import { appRoutes } from "../router/routes";
+import { resolvePageContext } from "@/shared/navigation/pageContext";
+import { audienceTarget, primaryAction } from "@/components/Header/model/navigation";
+import { profiles, sessionFor } from "@/mocks/data/scenarios";
+import { defaultLocale } from "@/shared/config/locale";
+import { mapSession } from "@/entities/session";
+
+function page(path: string) {
+  const matches = matchRoutes(appRoutes, "/montenegro/ru" + path) ?? [];
+  return resolvePageContext(
+    matches.map(({ route, params }) => ({ id: route.id ?? "", handle: route.handle, params })),
+  );
+}
+
+it.each([
+  ["", "forCustomers", "forCustomers", "public"],
+  ["/partners", "forProviders", "forProviders", "public"],
+  ["/provider", "provider", "forProviders", "provider"],
+  ["/provider/profile", "profile", "forProviders", "account"],
+  ["/car-rental/company", "company", "forProviders", "company"],
+  ["/requests", "customer", "forCustomers", "customer"],
+  ["/_office", "office", "forCustomers", "manager"],
+  ["/_office/customers", "customers", "forCustomers", "manager"],
+  ["/_office/rentals", "officeRentals", "forCustomers", "manager"],
+  ["/_office/sign-in", "officeLogin", "forCustomers", "public"],
+  ["/privacy", "privacy", "forCustomers", "public"],
+])("resolves home and access from the real route tree for %s", (path, id, home, access) => {
+  const current = page(path);
+  expect(current).toMatchObject({ id, home, access });
+  expect(audienceTarget(current.id)).toBe(
+    path === "" ? "forProviders" : path === "/partners" ? "forCustomers" : null,
+  );
+});
+
+it.each(profiles)("computes the primary action for %s without changing the showcase", (profile) => {
+  const session = mapSession(sessionFor(profile, defaultLocale));
+  expect(primaryAction(page("").id, session)).toEqual({ kind: "request.submit" });
+  const target = profile === "customer" ? "profile" : "signin";
+  expect(primaryAction(page("/partners").id, session)).toEqual(
+    ["pending", "provider", "suspended", "multi"].includes(profile)
+      ? null
+      : { kind: "provider.become", target },
+  );
+  expect(primaryAction(page("/provider").id, session)).toBeNull();
+});
+
+it("does not offer registration before session resolution or an action for a missing service", () => {
+  expect(primaryAction("forProviders")).toBeNull();
+  const known = page("/services/home-repair");
+  expect(primaryAction(known.id, undefined, known.service)).toEqual({
+    kind: "request.submit",
+    category: "home",
+  });
+  const missing = page("/services/missing");
+  expect(missing.id).toBeNull();
+  expect(primaryAction(missing.id, undefined, missing.service)).toBeNull();
+});

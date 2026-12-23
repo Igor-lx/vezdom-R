@@ -3,15 +3,35 @@ import { z } from "zod";
 export const sessionSchema = z
   .object({
     authenticated: z.boolean(),
+    auth_method: z.enum(["email", "telegram"]).nullish(),
+    has_guest_history: z.boolean().optional(),
     display_name: z.string(),
     provider_state: z.enum(["pending", "approved", "suspended"]).nullable(),
-    client: z.boolean(),
+    client: z.literal(true),
     provider: z.boolean(),
     company: z.boolean(),
     admin: z.boolean(),
     roles: z.array(z.enum(["client", "provider", "company", "admin"])),
     destinations: z.record(z.string(), z.string().regex(/^\/(?![\\/])[^\\\s]*$/)),
   })
+  .refine(
+    (data) =>
+      data.provider === (data.provider_state !== null) &&
+      (data.authenticated || (!data.provider && !data.auth_method)),
+    {
+      message: "Inconsistent account or provider status",
+    },
+  )
+  .refine(
+    (data) =>
+      new Set(data.roles).size === data.roles.length &&
+      (["client", "provider", "company", "admin"] as const).every(
+        (role) => data[role] === data.roles.includes(role),
+      ),
+    {
+      message: "Session roles disagree with permissions",
+    },
+  )
   .refine(({ roles, destinations }) => roles.every((role) => Object.hasOwn(destinations, role)), {
     message: "Missing destination for a session role",
     path: ["destinations"],

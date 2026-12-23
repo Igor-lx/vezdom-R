@@ -19,9 +19,10 @@ import { expect, it } from "vitest";
 const dependencies: LayerDependencies = {
   shared: [],
   services: ["shared"],
-  features: ["shared", "services"],
-  components: ["shared", "features"],
-  pages: ["shared", "features", "components"],
+  entities: ["shared", "services"],
+  features: ["shared", "services", "entities"],
+  components: ["shared", "features", "entities"],
+  pages: ["shared", "features", "components", "entities"],
   mocks: ["shared", "services"],
 };
 
@@ -30,7 +31,7 @@ it("keeps product layers independent of their consumers and development tools", 
   for (const path of globSync("**/*.{ts,tsx}", { cwd: "src" })) {
     const file = path.replaceAll("\\", "/");
     const layer = file.split("/")[0]!;
-    if (!Object.hasOwn(dependencies, layer) || file.includes("/tests/")) continue;
+    if (file.includes("/tests/")) continue;
     const source = readFileSync("src/" + file, "utf8");
     for (const { fileName } of preProcessFile(source, true, true).importedFiles) {
       const target = fileName.startsWith(".")
@@ -40,13 +41,18 @@ it("keeps product layers independent of their consumers and development tools", 
       const isUi = file.startsWith("shared/ui/");
       const local = fileName.startsWith(".") || fileName.startsWith("@/");
       const forbiddenLayer =
-        local && destination !== layer && !dependencies[layer]!.includes(destination);
+        local &&
+        Object.hasOwn(dependencies, layer) &&
+        destination !== layer &&
+        !dependencies[layer]!.includes(destination);
       const coupledUI =
         isUi &&
-        /^(?:shared\/(?:config|i18n)(?:\/|$)|react-i18next$|i18next$|@tanstack\/react-query$)/.test(
+        /^(?:shared\/(?:config|i18n|navigation)(?:\/|$)|react-i18next$|i18next$|@tanstack\/react-query$)/.test(
           target,
         );
-      const bypassesIndex = !isUi && target.startsWith("shared/ui/");
+      const bypassesIndex =
+        (!isUi && target.startsWith("shared/ui/")) ||
+        (!file.startsWith("entities/session/") && target.startsWith("entities/session/"));
       if (forbiddenLayer || coupledUI || bypassesIndex) violations.push(file + " → " + fileName);
     }
   }

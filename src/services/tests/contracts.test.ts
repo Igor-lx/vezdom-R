@@ -37,3 +37,20 @@ it("validates and trims a request before the mock store receives it", () => {
   expect(requestSchema.parse(draft)).toMatchObject({ city: "Kotor", message: "Task" });
   expect(requestSchema.safeParse({ ...draft, message: "   " }).success).toBe(false);
 });
+
+it.each([
+  { client: false, roles: [] },
+  { roles: ["client", "client"] },
+  { provider_state: "approved" },
+  { authenticated: false, auth_method: "email" },
+  { company: true },
+  {
+    authenticated: false,
+    provider: true,
+    provider_state: "pending",
+    roles: ["client", "provider"],
+    destinations: { ...session.destinations, provider: "/provider" },
+  },
+])("rejects contradictory session flags %o", (patch) => {
+  expect(sessionSchema.safeParse({ ...session, ...patch }).success).toBe(false);
+});

@@ -1,4 +1,5 @@
 import type { AddRequestProps, RequestFields } from "./types";
+import { sessionKey } from "@/entities/session";
 import { useCountryPlaceholders } from "@/features/location/useCountryPlaceholders";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { demoCities } from "../cities";
@@ -28,6 +29,8 @@ export function AddRequest({ disabled, classNames }: AddRequestProps) {
       }),
     onSuccess: () => {
       reset();
+      client.removeQueries({ queryKey: sessionKey, type: "inactive" });
+      void client.invalidateQueries({ queryKey: sessionKey });
       void client.invalidateQueries({ queryKey: ["data", "requests"] });
     },
   });

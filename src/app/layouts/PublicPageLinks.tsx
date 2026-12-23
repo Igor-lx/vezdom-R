@@ -1,11 +1,11 @@
-import { useMatches } from "react-router-dom";
+import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { searchLinks } from "@/shared/navigation/searchLinks";
 
 export function PublicPageLinks() {
-  const match = useMatches().at(-1);
+  const page = usePageContext();
   const locale = useSiteLocale();
-  const links = match && searchLinks(match.id, locale, match.params.slug);
+  const links = searchLinks(page, locale);
   if (!links) return null;
   return (
     <>

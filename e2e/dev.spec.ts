@@ -354,3 +354,96 @@ test("city examples are translated independently of user input and mock defaults
   await expect(page.locator("pre")).toContainText('"city": "Budva"');
   await expect(page.locator("pre")).not.toContainText("For example");
 });
+
+test("provider status changes the action preview and logout closes the protected screen", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru/dev");
+  const providers = page.getByRole("listitem").filter({ hasText: "/montenegro/ru/partners" });
+  await expect(providers).toContainText("Стать исполнителем");
+  await page.goto("/montenegro/ru/dev/mocks");
+  await scenario(page, "Пользователь", "pending");
+  await expect(page.getByRole("button", { name: "Иван Петров" })).toBeVisible();
+  await page.getByRole("link", { name: "Страницы", exact: true }).click();
+  await expect(providers).toBeVisible();
+  await expect(providers).not.toContainText("Стать исполнителем");
+  await page
+    .getByRole("link", { name: "Кабинет исполнителя · /montenegro/ru/provider", exact: true })
+    .click();
+  await expect(page.locator("main > h1")).toHaveText("Кабинет исполнителя");
+  await expect(page.locator("main [role=status]")).toHaveCount(0);
+  await clickButton(page, "Иван Петров");
+  await clickButton(page, "Выйти");
+  await expect(page.getByRole("link", { name: "Войти" })).toBeVisible();
+  await expect(page.locator("main [role=status]")).toHaveText("У вас нет доступа к этой странице.");
+  await expect(page.getByRole("link", { name: "Главная", exact: true })).toHaveAttribute(
+    "href",
+    "/montenegro/ru/partners",
+  );
+});
+
+test("creating a mock request unlocks history without signing the guest in", async ({ page }) => {
+  await page.goto("/montenegro/ru/requests");
+  await expect(page.locator("main [role=status]")).toContainText("нет доступа");
+  await page.goto("/montenegro/ru/dev/mocks");
+  await page.getByLabel("Город").fill("Будва");
+  await page.getByLabel("Тестовая заявка").fill("Проверка истории");
+  await clickButton(page, "Добавить");
+  await expect(page.locator("pre")).toContainText("Проверка истории");
+  await page.getByRole("link", { name: "Страницы", exact: true }).click();
+  await page.getByRole("link", { name: / · \/montenegro\/ru\/requests$/ }).click();
+  await expect(page.locator("main > h1")).toHaveText("Мои заявки");
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Войти", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("main [role=status]")).toHaveCount(0);
+});
+
+test("a session error never impersonates a guest and one retry recovers both consumers", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const realFetch = window.fetch.bind(window);
+    let fail = true;
+    window.fetch = async (input, init) => {
+      if (fail && String(input).startsWith("/api/cabinets?") && !init?.signal?.aborted) {
+        fail = false;
+        return new Response(null, { status: 503 });
+      }
+      return realFetch(input, init);
+    };
+  });
+  await page.goto("/montenegro/ru/provider");
+  const main = page.getByRole("main");
+  const header = page.getByRole("banner");
+  await expect(main.getByRole("alert")).toContainText("Ошибка загрузки");
+  await expect(header.getByRole("link", { name: "Войти" })).toHaveCount(0);
+  await expect(header.getByRole("button", { name: "Повторить" })).toBeVisible();
+  await main.getByRole("button", { name: "Повторить" }).click();
+  await expect(header.getByRole("link", { name: "Войти" })).toBeVisible();
+  await expect(main.getByRole("status")).toContainText("нет доступа");
+});
+
+test("language changes keep an authorized page mounted and logout clears both locales", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru/dev/mocks");
+  await scenario(page, "Пользователь", "provider");
+  await clickButton(page, "Marko Jović");
+  await page.getByRole("link", { name: "Кабинет исполнителя", exact: true }).click();
+  const heading = page.locator("main > h1");
+  await expect(heading).toHaveText("Кабинет исполнителя");
+  const original = await heading.elementHandle();
+  const banner = page.getByRole("banner");
+  await banner.getByRole("button", { name: /Русский/ }).click();
+  await banner.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/provider$/);
+  await expect(heading).not.toHaveText("Кабинет исполнителя");
+  expect(await original.evaluate((node) => node.isConnected)).toBe(true);
+  await clickButton(page, "Marko Jović");
+  await banner.getByRole("button", { name: /Sign out|Log out/ }).click();
+  await expect(page.locator("main [role=status]")).toContainText("access");
+  await page.goBack();
+  await expect(page.locator("main [role=status]")).toContainText("нет доступа");
+  await expect(banner.getByRole("link", { name: "Войти" })).toBeVisible();
+});

@@ -27,12 +27,16 @@ export const handlers = [
   http.get("/api/cabinets", ({ request }) => {
     const { searchParams } = new URL(request.url);
     const locale = parseLocale(searchParams.get("country"), searchParams.get("lang"));
-    return HttpResponse.json(sessionFor(store.get().profile, locale ?? defaultLocale));
+    const { profile } = store.get();
+    const history = profile === "history" || (profile === "guest" && store.requests().length > 0);
+    return HttpResponse.json(sessionFor(profile, locale ?? defaultLocale, history));
   }),
-  http.post("/api/portal/logout", () => {
-    store.update({ profile: "guest" });
-    return HttpResponse.json({ ok: true });
-  }),
+  ...["/api/portal/logout", "/api/rentals/logout", "/api/workflow/admin/logout"].map((path) =>
+    http.post(path, () => {
+      store.update({ profile: "guest" });
+      return HttpResponse.json({ ok: true });
+    }),
+  ),
   http.get(
     "/api/portal/requests",
     async () =>

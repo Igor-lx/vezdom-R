@@ -1,3 +1,4 @@
+import type { services } from "../config/services";
 import type { UIMatch } from "react-router-dom";
 import type { PageId } from "../config/types";
 import type { pages } from "../config/routes";
@@ -11,3 +12,17 @@ export type SectionHomes = Record<string, StaticSitePage>;
 export type Section = keyof typeof sectionHomes;
 export type SectionHandle = { section: Section };
 export type SectionMatch = Pick<UIMatch, "handle">;
+
+export type PageAccess = "public" | "account" | "customer" | "provider" | "company" | "manager";
+export type PageRule = {
+  kind: "showcase" | "service" | "general" | "catalog" | "account" | "auth" | "other";
+  access: PageAccess;
+};
+export type PageRules = Record<PageId, PageRule>;
+export type PageMatch = Pick<UIMatch, "id" | "handle" | "params">;
+export type PageContext = PageRule & {
+  id: PageId | null;
+  section: Section | null;
+  home: StaticSitePage;
+  service?: (typeof services)[number];
+};

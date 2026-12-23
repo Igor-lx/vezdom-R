@@ -319,6 +319,11 @@ export function createGlossary(forms = words) {
     close: tr("Закрыть", "Close", "Zatvori"),
     backHome: tr("На главную", "Back home", "Na početnu"),
     loading: tr("Загрузка…", "Loading…", "Učitavanje…"),
+    accessDenied: tr(
+      "У вас нет доступа к этой странице.",
+      "You don’t have access to this page.",
+      "Nemate pristup ovoj stranici.",
+    ),
     error: tr("Ошибка загрузки", "Failed to load", "Greška pri učitavanju"),
     retry: tr("Повторить", "Try again", "Pokušajte ponovo"),
     account: terms.account,

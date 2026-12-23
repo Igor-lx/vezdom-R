@@ -1,18 +1,16 @@
 import { countries } from "../config/countries";
 import { href } from "../config/routes";
-import { findService } from "../config/services";
+import type { PageContext } from "./types";
 import type { Country, Language, SiteLocale } from "../config/types";
 
 const origin = "https://vezdom.com";
 // Google requires ISO 639-1. The Montenegrin route key "me" is not a language tag.
 const searchLanguages = ["ru", "en"] as const satisfies readonly Language[];
 
-export function searchLinks(id: string, locale: SiteLocale, slug?: string) {
-  if (id !== "forCustomers" && id !== "forProviders" && id !== "rentals" && id !== "service")
+export function searchLinks({ id, kind, service, access }: PageContext, locale: SiteLocale) {
+  if (!id || access !== "public" || (kind !== "showcase" && !service && id !== "rentals"))
     return null;
-  if (id === "service" && !findService(slug)) return null;
-
-  const url = (target: SiteLocale) => new URL(href(id, target, slug), origin).href;
+  const url = (target: SiteLocale) => new URL(href(id, target, service?.slug), origin).href;
   const alternates = searchLanguages.some((lang) => lang === locale.lang)
     ? (Object.keys(countries) as Country[]).flatMap((country) =>
         searchLanguages.map((lang) => ({
