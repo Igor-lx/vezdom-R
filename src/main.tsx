@@ -21,6 +21,7 @@ async function boot() {
 }
 void boot().catch((error: unknown) => {
   console.error(error);
-  document.getElementById("root")!.textContent =
-    __STAND__ ? "Не удалось запустить VEZDOM. Откройте стенд через localhost или 127.0.0.1 и разрешите Service Worker." : "Не удалось запустить VEZDOM.";
+  document.getElementById("root")!.textContent = __STAND__
+    ? "Не удалось запустить VEZDOM. Откройте стенд через localhost или 127.0.0.1 и разрешите Service Worker."
+    : "Не удалось запустить VEZDOM.";
 });

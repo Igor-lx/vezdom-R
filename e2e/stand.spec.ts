@@ -65,6 +65,21 @@ test("login, data, error, role switch and reset stay in the browser", async ({ p
   expect(failures).toEqual([]);
 });
 
+test("a guest can preview long lists without changing the saved data", async ({ page }) => {
+  await page.goto("/ru");
+  await tab(page, "Данные");
+  await expect(page.getByText("Нет данных")).toBeVisible();
+  await scenario(page, "Ответ API", "many");
+  await expect(page.locator("pre")).toContainText("BULK-30");
+  await page.getByLabel("Источник").selectOption("bookings");
+  await expect(page.locator("pre")).toContainText("Demo Compact");
+  await expect(page.locator("pre")).toContainText("BULK-30");
+  await scenario(page, "Ответ API", "normal");
+  await expect(page.getByText("Нет данных")).toBeVisible();
+  await page.getByLabel("Источник").selectOption("requests");
+  await expect(page.getByText("Нет данных")).toBeVisible();
+});
+
 test("mobile stand, fields, modal and keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/ru");

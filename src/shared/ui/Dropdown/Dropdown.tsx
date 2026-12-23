@@ -27,7 +27,7 @@ export function Dropdown({
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
-  if(disabled && open) setOpen(false);
+  if (disabled && open) setOpen(false);
   return (
     <div
       ref={root}

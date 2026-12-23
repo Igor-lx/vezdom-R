@@ -9,7 +9,7 @@ export function useScenario() {
   function change(patch?: Partial<Scenario>) {
     if (patch) store.update(patch);
     else store.reset();
-    void cache.resetQueries(patch && !patch.profile ? {queryKey:["data"]} : {});
+    void cache.resetQueries(patch && !patch.profile ? { queryKey: ["data"] } : {});
   }
   return { scenario, change };
 }

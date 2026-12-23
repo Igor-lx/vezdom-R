@@ -1,6 +1,6 @@
 import { http, HttpResponse, delay } from "msw";
 import { isLanguage } from "@/shared/config/routes";
-import { sessionFor, companies, bookings } from "./data/scenarios";
+import { sessionFor, companies, bookings, examples } from "./data/scenarios";
 import { store, requestSchema } from "./store";
 
 async function simulate() {
@@ -10,12 +10,14 @@ async function simulate() {
   if (mode === "error" || mode === "forbidden")
     return HttpResponse.json({ error: mode }, { status: mode === "error" ? 500 : 403 });
 }
-function list<T extends { id: string }>(records: T[]) {
+function list<T extends { id: string }>(records: T[], samples: T[] = records) {
   const { mode } = store.get();
   if (mode === "empty") return [];
-  if (mode !== "many" || !records.length) return records;
+  if (mode !== "many") return records;
+  const source = records.length ? records : samples;
+  if (!source.length) return [];
   return Array.from({ length: 30 }, (_, i) => ({
-    ...records[i % records.length],
+    ...source[i % source.length],
     id: "BULK-" + (i + 1),
   }));
 }
@@ -30,7 +32,8 @@ export const handlers = [
   }),
   http.get(
     "/api/portal/requests",
-    async () => (await simulate()) ?? HttpResponse.json({ requests: list(store.requests()) }),
+    async () =>
+      (await simulate()) ?? HttpResponse.json({ requests: list(store.requests(), examples) }),
   ),
   http.get(
     "/api/rentals/companies",
@@ -40,7 +43,9 @@ export const handlers = [
     "/api/rentals/mine",
     async () =>
       (await simulate()) ??
-      HttpResponse.json({ bookings: list(store.get().profile === "guest" ? [] : bookings) }),
+      HttpResponse.json({
+        bookings: list(store.get().profile === "guest" ? [] : bookings, bookings),
+      }),
   ),
   http.post("/api/service-requests", async ({ request }) => {
     const scenario = store.get();
@@ -49,7 +54,8 @@ export const handlers = [
     const body = requestSchema.safeParse(await request.json().catch(() => null));
     if (!body.success) return HttpResponse.json({ error: "invalid_request" }, { status: 400 });
     // Never assign a delayed request to another user after a scenario change or reset.
-    if (scenario !== store.get()) return HttpResponse.json({error:"scenario_changed"},{status:409})
+    if (scenario !== store.get())
+      return HttpResponse.json({ error: "scenario_changed" }, { status: 409 });
     const id = store.create(body.data);
     return id
       ? HttpResponse.json({ id, demo: true }, { status: 201 })
