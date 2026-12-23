@@ -48,3 +48,7 @@ export const services = [
     category: "other",
   },
 ] as const;
+
+export function findService(slug?: string) {
+  return services.find((service) => service.slug === slug);
+}

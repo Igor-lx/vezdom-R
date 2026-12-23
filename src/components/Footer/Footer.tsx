@@ -1,7 +1,7 @@
 import { brand } from "@/shared/i18n/glossary";
 import type { FooterProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
-import { languages } from "@/shared/config/routes";
+import { languages } from "@/shared/i18n/glossary";
 import styles from "./Footer.module.scss";
 
 export function Footer({ lang, children, classNames }: FooterProps) {

@@ -8,7 +8,7 @@
     padding: 0;
     list-style: none;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--breadcrumb-size);
     overflow-wrap: anywhere;
   }
   .item {

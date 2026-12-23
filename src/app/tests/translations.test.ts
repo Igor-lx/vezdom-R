@@ -42,8 +42,10 @@ it("changes all English role labels from one entry without touching routes or ot
     expect(Object.values(labels).join(" ")).not.toMatch(/provider/i);
   expect(resourcesFor("ru", source)).toEqual(resourcesFor("ru"));
   expect(resourcesFor("me", source)).toEqual(resourcesFor("me"));
-  expect(href("forProviders", "en")).toBe("/en/partners");
-  expect(href("provider", "en")).toBe("/en/provider");
+  expect(href("forProviders", { country: "montenegro", lang: "en" })).toBe(
+    "/montenegro/en/partners",
+  );
+  expect(href("provider", { country: "montenegro", lang: "en" })).toBe("/montenegro/en/provider");
 });
 it("resolves the original flat glossary keys alongside page and service labels", async () => {
   await initI18n("ru");
@@ -56,4 +58,17 @@ it("resolves the original flat glossary keys alongside page and service labels",
     expect(i18n.t("cleaning", { ns: "services" })).toBe(services.cleaning);
   }
   await i18n.changeLanguage("ru");
+});
+
+it("keeps country names out of UI labels, service titles and glossary phrases", () => {
+  for (const lang of ["ru", "en", "me"] as const) {
+    const { countries, terms, translation, services } = resourcesFor(lang);
+    const copy = [
+      ...Object.values(terms),
+      ...Object.values(translation),
+      ...Object.values(services),
+    ].join("\n");
+    for (const name of Object.values(countries)) expect(copy).not.toContain(name);
+    expect(copy).not.toMatch(/Черногории|Crnoj Gori/i);
+  }
 });

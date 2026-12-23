@@ -36,7 +36,7 @@ export function DataPreview({ lang, classNames }: DataPreviewProps) {
         />
       )}
       {source === "session" ? (
-        <SessionPreview classNames={classNames} lang={lang} />
+        <SessionPreview classNames={classNames} />
       ) : (
         <List classNames={classNames} source={source} />
       )}

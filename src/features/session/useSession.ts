@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Language } from "@/shared/config/routes";
+import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 
-export function useSession(lang: Language) {
+export function useSession() {
+  const locale = useSiteLocale();
   return useQuery({
-    queryKey: ["session", lang],
+    queryKey: ["session", locale],
     queryFn: async ({ signal }) => {
       const { api } = await import("@/services/api");
-      return api.session(lang, signal);
+      return api.session(locale, signal);
     },
     // Until the server is connected the production shell stays signed out.
     enabled: __DEV_TOOLS__,

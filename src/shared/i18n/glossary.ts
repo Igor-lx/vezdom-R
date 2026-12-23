@@ -1,4 +1,4 @@
-import type { Language } from "./types";
+import type { Language, CountryNames } from "./types";
 
 // Edit copy here. Language codes, routes, API identifiers and user data stay independent.
 export const brand = "VEZDOM";
@@ -40,10 +40,6 @@ export const words = {
     profile: "профиль",
     dashboard: "кабинет",
     company: "компании",
-    country: {
-      name: "Черногория",
-      in: "в Черногории",
-    },
     budva: "Будва",
     proposal: "предложение",
     response: "отклик",
@@ -69,10 +65,6 @@ export const words = {
     company: "company",
     companies: "companies",
     response: "response",
-    country: {
-      name: "Montenegro",
-      in: "in Montenegro",
-    },
     budva: "Budva",
     proposal: "proposal",
     account: "account",
@@ -105,10 +97,6 @@ export const words = {
     profile: "profil",
     dashboard: "panel",
     company: "kompanije",
-    country: {
-      name: "Crna Gora",
-      in: "u Crnoj Gori",
-    },
     budva: "Budva",
     account: "nalog",
     proposal: { one: "ponuda", object: "ponudu" },
@@ -283,8 +271,6 @@ export function createGlossary(forms = words) {
       `${cap(en.profile)} submitted for review`,
       `${cap(me.profile)} je poslat na provjeru`,
     ),
-    "country.name": tr(ru.country.name, en.country.name, me.country.name),
-    "country.in": tr(ru.country.in, en.country.in, me.country.in),
     "country.cities_example": tr(
       `Например, ${ru.budva}, Бечичи`,
       `For example, ${en.budva}, Bečići`,
@@ -336,42 +322,25 @@ export function createGlossary(forms = words) {
     ),
     uiLink: tr("UI-компоненты", "UI components", "UI komponente"),
   };
+  const countryNames = {
+    montenegro: tr("Черногория", "Montenegro", "Crna Gora"),
+  } satisfies CountryNames;
   const serviceNames = {
-    rentals: tr(
-      `Аренда жилья ${ru.country.in}`,
-      `Home rentals ${en.country.in}`,
-      `Najam smještaja ${me.country.in}`,
-    ),
-    "home-repair": tr(
-      `Дом и ремонт ${ru.country.in}`,
-      `Home repairs ${en.country.in}`,
-      `Kućne popravke ${me.country.in}`,
-    ),
+    rentals: tr("Аренда жилья", "Home rentals", "Najam smještaja"),
+    "home-repair": tr("Дом и ремонт", "Home repairs", "Kućne popravke"),
     "air-conditioning-appliances": tr(
-      `Кондиционеры и техника ${ru.country.in}`,
-      `AC and appliance services ${en.country.in}`,
-      `Klima-uređaji i tehnika ${me.country.in}`,
+      "Кондиционеры и техника",
+      "AC and appliance services",
+      "Klima-uređaji i tehnika",
     ),
     cleaning: tr(
-      `Уборка и химчистка ${ru.country.in}`,
-      `Cleaning and upholstery care ${en.country.in}`,
-      `Čišćenje i dubinsko pranje ${me.country.in}`,
+      "Уборка и химчистка",
+      "Cleaning and upholstery care",
+      "Čišćenje i dubinsko pranje",
     ),
-    "moving-delivery": tr(
-      `Переезды и доставка ${ru.country.in}`,
-      `Moving and delivery ${en.country.in}`,
-      `Selidbe i dostava ${me.country.in}`,
-    ),
-    "car-service": tr(
-      `Автосервис ${ru.country.in}`,
-      `Car services ${en.country.in}`,
-      `Auto-servis ${me.country.in}`,
-    ),
-    "property-care": tr(
-      `Присмотр за жильём ${ru.country.in}`,
-      `Property care ${en.country.in}`,
-      `Briga o nekretnini ${me.country.in}`,
-    ),
+    "moving-delivery": tr("Переезды и доставка", "Moving and delivery", "Selidbe i dostava"),
+    "car-service": tr("Автосервис", "Car services", "Auto-servis"),
+    "property-care": tr("Присмотр за жильём", "Property care", "Briga o nekretnini"),
     "residence-visas-documents": tr(
       "ВНЖ, визы и документы",
       "Residence, visas and documents",
@@ -382,23 +351,15 @@ export function createGlossary(forms = words) {
       "Help selling your car",
       "Pomoć pri prodaji vozila",
     ),
-    "business-support": tr(
-      `Помощь бизнесу ${ru.country.in}`,
-      `Business support ${en.country.in}`,
-      `Podrška poslovanju ${me.country.in}`,
-    ),
-    "staff-recruitment": tr(
-      `Поиск сотрудников ${ru.country.in}`,
-      `Find employees ${en.country.in}`,
-      `Pronalaženje zaposlenih ${me.country.in}`,
-    ),
+    "business-support": tr("Помощь бизнесу", "Business support", "Podrška poslovanju"),
+    "staff-recruitment": tr("Поиск сотрудников", "Find employees", "Pronalaženje zaposlenih"),
     "other-services": tr(
       "Помощь с нестандартной задачей",
       "Help with a custom task",
       "Pomoć za poseban zadatak",
     ),
   };
-  return { forms, terms, translation, serviceNames };
+  return { forms, terms, translation, countryNames, serviceNames };
 }
 export const glossary = createGlossary();
 

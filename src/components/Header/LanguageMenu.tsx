@@ -3,8 +3,8 @@ import { useStyleMap } from "@/shared/styles";
 import { Check, Globe2 } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { languageCodes } from "@/shared/i18n/glossary";
-import { languages, localize } from "@/shared/config/routes";
+import { languages, languageCodes } from "@/shared/i18n/glossary";
+import { localize } from "@/shared/config/locale";
 import { Dropdown, Link } from "@/shared/ui";
 import styles from "./Header.module.scss";
 
@@ -18,7 +18,7 @@ function LanguageLinks({ lang, classNames }: LanguageLinksProps) {
         <Link
           className={classNames?.link}
           key={code}
-          to={localize(location, code)}
+          to={localize(location, { lang: code })}
           lang={code === "me" ? "cnr-Latn" : code}
         >
           {languages[code]}

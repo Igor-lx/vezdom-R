@@ -8,6 +8,7 @@ export function resourcesFor(lang: Language, source = glossary) {
   return {
     translation: localize(source.translation, lang),
     terms: localize(source.terms, lang),
+    countries: localize(source.countryNames, lang),
     services: localize(source.serviceNames, lang),
   };
 }
@@ -25,7 +26,7 @@ export function errorLabels(language: Language) {
 export function initI18n(lng: Language) {
   return i18n.use(initReactI18next).init({
     resources,
-    ns: ["translation", "terms", "services"],
+    ns: ["translation", "terms", "services", "countries"],
     defaultNS: "translation",
     lng,
     fallbackLng: "ru",

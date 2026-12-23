@@ -6,7 +6,8 @@ import { Navigate, useLocation, type RouteObject } from "react-router-dom";
 import type { Section, SectionHandle } from "@/shared/navigation/types";
 import { AppError } from "../AppError";
 import { RootLayout } from "../layouts/RootLayout";
-import { href, pages, officePages } from "@/shared/config/routes";
+import { defaultLocale } from "@/shared/config/locale";
+import { href, pages, type PageId } from "@/shared/config/routes";
 import { ForCustomersPage } from "@/pages/ForCustomersPage/ForCustomersPage";
 import { ForProvidersPage } from "@/pages/ForProvidersPage/ForProvidersPage";
 import { PrivacyPage } from "@/pages/PrivacyPage/PrivacyPage";
@@ -28,7 +29,11 @@ import { devRoutes, createExampleRoute } from "@/dev/routes";
 
 function HomeRedirect() {
   const { search, hash } = useLocation();
-  return <Navigate to={{ pathname: href("forCustomers", "ru"), search, hash }} replace />;
+  return <Navigate to={{ pathname: href("forCustomers", defaultLocale), search, hash }} replace />;
+}
+
+function pageRoute(id: PageId, Component: ComponentType<PageProps>): RouteObject {
+  return { id, path: pages[id], Component };
 }
 
 // Keep each showcase and its optional sample under the same section handle.
@@ -45,6 +50,7 @@ function sectionRoutes(
         path: pages[sectionHomes[section]],
         children: [
           {
+            id: sectionHomes[section],
             index: true,
             element: (
               <>
@@ -62,35 +68,36 @@ function sectionRoutes(
 }
 
 export const appRoutes: RouteObject[] = [
+  { path: "/", Component: HomeRedirect },
   {
     Component: RootLayout,
     ErrorBoundary: AppError,
     children: [
-      { index: true, Component: HomeRedirect },
       {
-        path: ":lang",
+        path: ":country/:lang",
         children: [
           sectionRoutes("customers", ForCustomersPage, [
-            { path: pages.customer, Component: RequestsPage },
-            { path: pages.service, Component: ServicePage },
-            { path: pages.rentals, Component: RentalsPage },
-            { path: pages.fleet, Component: FleetPage },
+            pageRoute("customer", RequestsPage),
+            pageRoute("service", ServicePage),
+            pageRoute("rentals", RentalsPage),
+            pageRoute("fleet", FleetPage),
           ]),
           sectionRoutes("providers", ForProvidersPage, [
-            { path: pages.provider, Component: ProviderPage },
-            { path: pages.profile, Component: ProviderProfilePage },
-            { path: pages.company, Component: RentalCompanyPage },
+            pageRoute("provider", ProviderPage),
+            pageRoute("profile", ProviderProfilePage),
+            pageRoute("company", RentalCompanyPage),
           ]),
-          { path: pages.privacy, Component: PrivacyPage },
-          { path: pages.signin, Component: SignInPage },
-          { path: pages.manager, Component: ManagerPage },
+          pageRoute("privacy", PrivacyPage),
+          pageRoute("signin", SignInPage),
+          pageRoute("manager", ManagerPage),
+          pageRoute("office", OfficePage),
+          pageRoute("officeLogin", OfficeLoginPage),
+          pageRoute("customers", CustomersPage),
+          pageRoute("officeRentals", OfficeRentalsPage),
           ...(__DEV_TOOLS__ ? [devRoutes] : []),
+          { path: "*", Component: NotFoundPage },
         ],
       },
-      { path: officePages.office, Component: OfficePage },
-      { path: officePages.officeLogin, Component: OfficeLoginPage },
-      { path: officePages.customers, Component: CustomersPage },
-      { path: officePages.officeRentals, Component: OfficeRentalsPage },
       { path: "*", Component: NotFoundPage },
     ],
   },

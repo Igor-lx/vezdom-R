@@ -1,6 +1,6 @@
 import type { Identified } from "./types";
 import { http, HttpResponse, delay } from "msw";
-import { isLanguage } from "@/shared/config/routes";
+import { defaultLocale, parseLocale } from "@/shared/config/locale";
 import { sessionFor, companies, bookings, examples } from "./data/scenarios";
 import { store } from "./store";
 import { requestSchema } from "@/services/contracts";
@@ -25,8 +25,9 @@ function list<T extends Identified>(records: T[], samples: T[] = records) {
 }
 export const handlers = [
   http.get("/api/cabinets", ({ request }) => {
-    const lang = new URL(request.url).searchParams.get("lang");
-    return HttpResponse.json(sessionFor(store.get().profile, isLanguage(lang) ? lang : "ru"));
+    const { searchParams } = new URL(request.url);
+    const locale = parseLocale(searchParams.get("country"), searchParams.get("lang"));
+    return HttpResponse.json(sessionFor(store.get().profile, locale ?? defaultLocale));
   }),
   http.post("/api/portal/logout", () => {
     store.update({ profile: "guest" });

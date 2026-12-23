@@ -1,29 +1,28 @@
 import type { RootLayoutProps, SiteLayoutProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
-import { memo } from "react";
-import { Outlet, useLocation, useParams } from "react-router-dom";
+import { memo, useMemo } from "react";
+import { Outlet, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
-import { isLanguage, languageFromUrl, type LanguageProps } from "@/shared/config/routes";
+import { defaultLocale, parseLocale, siteRoot } from "@/shared/config/locale";
+import { SiteLocaleContext } from "@/shared/navigation/useSiteLocale";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { Link } from "@/shared/ui";
+import { PublicPageLinks } from "./PublicPageLinks";
 import styles from "./RootLayout.module.scss";
 
 export function RootLayout({ classNames }: RootLayoutProps) {
-  const lang = languageFromUrl(useLocation());
-  return <SiteLayout classNames={classNames} lang={lang} />;
+  const { country, lang } = useParams();
+  const locale = useMemo(() => parseLocale(country, lang), [country, lang]);
+  return <SiteLayout classNames={classNames} locale={locale} />;
 }
 
-function PageContent({ lang }: LanguageProps) {
-  const params = useParams();
-  if (params.lang !== undefined && !isLanguage(params.lang)) return <NotFoundPage />;
-  return <Outlet context={lang} />;
-}
-
-// Route context reaches the outlet and URL-dependent controls through this boundary.
-const SiteLayout = memo(function SiteLayout({ lang, classNames }: SiteLayoutProps) {
+// The provider value only changes when the country or language changes.
+const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutProps) {
+  const current = locale ?? defaultLocale;
+  const { lang } = current;
   const s = useStyleMap(styles, classNames);
   const { i18n, t } = useTranslation();
 
@@ -33,14 +32,15 @@ const SiteLayout = memo(function SiteLayout({ lang, classNames }: SiteLayoutProp
   }, [lang, i18n]);
 
   return (
-    <div className={s.layout}>
-      <Header lang={lang} />
-      <main className={s.main}>
-        <PageContent lang={lang} />
-      </main>
-      <Footer lang={lang}>
-        {__DEV_TOOLS__ && <Link to={`/${lang}/dev/ui`}>{t("uiLink")}</Link>}
-      </Footer>
-    </div>
+    <SiteLocaleContext value={locale}>
+      {locale && <PublicPageLinks />}
+      <div className={s.layout}>
+        <Header />
+        <main className={s.main}>{locale ? <Outlet /> : <NotFoundPage />}</main>
+        <Footer lang={lang}>
+          {__DEV_TOOLS__ && <Link to={siteRoot(current) + "/dev/ui"}>{t("uiLink")}</Link>}
+        </Footer>
+      </div>
+    </SiteLocaleContext>
   );
 });

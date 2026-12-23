@@ -37,6 +37,7 @@
   --control: 48px;
   --content: 1200px;
   --container-width: min(var(--content), calc(100% - 2 * clamp(16px, 5vw, 56px)));
+  --breadcrumb-size: 0.9rem;
   --font-body: Manrope, Arial, sans-serif;
   --font-heading: Onest, Manrope, Arial, sans-serif;
   --regular: 400;

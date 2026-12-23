@@ -1,20 +1,33 @@
 import { it, expect } from "vitest";
-import { href, localize, languageFromUrl } from "../routes";
+import { href } from "../routes";
+import { defaultLocale, localeFromUrl, localize, parseLocale } from "../locale";
 import { services } from "../services";
-it("builds unique URLs for the 12 known services", () => {
-  expect(new Set(services.map((service) => href("service", "me", service.slug))).size).toBe(12);
-  expect(href("fleet", "en", "a/b")).toBe("/en/car-rental/providers/a%2Fb");
-  expect(() => href("service", "ru")).toThrow();
-});
-it("keeps office path and query while switching lang", () => {
-  expect(localize(new URL("http://localhost/_office/customers?number=1&lang=en#test"), "me")).toBe(
-    "/_office/customers?number=1&lang=me#test",
+
+it("builds country-specific links and escapes dynamic parameters", () => {
+  expect(
+    new Set(services.map((service) => href("service", defaultLocale, service.slug))).size,
+  ).toBe(12);
+  expect(href("fleet", { country: "montenegro", lang: "en" }, "a/b")).toBe(
+    "/montenegro/en/car-rental/providers/a%2Fb",
   );
+  expect(() => href("service", defaultLocale)).toThrow();
 });
 
-it("uses the same locale for initial load and client navigation", () => {
-  expect(languageFromUrl(new URL("http://localhost/en/requests?lang=ru"))).toBe("en");
-  expect(languageFromUrl(new URL("http://localhost/_office?lang=me"))).toBe("me");
-  expect(languageFromUrl(new URL("http://localhost/_office/unknown?lang=xx"))).toBe("ru");
-  expect(languageFromUrl(new URL("http://localhost/_office2?lang=en"))).toBe("ru");
+it("changes a single segment without rebuilding a dynamic path, query or hash", () => {
+  const url = new URL(
+    "https://vezdom.com/montenegro/en/car-rental/providers/a%2Fb?number=1&x=a%20b#test",
+  );
+  expect(localize(url, { lang: "me" })).toBe(
+    "/montenegro/me/car-rental/providers/a%2Fb?number=1&x=a%20b#test",
+  );
+  expect(localize(url, { country: "montenegro" })).toBe(url.pathname + url.search + url.hash);
+});
+
+it("validates the country and language independently", () => {
+  expect(localeFromUrl("/montenegro/me/_office")).toEqual({ country: "montenegro", lang: "me" });
+  expect(localeFromUrl("/ru/partners")).toBeNull();
+  expect(parseLocale("me", "me")).toBeNull();
+  expect(parseLocale("montenegro", "fr")).toBeNull();
+  expect(parseLocale("constructor", "ru")).toBeNull();
+  expect(parseLocale("montenegro", "toString")).toBeNull();
 });

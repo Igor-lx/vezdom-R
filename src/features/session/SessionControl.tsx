@@ -1,3 +1,4 @@
+import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import type { SessionControlProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
 import { LogOut } from "lucide-react";
@@ -7,10 +8,11 @@ import { Button, Dropdown, Link, linkStyles } from "@/shared/ui";
 import { useLogout, useSession } from "./useSession";
 import styles from "./SessionControl.module.scss";
 
-export function SessionControl({ lang, classNames }: SessionControlProps) {
+export function SessionControl({ classNames }: SessionControlProps) {
+  const locale = useSiteLocale();
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation();
-  const { data, error, refetch, isLoading } = useSession(lang);
+  const { data, error, refetch, isLoading } = useSession();
   const logout = useLogout();
   if (error)
     return (
@@ -22,7 +24,7 @@ export function SessionControl({ lang, classNames }: SessionControlProps) {
     return <Button className={s.root} size="small" loading disabled aria-label={t("loading")} />;
   if (!data?.display_name)
     return (
-      <Link className={s.root} to={href("signin", lang)}>
+      <Link className={s.root} to={href("signin", locale)}>
         {t("signin")}
       </Link>
     );

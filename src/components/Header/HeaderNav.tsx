@@ -1,3 +1,4 @@
+import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useTranslation } from "react-i18next";
 import { useMatch } from "react-router-dom";
 import { href } from "@/shared/config/routes";
@@ -6,17 +7,18 @@ import { Link } from "@/shared/ui";
 import type { HeaderNavProps } from "./types";
 import styles from "./Header.module.scss";
 
-export function HeaderNav({ lang, classNames }: HeaderNavProps) {
+export function HeaderNav({ classNames }: HeaderNavProps) {
+  const locale = useSiteLocale();
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation();
-  const providers = useMatch(href("forProviders", lang));
-  const customers = useMatch(href("forCustomers", lang));
+  const providers = useMatch(href("forProviders", locale));
+  const customers = useMatch(href("forCustomers", locale));
 
   const target = providers ? "forCustomers" : "forProviders";
   return (
     <nav className={s.navigation} aria-label={t("mainNavigation")}>
       {(providers || customers) && (
-        <Link to={href(target, lang)} end className={s.navLink}>
+        <Link to={href(target, locale)} end className={s.navLink}>
           {t(target)}
         </Link>
       )}

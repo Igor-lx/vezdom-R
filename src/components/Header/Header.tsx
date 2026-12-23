@@ -1,3 +1,4 @@
+import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { brand } from "@/shared/i18n/glossary";
 import type { HeaderProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
@@ -8,18 +9,19 @@ import { HeaderNav } from "./HeaderNav";
 import { LanguageMenu } from "./LanguageMenu";
 import styles from "./Header.module.scss";
 
-export function Header({ lang, classNames }: HeaderProps) {
+export function Header({ classNames }: HeaderProps) {
+  const locale = useSiteLocale();
   const s = useStyleMap(styles, classNames);
   return (
     <header className={s.bar}>
       <div className={s.inner}>
-        <Link to={href("forCustomers", lang)} className={s.brand} end>
+        <Link to={href("forCustomers", locale)} className={s.brand} end>
           <img src="/brand/logo.svg" alt={brand} />
         </Link>
-        <HeaderNav lang={lang} />
+        <HeaderNav />
         <div className={s.actions}>
-          <LanguageMenu lang={lang} />
-          <SessionControl lang={lang} />
+          <LanguageMenu lang={locale.lang} />
+          <SessionControl />
         </div>
       </div>
     </header>

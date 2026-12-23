@@ -22,11 +22,18 @@ it("isolates additions by scenario, preserves the key on retry, resets all addit
   expect(store.requests()).toEqual([]);
 });
 it("distinguishes browser access from signed-in roles", () => {
-  expect(sessionFor("history", "en")).toMatchObject({ authenticated: false, client: true });
-  expect(sessionFor("pending", "ru").provider_state).toBe("pending");
-  expect(sessionFor("multi", "me").destinations).toEqual({
-    client: "/me/requests",
-    provider: "/me/provider",
+  expect(sessionFor("history", { country: "montenegro", lang: "en" })).toMatchObject({
+    authenticated: false,
+    client: true,
   });
-  expect(sessionFor("admin", "en").destinations.admin).toBe("/_office?lang=en");
+  expect(sessionFor("pending", { country: "montenegro", lang: "ru" }).provider_state).toBe(
+    "pending",
+  );
+  expect(sessionFor("multi", { country: "montenegro", lang: "me" }).destinations).toEqual({
+    client: "/montenegro/me/requests",
+    provider: "/montenegro/me/provider",
+  });
+  expect(sessionFor("admin", { country: "montenegro", lang: "en" }).destinations.admin).toBe(
+    "/montenegro/en/_office",
+  );
 });

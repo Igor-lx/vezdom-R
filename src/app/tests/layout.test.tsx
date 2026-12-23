@@ -18,7 +18,7 @@ afterEach(cleanup);
 it("switches audiences without rendering the header, footer or account again", async () => {
   await initI18n("ru");
   const user = userEvent.setup();
-  const router = createMemoryRouter(appRoutes, { initialEntries: ["/ru"] });
+  const router = createMemoryRouter(appRoutes, { initialEntries: ["/montenegro/ru"] });
   render(
     <Providers>
       <RouterProvider router={router} />

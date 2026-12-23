@@ -1,13 +1,12 @@
-import { useLocation, useMatches, useParams } from "react-router-dom";
-import { href, isLanguage, languageFromUrl } from "../config/routes";
+import { useContext } from "react";
+import { useMatches } from "react-router-dom";
+import { href } from "../config/routes";
+import { defaultLocale } from "../config/locale";
+import { SiteLocaleContext } from "./useSiteLocale";
 import { sectionHome, sectionHomes } from "./sections";
 
 export function useSectionHome() {
   const matches = useMatches();
-  const location = useLocation();
-  const { lang } = useParams();
-  // RootLayout renders a 404 for an invalid locale even when the remaining path matches.
-  const home =
-    lang !== undefined && !isLanguage(lang) ? sectionHomes.customers : sectionHome(matches);
-  return href(home, languageFromUrl(location));
+  const locale = useContext(SiteLocaleContext);
+  return href(locale ? sectionHome(matches) : sectionHomes.customers, locale ?? defaultLocale);
 }

@@ -1,5 +1,7 @@
 import type { languages, glossary } from "./glossary";
+import type { Country } from "../config/types";
 export type Language = keyof typeof languages;
+export type CountryNames = Record<Country, Label>;
 export type Label = Record<Language, string>;
 export type Dictionary = Record<string, Label>;
 export type Localized<T extends Dictionary> = { [K in keyof T]: string };
@@ -8,6 +10,7 @@ export type Resources = Record<
   {
     translation: Localized<typeof glossary.translation>;
     terms: Localized<typeof glossary.terms>;
+    countries: Localized<typeof glossary.countryNames>;
     services: Localized<typeof glossary.serviceNames>;
   }
 >;

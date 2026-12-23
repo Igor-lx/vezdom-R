@@ -1,29 +1,29 @@
+import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import type { NavigationExamplesProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { useOutletContext } from "react-router-dom";
-import { href, type Language } from "@/shared/config/routes";
+import { href } from "@/shared/config/routes";
 import { buttonStyles, Accordion, Card, Checkbox, Dropdown, Link, Radio } from "@/shared/ui";
 import styles from "./UiPage.module.scss";
 
 export const NavigationExamples = memo(function NavigationExamples({
   classNames,
 }: NavigationExamplesProps) {
+  const locale = useSiteLocale();
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
-  const lang = useOutletContext<Language>();
   return (
     <Card className={s.stack}>
       <h2>{t("links")}</h2>
       <div className={s.menu}>
-        <Link classNames={buttonStyles.primary} to={href("forCustomers", lang)}>
+        <Link classNames={buttonStyles.primary} to={href("forCustomers", locale)}>
           {t("backHome", { ns: "translation" })}
         </Link>
         <Dropdown label={t("sections")}>
-          <Link to={href("forProviders", lang)}>{t("forProviders", { ns: "translation" })}</Link>
-          <Link to={href("rentals", lang)}>{t("rentals", { ns: "translation" })}</Link>
-          <Link to={href("customer", lang)}>{t("customer", { ns: "translation" })}</Link>
+          <Link to={href("forProviders", locale)}>{t("forProviders", { ns: "translation" })}</Link>
+          <Link to={href("rentals", locale)}>{t("rentals", { ns: "translation" })}</Link>
+          <Link to={href("customer", locale)}>{t("customer", { ns: "translation" })}</Link>
         </Dropdown>
       </div>
       <h2>{t("choice")}</h2>
@@ -46,7 +46,7 @@ export const NavigationExamples = memo(function NavigationExamples({
           {
             id: "status",
             label: t("status"),
-            content: <Link to={href("customer", lang)}>{t("openRequests")}</Link>,
+            content: <Link to={href("customer", locale)}>{t("openRequests")}</Link>,
           },
         ]}
       />

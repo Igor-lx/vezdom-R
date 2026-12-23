@@ -9,22 +9,22 @@ async function scenario(page: Page, key: string, value: string) {
 }
 
 test("mock profile follows SPA links to a standalone page and back", async ({ page }) => {
-  await page.goto("/ru/dev/mocks");
+  await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "provider");
   await page.getByRole("link", { name: "Страницы", exact: true }).click();
-  await page.getByRole("link", { name: "Заказчикам · /ru" }).click();
+  await page.getByRole("link", { name: "Заказчикам · /montenegro/ru" }).click();
   await expect(page.locator("main > h1")).toHaveText("Заказчикам");
   await expect(page.getByRole("navigation", { name: "Разработка" })).toHaveCount(0);
   await page.getByRole("button", { name: "Marko Jović" }).click();
   await page.getByRole("link", { name: "Кабинет исполнителя" }).click();
-  await expect(page).toHaveURL(/\/ru\/provider$/);
+  await expect(page).toHaveURL(/\/montenegro\/ru\/provider$/);
   await expect(page.locator("h1")).toHaveText("Кабинет исполнителя");
   const home = page
     .getByRole("navigation", { name: "Навигационная цепочка" })
     .getByRole("link", { name: "Главная" });
-  await expect(home).toHaveAttribute("href", "/ru/partners");
+  await expect(home).toHaveAttribute("href", "/montenegro/ru/partners");
   await page.goBack();
-  await expect(home).toHaveAttribute("href", "/ru");
+  await expect(home).toHaveAttribute("href", "/montenegro/ru");
   await expect(page.getByText("Marko Jović")).toBeVisible();
 });
 
@@ -35,7 +35,7 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
     if (new URL(response.url()).pathname.startsWith("/api/") && !response.fromServiceWorker())
       failures.push(response.url());
   });
-  await page.goto("/ru/dev/mocks");
+  await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "customer");
   await expect(page.getByText("Анна Волкова")).toBeVisible();
   await page.getByLabel("Тестовая заявка").fill("Собрать тестовый стол");
@@ -47,7 +47,7 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
   await scenario(page, "Пользователь", "multi");
   await expect(page.locator("pre")).not.toContainText("Собрать тестовый стол");
   await page.getByLabel("Источник").selectOption("session");
-  await expect(page.locator("pre")).toContainText("/ru/provider");
+  await expect(page.locator("pre")).toContainText("/montenegro/ru/provider");
   await page.getByLabel("Источник").selectOption("companies");
   await expect(page.locator("pre")).toContainText("Demo Rent");
   await page.getByLabel("Источник").selectOption("bookings");
@@ -66,7 +66,7 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
 });
 
 test("a guest can preview long lists without changing the saved data", async ({ page }) => {
-  await page.goto("/ru/dev/mocks");
+  await page.goto("/montenegro/ru/dev/mocks");
   await expect(page.getByText("Нет данных")).toBeVisible();
   await scenario(page, "Ответ API", "many");
   await expect(page.locator("pre")).toContainText("BULK-30");
@@ -81,7 +81,7 @@ test("a guest can preview long lists without changing the saved data", async ({ 
 
 test("mobile pages, fields, modal and keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.goto("/ru/dev/mocks");
+  await page.goto("/montenegro/ru/dev/mocks");
   await expect(page.getByRole("link", { name: "Войти" })).toBeVisible();
   await scenario(page, "Пользователь", "multi");
   await expect(page.getByText("Александра Константинопольская", { exact: true })).toBeVisible();
@@ -107,9 +107,9 @@ test("mobile pages, fields, modal and keyboard", async ({ page }) => {
 });
 
 test("the development footer opens the interactive UI gallery", async ({ page }) => {
-  await page.goto("/ru");
+  await page.goto("/montenegro/ru");
   await page.getByRole("link", { name: "UI-компоненты" }).click();
-  await expect(page).toHaveURL(/\/ru\/dev\/ui$/);
+  await expect(page).toHaveURL(/\/montenegro\/ru\/dev\/ui$/);
   await page.getByLabel("Без звонка").check();
   await page.getByLabel("Завтра").check();
   await expect(page.getByLabel("Сегодня")).not.toBeChecked();
@@ -117,11 +117,11 @@ test("the development footer opens the interactive UI gallery", async ({ page })
   await expect(page.getByRole("link", { name: "Открыть мои заявки" })).toBeVisible();
   await clickButton(page, "Разделы");
   await page.getByRole("link", { name: "Прокат авто" }).click();
-  await expect(page).toHaveURL(/\/ru\/car-rental$/);
+  await expect(page).toHaveURL(/\/montenegro\/ru\/car-rental$/);
 });
 
 test("accordion exclusivity, dialog dismissal and channel selection", async ({ page }) => {
-  await page.goto("/ru/dev/ui");
+  await page.goto("/montenegro/ru/dev/ui");
   const question = page.getByText("Как оставить заявку?");
   await question.focus();
   await page.keyboard.press("Enter");
@@ -145,7 +145,7 @@ test("language switches update visible and accessible text without resetting con
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.goto("/ru/dev/ui");
+  await page.goto("/montenegro/ru/dev/ui");
   await page.getByLabel("Имя", { exact: true }).fill("Иван");
   await page.getByLabel("Город").selectOption("Kotor");
   await page.getByLabel("Telegram").check();
@@ -199,7 +199,7 @@ test("language switches update visible and accessible text without resetting con
 });
 
 test("mock profiles and API response labels follow the route language", async ({ page }) => {
-  await page.goto("/en/dev/mocks");
+  await page.goto("/montenegro/en/dev/mocks");
   await clickButton(page, "Scenarios");
   await page.getByLabel("User", { exact: true }).selectOption("provider");
   await page.getByLabel("API response for data").selectOption("empty");
@@ -213,7 +213,7 @@ test("mock profiles and API response labels follow the route language", async ({
 });
 
 test("application classes override library styles even when loaded first", async ({ page }) => {
-  await page.goto("/ru/dev/ui");
+  await page.goto("/montenegro/ru/dev/ui");
   const button = page.getByRole("button", { name: "Открыть окно" });
   await expect(button).toBeVisible();
   await button.evaluate((element) => {
@@ -231,7 +231,7 @@ test("mobile audience switch keeps the active account and fits next to a long na
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.goto("/ru/dev/mocks");
+  await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "multi");
   const account = page.getByRole("button", { name: "Александра Константинопольская" });
   await expect(account).toBeVisible();
@@ -252,7 +252,7 @@ test("mobile audience switch keeps the active account and fits next to a long na
 test("switches button style modules in place without losing focus, state or native semantics", async ({
   page,
 }) => {
-  await page.goto("/ru/dev/ui");
+  await page.goto("/montenegro/ru/dev/ui");
   const toggle = page.getByRole("button", { name: /^(Отключить|Включить) поля$/ });
   const city = page.getByLabel("Город");
   await city.selectOption("Kotor");
@@ -275,7 +275,7 @@ test("switches button style modules in place without losing focus, state or nati
 test("button and link appearances can be swapped without swapping their behavior", async ({
   page,
 }) => {
-  await page.goto("/ru/dev/ui");
+  await page.goto("/montenegro/ru/dev/ui");
   const action = page.getByRole("button", { name: "Выбрать всё" });
   await expect(action).toHaveCSS("padding", "0px");
   await expect(action).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -284,25 +284,25 @@ test("button and link appearances can be swapped without swapping their behavior
   await action.click();
   await expect(page.getByLabel("Telegram")).toBeChecked();
   const home = page.getByRole("link", { name: "На главную" });
-  await expect(home).toHaveAttribute("href", "/ru");
+  await expect(home).toHaveAttribute("href", "/montenegro/ru");
   await expect(home).toHaveCSS("background-color", "rgb(20, 62, 53)");
   await expect(home).toHaveCSS("min-height", "48px");
   await home.hover();
   await expect(home).toHaveCSS("background-color", "rgb(16, 46, 40)");
   await expect(home).toHaveCSS("text-decoration-line", "none");
   await home.click();
-  await expect(page).toHaveURL(/\/ru$/);
+  await expect(page).toHaveURL(/\/montenegro\/ru$/);
 });
 
 test("the same example inherits its home from each showcase", async ({ page }) => {
-  await page.goto("/ru");
+  await page.goto("/montenegro/ru");
   const sample = page.getByRole("main").getByRole("link", { name: "Пример страницы" });
   const crumbs = page.getByRole("navigation", { name: "Навигационная цепочка" });
   for (const [path, heading] of [
-    ["/ru", "Заказчикам"],
-    ["/ru/partners", "Исполнителям"],
+    ["/montenegro/ru", "Заказчикам"],
+    ["/montenegro/ru/partners", "Исполнителям"],
   ] as const) {
-    if (path === "/ru/partners")
+    if (path === "/montenegro/ru/partners")
       await page.getByRole("banner").getByRole("link", { name: heading }).click();
     await expect(sample).toHaveAttribute("href", path + "/example");
     await sample.click();

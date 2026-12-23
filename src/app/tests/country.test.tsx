@@ -1,0 +1,56 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import i18n from "i18next";
+import { initI18n } from "@/shared/i18n";
+import { isCountry, localize } from "@/shared/config/locale";
+import { appRoutes } from "../router/routes";
+import { Providers } from "../providers/Providers";
+
+vi.mock("@/shared/config/countries", () => ({
+  countries: { montenegro: "ME", serbia: "RS" },
+}));
+
+afterEach(cleanup);
+
+it("switches the country alone, including section links, translations and search URLs", async () => {
+  await initI18n("ru");
+  i18n.addResource("ru", "countries", "serbia", "Сербия");
+  i18n.addResource("en", "countries", "serbia", "Serbia");
+  const router = createMemoryRouter(appRoutes, {
+    initialEntries: ["/montenegro/ru/partners?ref=test#top"],
+  });
+  render(
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>,
+  );
+  const country: string = "serbia";
+  if (!isCountry(country)) throw new Error("Missing test country");
+  const canonical = () =>
+    document.head.querySelector('link[rel="canonical"]')?.getAttribute("href");
+  expect(screen.getByText("Черногория")).toBeTruthy();
+  expect(canonical()).toBe("https://vezdom.com/montenegro/ru/partners");
+  const to = localize(router.state.location, { country });
+  expect(to).toBe("/serbia/ru/partners?ref=test#top");
+  await act(() => router.navigate(to));
+  expect(screen.getByText("Сербия")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Главная" }).getAttribute("href")).toBe(
+    "/serbia/ru/partners",
+  );
+  expect(screen.getByRole("link", { name: "Заказчикам" }).getAttribute("href")).toBe("/serbia/ru");
+  expect(canonical()).toBe("https://vezdom.com/serbia/ru/partners");
+  expect(document.head.querySelector('link[hreflang="ru-ME"]')?.getAttribute("href")).toBe(
+    "https://vezdom.com/montenegro/ru/partners",
+  );
+  expect(document.head.querySelector('link[hreflang="ru-RS"]')?.getAttribute("href")).toBe(
+    canonical(),
+  );
+  await act(() => router.navigate(localize(router.state.location, { lang: "en" })));
+  expect(screen.getByText("Serbia")).toBeTruthy();
+  expect(canonical()).toBe("https://vezdom.com/serbia/en/partners");
+  await act(() => router.navigate(-1));
+  expect(screen.getByText("Сербия")).toBeTruthy();
+  await act(() => router.navigate(-1));
+  expect(screen.getByText("Черногория")).toBeTruthy();
+});

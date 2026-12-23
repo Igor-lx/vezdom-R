@@ -5,7 +5,7 @@ export type Source = (typeof sources)[number];
 export type RequestFields = { message: string };
 export type PreviewStyles = StyleProps<"preview" | "status" | "error">;
 export type ListProps = { source: Exclude<Source, "session"> } & PreviewStyles;
-export type SessionPreviewProps = LanguageProps & PreviewStyles;
+export type SessionPreviewProps = PreviewStyles;
 
 export type AddRequestProps = LanguageProps & { disabled: boolean } & StyleProps<"form">;
 export type DataPreviewProps = LanguageProps & PreviewStyles & StyleProps<"data">;

@@ -1,4 +1,4 @@
-import type { Language } from "@/shared/config/routes";
+import type { SiteLocale } from "@/shared/config/types";
 import { request } from "./http";
 import {
   sessionSchema,
@@ -13,8 +13,8 @@ export type { Session } from "./types";
 export { ApiError } from "./http";
 
 export const api = {
-  session: (lang: Language, signal?: AbortSignal) =>
-    request("cabinets?version=2&lang=" + lang, sessionSchema, signal),
+  session: ({ lang, country }: SiteLocale, signal?: AbortSignal) =>
+    request("cabinets?version=2&lang=" + lang + "&country=" + country, sessionSchema, signal),
   logout: () => request("portal/logout", logoutSchema, undefined, {}),
   requests: (signal?: AbortSignal) => request("portal/requests", requestsSchema, signal),
   createRequest: (body: CreateRequest) =>

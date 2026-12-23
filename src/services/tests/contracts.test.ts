@@ -10,7 +10,7 @@ const session = {
   company: false,
   provider: false,
   roles: ["client"],
-  destinations: { client: "/ru/requests" },
+  destinations: { client: "/montenegro/ru/requests" },
 };
 
 describe("session destinations", () => {

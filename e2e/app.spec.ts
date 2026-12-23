@@ -8,13 +8,13 @@ test("the app opens the home page directly with no development UI", async ({ pag
       tools.push(r.url());
   });
   await page.goto("/?from=start#top");
-  await expect(page).toHaveURL(/\/ru\?from=start#top$/);
+  await expect(page).toHaveURL(/\/montenegro\/ru\?from=start#top$/);
   await expect(page.locator("main > h1")).toHaveText("Заказчикам");
   await expect(page).toHaveTitle("Заказчикам · VEZDOM");
   await expect(page.getByRole("navigation", { name: "Разработка" })).toHaveCount(0);
   await expect(page.getByText("Сценарии")).toHaveCount(0);
   await page.getByRole("link", { name: "Войти" }).click();
-  await expect(page).toHaveURL(/\/ru\/sign-in$/);
+  await expect(page).toHaveURL(/\/montenegro\/ru\/sign-in$/);
   await expect(page.locator("h1")).toHaveText("Войти");
   await page.getByRole("link", { name: "VEZDOM" }).click();
   await expect(page.locator("h1")).toHaveText("Заказчикам");
@@ -22,20 +22,25 @@ test("the app opens the home page directly with no development UI", async ({ pag
 });
 
 test("direct URL, language, back, office and unknown paths", async ({ page }) => {
-  await page.goto("/ru/services/cleaning?ref=test#section");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Уборка/);
+  await page.goto("/montenegro/ru/services/cleaning?ref=test#section");
+  const country = page.locator("main [data-country]");
+  await expect(country).toHaveText("Черногория");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Уборка и химчистка");
+  await expect(page).toHaveTitle("Уборка и химчистка · VEZDOM");
   await page.getByRole("button", { name: /Русский|^RU$/ }).click();
   await page.getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/services\/cleaning\?ref=test#section$/);
-  await expect(page.locator("h1")).toContainText("Cleaning");
+  await expect(page).toHaveURL(/\/montenegro\/en\/services\/cleaning\?ref=test#section$/);
+  await expect(country).toHaveText("Montenegro");
+  await expect(page.locator("h1")).toHaveText("Cleaning and upholstery care");
   await page.goBack();
-  await expect(page.locator("h1")).toContainText("Уборка");
-  await page.goto("/_office?lang=ru");
+  await expect(country).toHaveText("Черногория");
+  await expect(page.locator("h1")).toHaveText("Уборка и химчистка");
+  await page.goto("/montenegro/ru/_office");
   await expect(page.locator("h1")).toHaveText("Кабинет менеджера");
-  await page.goto("/_office/customers?lang=me");
+  await page.goto("/montenegro/me/_office/customers");
   await expect(page.locator("html")).toHaveAttribute("lang", "cnr-Latn");
   await expect(page.locator("h1")).toHaveText("Naručioci");
-  for (const path of ["/ru/services/bad", "/de", "/ru/unknown"]) {
+  for (const path of ["/montenegro/ru/services/bad", "/de", "/montenegro/ru/unknown"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toContainText("404");
   }
@@ -51,7 +56,7 @@ test("a failed development worker does not leave a blank app or leak API calls",
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "serviceWorker", { value: undefined });
   });
-  await page.goto("/en");
+  await page.goto("/montenegro/en");
   await expect(page.getByRole("alert")).toContainText("Unable to open the page");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   expect(requests).toEqual([]);
@@ -65,17 +70,17 @@ test("the header navigation link follows the audience, locale and browser histor
   const title = page.getByRole("heading", { level: 1 });
   await expect(title).toHaveText("Заказчикам");
   const toggle = banner.getByRole("link", { name: "Исполнителям" });
-  await expect(toggle).toHaveAttribute("href", "/ru/partners");
+  await expect(toggle).toHaveAttribute("href", "/montenegro/ru/partners");
   await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(toggle).toHaveCSS("text-decoration-line", "none");
   await toggle.hover();
   await expect(toggle).toHaveCSS("text-decoration-line", "underline");
   await toggle.press("Enter");
-  await expect(page).toHaveURL(/\/ru\/partners$/);
+  await expect(page).toHaveURL(/\/montenegro\/ru\/partners$/);
   await expect(title).toHaveText("Исполнителям");
   const back = banner.getByRole("link", { name: "Заказчикам" });
   await expect(back).toBeFocused();
-  await expect(back).toHaveAttribute("href", "/ru");
+  await expect(back).toHaveAttribute("href", "/montenegro/ru");
   await expect(back).not.toHaveAttribute("aria-current", "page");
   await page.goBack();
   await expect(title).toHaveText("Заказчикам");
@@ -83,30 +88,30 @@ test("the header navigation link follows the audience, locale and browser histor
   await expect(title).toHaveText("Исполнителям");
   await banner.getByRole("button", { name: /Русский/ }).click();
   await banner.getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/partners$/);
+  await expect(page).toHaveURL(/\/montenegro\/en\/partners$/);
   await expect(page).toHaveTitle(glossary.translation.forProviders.en + " · " + brand);
   await banner.getByRole("link", { name: "For customers" }).click();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/montenegro\/en$/);
   await expect(title).toHaveText("For customers");
   await banner.getByRole("link", { name: glossary.translation.forProviders.en }).click();
   await banner.getByRole("link", { name: "VEZDOM" }).click();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/montenegro\/en$/);
   await expect(title).toHaveText("For customers");
-  await page.goto("/me/partners");
+  await page.goto("/montenegro/me/partners");
   await expect(title).toHaveText("Za izvođače");
   await banner.getByRole("link", { name: "Za naručioce" }).click();
-  await expect(page).toHaveURL(/\/me$/);
+  await expect(page).toHaveURL(/\/montenegro\/me$/);
   await expect(title).toHaveText("Za naručioce");
   await expect(banner.getByRole("link", { name: "Za izvođače" })).toBeVisible();
-  await page.goto("/me/unknown");
+  await page.goto("/montenegro/me/unknown");
   await expect(banner.getByRole("link", { name: /Za izvođače|Za naručioce/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Na početnu" }).click();
-  await expect(page).toHaveURL(/\/me$/);
+  await expect(page).toHaveURL(/\/montenegro\/me$/);
   await expect(title).toHaveText("Za naručioce");
 });
 
 test("showcase header reserves two section links without dummy navigation", async ({ page }) => {
-  await page.goto("/ru");
+  await page.goto("/montenegro/ru");
   const nav = page.getByRole("navigation", { name: "Основная навигация" });
   for (const heading of ["Заказчикам", "Исполнителям"]) {
     await expect(page.locator("h1")).toHaveText(heading);
@@ -128,25 +133,37 @@ test("showcase header reserves two section links without dummy navigation", asyn
 test("breadcrumbs identify every page and lead to the localized section home", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   for (const [path, lang, homePage] of [
-    ["/ru", "ru", "forCustomers"],
-    ["/ru/partners", "ru", "forProviders"],
-    ["/en/partners", "en", "forProviders"],
-    ["/me/partners", "me", "forProviders"],
-    ["/ru/provider/profile", "ru", "forProviders"],
-    ["/en/provider?ref=customer#inbox", "en", "forProviders"],
-    ["/me/car-rental/company", "me", "forProviders"],
-    ["/ru/requests", "ru", "forCustomers"],
-    ["/en/car-rental/providers/demo-rent", "en", "forCustomers"],
-    ["/me/services/cleaning", "me", "forCustomers"],
-    ["/_office/customers?lang=en", "en", "forCustomers"],
-    ["/ru/dev/ui", "ru", "forCustomers"],
-    ["/me/services/absent", "me", "forCustomers"],
-    ["/en/unknown", "en", "forCustomers"],
+    ["/montenegro/ru", "ru", "forCustomers"],
+    ["/montenegro/ru/partners", "ru", "forProviders"],
+    ["/montenegro/en/partners", "en", "forProviders"],
+    ["/montenegro/me/partners", "me", "forProviders"],
+    ["/montenegro/ru/provider/profile", "ru", "forProviders"],
+    ["/montenegro/en/provider?ref=customer#inbox", "en", "forProviders"],
+    ["/montenegro/me/car-rental/company", "me", "forProviders"],
+    ["/montenegro/ru/requests", "ru", "forCustomers"],
+    ["/montenegro/en/car-rental/providers/demo-rent", "en", "forCustomers"],
+    ["/montenegro/me/services/cleaning", "me", "forCustomers"],
+    ["/montenegro/en/_office/customers", "en", "forCustomers"],
+    ["/montenegro/ru/dev/ui", "ru", "forCustomers"],
+    ["/montenegro/me/services/absent", "me", "forCustomers"],
+    ["/montenegro/en/unknown", "en", "forCustomers"],
     ["/de/provider", "ru", "forCustomers"],
   ] as const) {
-    const homePath = "/" + lang + (homePage === "forProviders" ? "/partners" : "");
+    const homePath = "/montenegro/" + lang + (homePage === "forProviders" ? "/partners" : "");
     await page.goto(path);
     const nav = page.getByRole("navigation", { name: glossary.translation.breadcrumbs[lang] });
+    const country = page.locator("main [data-country]");
+    if (path.startsWith("/montenegro/")) {
+      await expect(country).toHaveText(glossary.countryNames.montenegro[lang]);
+      await expect(country).toHaveCSS(
+        "font-size",
+        await nav.locator("ol").evaluate((el) => getComputedStyle(el).fontSize),
+      );
+      await expect(page.locator("[data-country] + nav")).toHaveAttribute(
+        "aria-label",
+        glossary.translation.breadcrumbs[lang],
+      );
+    }
     const home = nav.getByRole("link", { name: glossary.terms.home[lang], exact: true });
     await expect(home).toHaveAttribute("href", homePath);
     await expect(home).toHaveCSS("text-decoration-line", "underline");
@@ -163,27 +180,74 @@ test("breadcrumbs identify every page and lead to the localized section home", a
 });
 
 test("the section home survives language changes, reload and browser history", async ({ page }) => {
-  await page.goto("/ru/provider/profile");
+  await page.goto("/montenegro/ru/provider/profile");
   await page
     .getByRole("banner")
     .getByRole("button", { name: /Русский/ })
     .click();
   await page.getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/provider\/profile$/);
+  await expect(page).toHaveURL(/\/montenegro\/en\/provider\/profile$/);
   const home = page
     .getByRole("navigation", { name: "Breadcrumbs" })
     .getByRole("link", { name: "Home" });
-  await expect(home).toHaveAttribute("href", "/en/partners");
+  await expect(home).toHaveAttribute("href", "/montenegro/en/partners");
   await page.reload();
   await home.click();
-  await expect(page).toHaveURL(/\/en\/partners$/);
+  await expect(page).toHaveURL(/\/montenegro\/en\/partners$/);
   await page
     .getByRole("banner")
     .getByRole("link", { name: glossary.translation.forCustomers.en })
     .click();
-  await expect(home).toHaveAttribute("href", "/en");
+  await expect(home).toHaveAttribute("href", "/montenegro/en");
   await page.goBack();
-  await expect(home).toHaveAttribute("href", "/en/partners");
+  await expect(home).toHaveAttribute("href", "/montenegro/en/partners");
   await page.goForward();
-  await expect(home).toHaveAttribute("href", "/en");
+  await expect(home).toHaveAttribute("href", "/montenegro/en");
+});
+
+test("unknown countries, languages and unscoped paths stay on a 404", async ({ page }) => {
+  for (const path of [
+    "/ru",
+    "/ru/partners",
+    "/unknown/ru/provider",
+    "/montenegro/xx/partners",
+    "/montenegro",
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toContainText("404");
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("main [data-country]")).toHaveCount(0);
+    await expect(page.locator("main nav a")).toHaveAttribute("href", "/montenegro/ru");
+  }
+});
+
+test("public pages have clean regional URLs, private pages and errors have none", async ({
+  page,
+}) => {
+  const canonical = page.locator('head link[rel="canonical"]');
+  const alternatives = page.locator('head link[rel="alternate"][hreflang]');
+  await page.goto("/montenegro/ru/services/cleaning?ref=test#details");
+  await expect(canonical).toHaveAttribute(
+    "href",
+    "https://vezdom.com/montenegro/ru/services/cleaning",
+  );
+  await expect(alternatives).toHaveCount(2);
+  await expect(page.locator('head link[hreflang="en-ME"]')).toHaveAttribute(
+    "href",
+    "https://vezdom.com/montenegro/en/services/cleaning",
+  );
+  await page.getByRole("link", { name: "Главная", exact: true }).click();
+  await expect(canonical).toHaveAttribute("href", "https://vezdom.com/montenegro/ru");
+  await page.getByRole("link", { name: "Войти" }).click();
+  await expect(canonical).toHaveCount(0);
+  await expect(alternatives).toHaveCount(0);
+  await page.goto("/montenegro/me/partners");
+  await expect(canonical).toHaveAttribute("href", "https://vezdom.com/montenegro/me/partners");
+  await expect(alternatives).toHaveCount(0);
+  for (const path of ["services/missing", "provider", "dev/ui", "example"]) {
+    await page.goto("/montenegro/ru/" + path);
+    await expect(page.locator("main h1").first()).toBeVisible();
+    await expect(canonical).toHaveCount(0);
+    await expect(alternatives).toHaveCount(0);
+  }
 });

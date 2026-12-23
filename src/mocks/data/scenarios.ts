@@ -1,4 +1,5 @@
-import { href, type Language } from "@/shared/config/routes";
+import type { SiteLocale } from "@/shared/config/types";
+import { href } from "@/shared/config/routes";
 import type { Session } from "@/services/types";
 import type { Profile, Scenario, ProfileNames, Destinations } from "./types";
 export const profiles = [
@@ -23,14 +24,14 @@ const names: ProfileNames = {
   company: "Demo Rent",
   admin: "Елена Орлова",
 };
-export function sessionFor(profile: Profile, lang: Language): Session {
+export function sessionFor(profile: Profile, locale: SiteLocale): Session {
   const provider = ["provider", "pending", "suspended", "multi"].includes(profile);
   const admin = profile === "admin",
     company = profile === "company";
-  const destinations: Destinations = { client: href("customer", lang) };
-  if (provider) destinations.provider = href("provider", lang);
-  if (company) destinations.company = href("company", lang);
-  if (admin) destinations.admin = href("office", lang);
+  const destinations: Destinations = { client: href("customer", locale) };
+  if (provider) destinations.provider = href("provider", locale);
+  if (company) destinations.company = href("company", locale);
+  if (admin) destinations.admin = href("office", locale);
   return {
     client: true,
     admin,
