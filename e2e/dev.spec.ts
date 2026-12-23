@@ -100,3 +100,17 @@ test("mobile pages, fields, modal and keyboard", async ({ page }) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Открыть окно" })).toBeFocused();
 });
+
+test("the development footer opens the interactive UI gallery", async ({ page }) => {
+  await page.goto("/ru");
+  await page.getByRole("link", { name: "UI-компоненты" }).click();
+  await expect(page).toHaveURL(/\/ru\/dev\/ui$/);
+  await page.getByLabel("Без звонка").check();
+  await page.getByLabel("Завтра").check();
+  await expect(page.getByLabel("Сегодня")).not.toBeChecked();
+  await page.getByText("Где проверить статус?").click();
+  await expect(page.getByRole("link", { name: "Открыть мои заявки" })).toBeVisible();
+  await clickButton(page, "Разделы");
+  await page.getByRole("link", { name: "Прокат авто" }).click();
+  await expect(page).toHaveURL(/\/ru\/car-rental$/);
+});

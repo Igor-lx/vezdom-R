@@ -1,12 +1,18 @@
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import { href, type Language } from "@/shared/config/routes";
 import { Check, Plus } from "lucide-react";
 import {
   Button,
   Card,
   Accordion,
+  Checkbox,
   CheckboxGroup,
   Dialog,
+  Dropdown,
   Input,
+  Link,
+  Radio,
   RadioGroup,
   Select,
   Textarea,
@@ -15,6 +21,7 @@ import { PageTitle } from "@/components/PageTitle/PageTitle";
 import s from "./UiPage.module.scss";
 
 export function UiPage() {
+  const lang = useOutletContext<Language>();
   const [modal, setModal] = useState(false);
   const [channels, setChannels] = useState<string[]>(["email"]);
   const [size, setSize] = useState<"small" | "normal">("normal");
@@ -65,15 +72,6 @@ export function UiPage() {
               { value: "telegram", label: "Telegram" },
             ]}
           />
-          <Accordion
-            items={[
-              {
-                id: "one",
-                label: "Раскрывающийся блок",
-                content: "Содержимое блока остаётся доступным с клавиатуры.",
-              },
-            ]}
-          />
         </Card>
         <Card className={s.stack}>
           <h2>Поля формы</h2>
@@ -90,6 +88,41 @@ export function UiPage() {
             disabled={blocked}
             defaultValue="demo@"
             error="Пример сообщения об ошибке"
+          />
+        </Card>
+        <Card className={s.stack}>
+          <h2>Ссылки и меню</h2>
+          <div className={s.menu}>
+            <Link to={href("home", lang)}>На главную</Link>
+            <Dropdown label="Разделы">
+              <Link to={href("partners", lang)}>Исполнителям</Link>
+              <Link to={href("rentals", lang)}>Прокат авто</Link>
+              <Link to={href("customer", lang)}>Мои заявки</Link>
+            </Dropdown>
+          </div>
+          <h2>Выбор</h2>
+          <div className={s.row}>
+            <Checkbox label="Срочно" defaultChecked />
+            <Checkbox label="Без звонка" />
+          </div>
+          <div className={s.row} role="radiogroup" aria-label="Срок">
+            <Radio name="date" label="Сегодня" defaultChecked />
+            <Radio name="date" label="Завтра" />
+          </div>
+          <h2>Аккордеон</h2>
+          <Accordion
+            items={[
+              {
+                id: "request",
+                label: "Как оставить заявку?",
+                content: "Выберите услугу, укажите город и опишите задачу.",
+              },
+              {
+                id: "status",
+                label: "Где проверить статус?",
+                content: <Link to={href("customer", lang)}>Открыть мои заявки</Link>,
+              },
+            ]}
           />
         </Card>
         <Dialog
