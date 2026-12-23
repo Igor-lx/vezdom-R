@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { LoaderCircle } from "lucide-react";
 import { useStyleMap } from "@/shared/styles";
-import styles from "./Button.module.scss";
+import { defaults } from "./styles";
 import type { ButtonProps } from "./types";
 
 export function Button({
@@ -16,7 +16,7 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const classes = useStyleMap(styles, classNames);
+  const classes = useStyleMap(defaults, classNames);
   return (
     <button
       {...rest}

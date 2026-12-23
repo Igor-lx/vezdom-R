@@ -7,9 +7,9 @@ import {
   createdRequestSchema,
   companiesSchema,
   bookingsSchema,
-  type RequestDraft,
 } from "./contracts";
-export type { Session } from "./contracts";
+import type { CreateRequest } from "./types";
+export type { Session } from "./types";
 export { ApiError } from "./http";
 
 export const api = {
@@ -17,7 +17,7 @@ export const api = {
     request("cabinets?version=2&lang=" + lang, sessionSchema, signal),
   logout: () => request("portal/logout", logoutSchema, undefined, {}),
   requests: (signal?: AbortSignal) => request("portal/requests", requestsSchema, signal),
-  createRequest: (body: RequestDraft & { language: Language }) =>
+  createRequest: (body: CreateRequest) =>
     request("service-requests", createdRequestSchema, undefined, body),
   companies: (signal?: AbortSignal) => request("rentals/companies", companiesSchema, signal),
   bookings: (signal?: AbortSignal) => request("rentals/mine", bookingsSchema, signal),

@@ -1,20 +1,25 @@
+import type { ButtonExamplesProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { Button, Card, CheckboxGroup, Dialog, RadioGroup } from "@/shared/ui";
-import s from "./UiPage.module.scss";
+import {
+  buttonStyles,
+  type ButtonSize,
+  Button,
+  Card,
+  CheckboxGroup,
+  Dialog,
+  RadioGroup,
+} from "@/shared/ui";
+import styles from "./UiPage.module.scss";
 
-export function ButtonExamples({
-  blocked,
-  onToggleFields,
-}: {
-  blocked: boolean;
-  onToggleFields: () => void;
-}) {
+export function ButtonExamples({ blocked, onToggleFields, classNames }: ButtonExamplesProps) {
+  const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const [modal, setModal] = useState(false);
   const [channels, setChannels] = useState<string[]>(["email"]);
-  const [size, setSize] = useState<"small" | "normal">("normal");
+  const [size, setSize] = useState<ButtonSize>("normal");
 
   return (
     <>
@@ -24,7 +29,11 @@ export function ButtonExamples({
           <Button size={size} icon={<Plus />} onClick={() => setModal(true)}>
             {t("openDialog")}
           </Button>
-          <Button size={size} variant="outline" onClick={onToggleFields}>
+          <Button
+            size={size}
+            classNames={blocked ? buttonStyles.danger : buttonStyles.outline}
+            onClick={onToggleFields}
+          >
             {t(blocked ? "enable" : "disable")}
           </Button>
           <Button size={size} variant="text" onClick={() => setChannels(["email", "telegram"])}>

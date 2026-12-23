@@ -1,14 +1,17 @@
+import type { DevLayoutProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
 import { useTranslation } from "react-i18next";
 import { Outlet, useOutletContext } from "react-router-dom";
 import { Link } from "@/shared/ui";
 import type { Language } from "@/shared/config/routes";
 import { registerDevTranslations } from "./i18n";
-import s from "./DevLayout.module.scss";
+import styles from "./DevLayout.module.scss";
 
 // The router imports this module only when a development route is opened.
 registerDevTranslations();
 
-export function DevLayout() {
+export function DevLayout({ classNames }: DevLayoutProps) {
+  const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const lang = useOutletContext<Language>();
   return (

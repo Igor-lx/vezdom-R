@@ -8,8 +8,9 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui";
 import styles from "./RetryButton.module.scss";
+import type { RetryButtonProps } from "./types";
 
-export function RetryButton({ retry }: { retry: () => void }) {
+export function RetryButton({ retry }: RetryButtonProps) {
   const { t } = useTranslation();
   return (
     <Button classNames={styles} variant="outline" onClick={retry}>
@@ -19,7 +20,7 @@ export function RetryButton({ retry }: { retry: () => void }) {
 }
 ```
 
-В `RetryButton.module.scss` достаточно описать те части, которые нужно изменить.
+Пример предполагает, что в соседнем `types.ts` объявлен `export type RetryButtonProps = { retry: () => void }`. В `RetryButton.module.scss` достаточно описать те части, которые нужно изменить.
 
 ```scss
 .root {
@@ -30,7 +31,25 @@ export function RetryButton({ retry }: { retry: () => void }) {
 }
 ```
 
-Можно передать отдельные классы из модуля страницы, например `classNames={{ root: s.retry, label: s.retryText }}`. Базовые классы сохраняются. Общие правила находятся в слое CSS `vezdom.base`, компоненты в `vezdom.ui`. Обычные правила SCSS-модуля страницы имеют приоритет над обоими слоями без повышения специфичности.
+Можно передать отдельные классы из модуля страницы, например `classNames={{ root: s.retry, label: s.retryText }}`. Базовые классы сохраняются. Компонент получает карту классов через [useStyleMap](../styles/useStyleMap.ts). Пока обе карты неизменны, хук сохраняет ссылку на результат. Для замены оформления на лету передайте другую карту.
+
+```tsx
+<Button classNames={blocked ? buttonStyles.danger : buttonStyles.outline} onClick={toggle}>
+  {t(blocked ? "enable" : "disable")}
+</Button>
+```
+
+`buttonStyles` экспортируется из `@/shared/ui`. Пример работает на [странице компонентов](../../dev/UiPage/ButtonExamples.tsx) с `useTranslation("dev")`. У кнопки по умолчанию основное оформление. Для одного из готовых вариантов можно также указать `variant="outline"`, `variant="text"` или `variant="danger"`. Выбирайте готовый вариант одним способом. Свой SCSS-модуль без слоя можно передать поверх любого варианта.
+
+Порядок классов в HTML не задаёт приоритет CSS. В [global.scss](../styles/global.scss) закреплена последовательность слоёв от общих правил к более приоритетным.
+
+1. `vezdom.base` задаёт общие правила.
+2. `vezdom.ui` задаёт базовый вид компонентов.
+3. `vezdom.variants` задаёт варианты внешнего вида.
+4. `vezdom.states` оформляет состояния. Реальную блокировку задают `disabled` и `loading`.
+5. `vezdom.site` содержит штатные стили блоков и страниц.
+
+Обычные правила переданного SCSS-модуля без `@layer` имеют приоритет над штатными правилами этих слоёв, в том числе при загрузке файла раньше компонента. Инлайновые стили и `!important` подчиняются отдельным правилам CSS.
 
 ## Части для стилизации
 
@@ -39,8 +58,9 @@ export function RetryButton({ retry }: { retry: () => void }) {
 | `Button`                      | `root`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
 | `Link`                        | `root`, `active`, `disabled`                                                        |
 | `Card`                        | `root`                                                                              |
-| `Input`, `Textarea`           | `root`, `label`, `control`, `hint`, `error`                                         |
-| `Select`                      | Те же части, а также `wrapper` и `icon`                                             |
+| `Input`                       | `root`, `label`, `control`, `hint`, `error`                                         |
+| `Textarea`                    | Те же части и `area`                                                                |
+| `Select`                      | Части `Input`, а также `wrapper` и `icon`                                           |
 | `Checkbox`, `Radio`           | `root`, `control`, `label`                                                          |
 | `CheckboxGroup`, `RadioGroup` | `root`, `legend`, `option`, `control`, `label`                                      |
 | `Dropdown`                    | `root`, `trigger`, `icon`, `label`, `arrow`, `options`                              |
@@ -59,6 +79,8 @@ export function RetryButton({ retry }: { retry: () => void }) {
 - Родитель управляет `open` и `onClose` диалога. Браузер отвечает за модальность и восстановление фокуса.
 
 ## Разработка
+
+Для каждого публичного элемента выделите папку, файл реализации и `types.ts`. Общие контракты нескольких элементов можно хранить возле общего компонента. Например, [RadioGroup](Fields/RadioGroup/RadioGroup.tsx) использует [свой контракт](Fields/RadioGroup/types.ts) и [общий контракт групп](Fields/Options/types.ts). Проверяйте внешний вид, клавиатуру, фокус, доступные имена и исходные типы значений при замене реализации.
 
 Держите состояние в ближайшем компоненте, который им управляет. Выносите поведение в локальный хук, если для него нужны подписки или синхронизация с DOM. В качестве примеров см. [useDropdown](Dropdown/useDropdown.ts) и [useModalDialog](Dialog/useModalDialog.ts). Для общих классов используйте [useStyleMap](../styles/useStyleMap.ts).
 

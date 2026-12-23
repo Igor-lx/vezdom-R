@@ -1,20 +1,22 @@
-import { initial, type Scenario, type Profile, examples } from "./data/scenarios";
-import type { RequestDraft } from "@/services/contracts";
+import { initial, examples } from "./data/scenarios";
+import type { RequestDraft } from "@/services/types";
+import type { ScenarioPatch } from "./data/types";
+import type { StoredRequest, Listener } from "./types";
 
 export function createMockStore() {
   let scenario = { ...initial };
-  const additions = new Map<string, { owner: Profile; data: RequestDraft; id: string }>();
-  const listeners = new Set<() => void>();
+  const additions = new Map<string, StoredRequest>();
+  const listeners = new Set<Listener>();
   const notify = () => listeners.forEach((listener) => listener());
   return {
-    subscribe(listener: () => void) {
+    subscribe(listener: Listener) {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
     },
     get: () => scenario,
-    update(patch: Partial<Scenario>) {
+    update(patch: ScenarioPatch) {
       scenario = { ...scenario, ...patch };
       notify();
     },

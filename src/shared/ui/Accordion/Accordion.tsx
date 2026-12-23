@@ -1,14 +1,8 @@
-import { useId, type ReactNode } from "react";
+import type { AccordionProps } from "./types";
+import { useId } from "react";
 import { ChevronDown } from "lucide-react";
-import { useStyleMap, type ClassNames } from "@/shared/styles";
+import { useStyleMap } from "@/shared/styles";
 import styles from "./Accordion.module.scss";
-
-export type AccordionItem = { id: string; label: ReactNode; content: ReactNode };
-export type AccordionProps = {
-  items: readonly AccordionItem[];
-  multiple?: boolean;
-  classNames?: ClassNames<"root" | "item" | "summary" | "icon" | "content">;
-};
 
 export function Accordion({ items, multiple = false, classNames }: AccordionProps) {
   const groupId = useId();

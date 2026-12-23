@@ -1,15 +1,7 @@
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { useStyleMap } from "@/shared/styles";
-import type { FieldProps } from "./types";
-import styles from "./Fields.module.scss";
-
-type Attributes = { id: string; "aria-invalid": boolean; "aria-describedby": string | undefined };
-
-type FrameProps = FieldProps & {
-  id?: string;
-  describedBy?: string;
-  children: (attributes: Attributes, classes: Record<string, string>) => ReactNode;
-};
+import type { FrameProps } from "./types";
+import styles from "./Field.module.scss";
 
 export function Field({ id, label, error, hint, classNames, children, describedBy }: FrameProps) {
   const uid = useId();

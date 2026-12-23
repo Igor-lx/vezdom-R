@@ -1,12 +1,19 @@
 import i18n from "i18next";
-import type { Language } from "@/shared/config/routes";
-import ru from "./ru.json";
-import en from "./en.json";
-import me from "./me.json";
+import { createDevelopmentGlossary, languageCodes } from "@/shared/i18n/glossary";
+import { localize } from "@/shared/i18n/localize";
+import type { Language } from "@/shared/i18n/types";
 
+const development = createDevelopmentGlossary();
+export function devResourcesFor(lang: Language, source = development) {
+  const { profiles, modes, sources, ...labels } = source;
+  return {
+    ...localize(labels, lang),
+    profiles: localize(profiles, lang),
+    modes: localize(modes, lang),
+    sources: localize(sources, lang),
+  };
+}
 export function registerDevTranslations() {
-  const resources = { ru, en, me } satisfies Record<Language, typeof ru>;
-  for (const [language, labels] of Object.entries(resources)) {
-    i18n.addResourceBundle(language, "dev", labels);
-  }
+  for (const language of languageCodes)
+    i18n.addResourceBundle(language, "dev", devResourcesFor(language));
 }

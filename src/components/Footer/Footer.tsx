@@ -1,11 +1,14 @@
-import type { ReactNode } from "react";
-import { languages, type Language } from "@/shared/config/routes";
-import s from "./Footer.module.scss";
+import { brand } from "@/shared/i18n/glossary";
+import type { FooterProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
+import { languages } from "@/shared/config/routes";
+import styles from "./Footer.module.scss";
 
-export function Footer({ lang, children }: { lang: Language; children?: ReactNode }) {
+export function Footer({ lang, children, classNames }: FooterProps) {
+  const s = useStyleMap(styles, classNames);
   return (
     <footer className={s.footer}>
-      <span>VEZDOM</span>
+      <span>{brand}</span>
       {children}
       <span>{languages[lang]}</span>
     </footer>

@@ -1,0 +1,12 @@
+@layer vezdom.variants {
+  .root {
+    background: none;
+    color: var(--primary);
+    text-underline-offset: 4px;
+  }
+  @media (hover: hover) {
+    .root:enabled:hover {
+      text-decoration: underline;
+    }
+  }
+}

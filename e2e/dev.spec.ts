@@ -240,3 +240,26 @@ test("mobile audience switch keeps the active account and fits next to a long na
     );
   }
 });
+
+test("switches button style modules in place without losing focus, state or native semantics", async ({
+  page,
+}) => {
+  await page.goto("/ru/dev/ui");
+  const toggle = page.getByRole("button", { name: /^(Отключить|Включить) поля$/ });
+  const city = page.getByLabel("Город");
+  await city.selectOption("Kotor");
+  await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const original = await toggle.elementHandle();
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveCSS("background-color", "rgb(147, 51, 41)");
+  await expect(city).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(city).toBeEnabled();
+  await expect(city).toHaveValue("Kotor");
+  expect(await original?.evaluate((node) => node === document.activeElement)).toBe(true);
+  await expect(page.getByRole("button", { name: "Недоступно" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Загрузка" })).toHaveAttribute("aria-busy", "true");
+});

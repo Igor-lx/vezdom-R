@@ -1,0 +1,11 @@
+@layer vezdom.variants {
+  .root {
+    color: var(--on-primary);
+    background: var(--error);
+  }
+  @media (hover: hover) {
+    .root:enabled:hover {
+      background: var(--error-hover);
+    }
+  }
+}

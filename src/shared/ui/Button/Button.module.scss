@@ -16,14 +16,6 @@
     &:enabled:active {
       transform: translateY(1px);
     }
-    &:disabled {
-      color: var(--muted);
-      background: var(--wash);
-      border-color: var(--line);
-    }
-    &[aria-busy="true"] {
-      cursor: progress;
-    }
   }
   .small {
     min-height: 40px;
@@ -42,31 +34,9 @@
     color: var(--on-primary);
     background: var(--primary);
   }
-  .outline {
-    color: var(--primary);
-    border-color: var(--rule);
-  }
-  .text {
-    color: var(--primary);
-    text-underline-offset: 4px;
-  }
-  .danger {
-    color: var(--on-primary);
-    background: var(--error);
-  }
   @media (hover: hover) {
     .primary:enabled:hover {
       background: var(--dark);
-    }
-    .outline:enabled:hover {
-      border-color: var(--primary);
-      background: var(--wash);
-    }
-    .text:enabled:hover {
-      text-decoration: underline;
-    }
-    .danger:enabled:hover {
-      background: var(--error-hover);
     }
   }
   .spinner {

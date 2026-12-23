@@ -165,3 +165,28 @@ it("does not navigate or invoke onClick for disabled links", async () => {
   expect(link.tabIndex).toBe(-1);
   expect(click).not.toHaveBeenCalled();
 });
+
+it("changes RadioGroup styles and labels without moving focus or changing selection", () => {
+  const options = [
+    { value: 1, label: "First" },
+    { value: 2, label: "Second" },
+  ];
+  const onChange = vi.fn();
+  const props = { name: "number", legend: "Number", options, value: 2, onChange };
+  const { rerender } = render(<RadioGroup {...props} classNames={{ control: "previous" }} />);
+  const input = screen.getByRole("radio", { name: "Second", checked: true });
+  input.focus();
+  rerender(
+    <RadioGroup
+      {...props}
+      options={[options[0]!, { value: 2, label: "Two" }]}
+      classNames={{ control: "current", label: "caption" }}
+    />,
+  );
+  expect(screen.getByRole("radio", { name: "Two", checked: true })).toBe(input);
+  expect(document.activeElement).toBe(input);
+  expect(input.classList.contains("previous")).toBe(false);
+  expect(input.classList.contains("current")).toBe(true);
+  expect(screen.getByText("Two").classList.contains("caption")).toBe(true);
+  expect(onChange).not.toHaveBeenCalled();
+});

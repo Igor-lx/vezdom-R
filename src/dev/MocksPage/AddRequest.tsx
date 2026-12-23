@@ -1,15 +1,17 @@
+import type { AddRequestProps, RequestFields } from "./types";
+import { useStyleMap } from "@/shared/styles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Button, Input } from "@/shared/ui";
 import { api } from "@/services/api";
-import type { Language } from "@/shared/config/routes";
-import s from "./MocksPage.module.scss";
+import styles from "./MocksPage.module.scss";
 
-export function AddRequest({ lang, disabled }: { lang: Language; disabled: boolean }) {
+export function AddRequest({ lang, disabled, classNames }: AddRequestProps) {
+  const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const client = useQueryClient();
-  const { register, handleSubmit, reset } = useForm<{ message: string }>();
+  const { register, handleSubmit, reset } = useForm<RequestFields>();
   const mutation = useMutation({
     mutationFn: (message: string) =>
       api.createRequest({

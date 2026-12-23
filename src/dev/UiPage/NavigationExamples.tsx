@@ -1,11 +1,16 @@
+import type { NavigationExamplesProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router-dom";
 import { href, type Language } from "@/shared/config/routes";
 import { Accordion, Card, Checkbox, Dropdown, Link, Radio } from "@/shared/ui";
-import s from "./UiPage.module.scss";
+import styles from "./UiPage.module.scss";
 
-export const NavigationExamples = memo(function NavigationExamples() {
+export const NavigationExamples = memo(function NavigationExamples({
+  classNames,
+}: NavigationExamplesProps) {
+  const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const lang = useOutletContext<Language>();
   return (

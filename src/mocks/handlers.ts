@@ -1,3 +1,4 @@
+import type { Identified } from "./types";
 import { http, HttpResponse, delay } from "msw";
 import { isLanguage } from "@/shared/config/routes";
 import { sessionFor, companies, bookings, examples } from "./data/scenarios";
@@ -11,7 +12,7 @@ async function simulate() {
   if (mode === "error" || mode === "forbidden")
     return HttpResponse.json({ error: mode }, { status: mode === "error" ? 500 : 403 });
 }
-function list<T extends { id: string }>(records: T[], samples: T[] = records) {
+function list<T extends Identified>(records: T[], samples: T[] = records) {
   const { mode } = store.get();
   if (mode === "empty") return [];
   if (mode !== "many") return records;

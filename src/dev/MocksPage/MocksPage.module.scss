@@ -1,28 +1,30 @@
-.row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-.delay {
-  display: grid;
-  gap: 8px;
-  font-size: 0.9rem;
-  input {
-    accent-color: var(--primary);
-    width: 100%;
+@layer vezdom.site {
+  .row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
-}
+  .delay {
+    display: grid;
+    gap: 8px;
+    font-size: 0.9rem;
+    input {
+      accent-color: var(--primary);
+      width: 100%;
+    }
+  }
 
-.data {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  > div:first-child {
-    max-width: 320px;
+  .data {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    > div:first-child {
+      max-width: 320px;
+    }
   }
-  pre {
+  .preview {
     margin: 0;
     padding: 16px;
     max-height: 420px;
@@ -32,14 +34,14 @@
     border-radius: var(--radius-sm);
     font-size: 0.88rem;
   }
-}
-.form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: end;
-  > div {
-    flex: 1 1 220px;
-    max-width: 480px;
+  .form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+    > div {
+      flex: 1 1 220px;
+      max-width: 480px;
+    }
   }
 }

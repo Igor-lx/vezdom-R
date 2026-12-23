@@ -1,15 +1,21 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import ru from "./ru.json";
-import en from "./en.json";
-import me from "./me.json";
-import type { Language } from "../config/routes";
+import { glossary } from "./glossary";
+import { localize } from "./localize";
+import type { Language, Resources } from "./types";
 
-const resources: Record<Language, { translation: typeof ru }> = {
-  ru: { translation: ru },
-  en: { translation: en },
-  me: { translation: me },
-};
+export function resourcesFor(lang: Language, source = glossary) {
+  return {
+    translation: localize(source.translation, lang),
+    terms: localize(source.terms, lang),
+    services: localize(source.serviceNames, lang),
+  };
+}
+const resources = {
+  ru: resourcesFor("ru"),
+  en: resourcesFor("en"),
+  me: resourcesFor("me"),
+} satisfies Resources;
 // The error screen also needs text if startup fails before React is mounted.
 export function errorLabels(language: Language) {
   const { appError, retry } = resources[language].translation;
@@ -17,7 +23,12 @@ export function errorLabels(language: Language) {
 }
 
 export function initI18n(lng: Language) {
-  return i18n
-    .use(initReactI18next)
-    .init({ resources, lng, fallbackLng: "ru", interpolation: { escapeValue: false } });
+  return i18n.use(initReactI18next).init({
+    resources,
+    ns: ["translation", "terms", "services"],
+    defaultNS: "translation",
+    lng,
+    fallbackLng: "ru",
+    interpolation: { escapeValue: false },
+  });
 }

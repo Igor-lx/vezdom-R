@@ -1,0 +1,542 @@
+import type { Language } from "./types";
+
+// Edit copy here. Language codes, routes, API identifiers and user data stay independent.
+export const brand = "VEZDOM";
+export const languages = { ru: "Русский", en: "English", me: "Crnogorski" } as const;
+
+export const languageCodes = Object.keys(languages) as Language[];
+
+// Keep the inflected forms of a term together, including short UI labels.
+export const words = {
+  telegram: "Telegram",
+  email: "email",
+  ru: {
+    provider: {
+      one: "исполнитель",
+      of: "исполнителя",
+      to: "исполнителю",
+      as: "исполнителем",
+      audience: "исполнителям",
+      for: "исполнителей",
+    },
+    customer: {
+      one: "заказчик",
+      of: "заказчика",
+      to: "заказчику",
+      many: "заказчики",
+      audience: "заказчикам",
+    },
+    request: {
+      one: "заявка",
+      object: "заявку",
+      many: "заявки",
+      with: "заявками",
+    },
+    manager: {
+      one: "менеджер",
+      of: "менеджера",
+      to: "менеджеру",
+    },
+    profile: "профиль",
+    dashboard: "кабинет",
+    company: "компании",
+    country: {
+      name: "Черногория",
+      in: "в Черногории",
+    },
+    budva: "Будва",
+    proposal: "предложение",
+    response: "отклик",
+    rentalCompany: { one: "прокатчик", many: "прокатчики" },
+  },
+  en: {
+    provider: {
+      one: "service provider",
+      many: "service providers",
+      short: "provider",
+    },
+    customer: {
+      one: "customer",
+      many: "customers",
+    },
+    request: {
+      one: "request",
+      many: "requests",
+    },
+    manager: "manager",
+    profile: "profile",
+    dashboard: "dashboard",
+    company: "company",
+    companies: "companies",
+    response: "response",
+    country: {
+      name: "Montenegro",
+      in: "in Montenegro",
+    },
+    budva: "Budva",
+    proposal: "proposal",
+    account: "account",
+  },
+  me: {
+    provider: {
+      one: "izvođač",
+      of: "izvođača",
+      to: "izvođaču",
+      audience: "izvođače",
+    },
+    customer: {
+      one: "naručilac",
+      of: "naručioca",
+      to: "naručiocu",
+      many: "naručioci",
+      audience: "naručioce",
+    },
+    request: {
+      one: "zahtjev",
+      many: "zahtjevi",
+      with: "zahtjevima",
+      my: "zahtjeve",
+    },
+    manager: {
+      one: "menadžer",
+      of: "menadžera",
+      to: "menadžeru",
+    },
+    profile: "profil",
+    dashboard: "panel",
+    company: "kompanije",
+    country: {
+      name: "Crna Gora",
+      in: "u Crnoj Gori",
+    },
+    budva: "Budva",
+    account: "nalog",
+    proposal: { one: "ponuda", object: "ponudu" },
+    response: { one: "prijava za posao", object: "prijavu" },
+    rentalCompany: { one: "agencija za iznajmljivanje", many: "agencije za iznajmljivanje" },
+  },
+};
+
+const tr = (ru: string, en: string, me: string) => ({ ru, en, me });
+const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+export function createGlossary(forms = words) {
+  const { ru, en, me, telegram, email } = forms;
+  const terms = {
+    customer: tr(cap(ru.customer.one), cap(en.customer.one), cap(me.customer.one)),
+    provider: tr(cap(ru.provider.one), cap(en.provider.one), cap(me.provider.one)),
+    request: tr(cap(ru.request.one), cap(en.request.one), cap(me.request.one)),
+    "request.submit": tr(
+      `Оставить ${ru.request.object}`,
+      `Submit a ${en.request.one}`,
+      `Pošaljite ${me.request.one}`,
+    ),
+    "request.new": tr(`Новая ${ru.request.one}`, `New ${en.request.one}`, `Novi ${me.request.one}`),
+    "request.received": tr(
+      `${cap(ru.request.one)} принята`,
+      `${cap(en.request.one)} received`,
+      `${cap(me.request.one)} je primljen`,
+    ),
+    "provider.become": tr(
+      `Стать ${ru.provider.as}`,
+      `Become a ${en.provider.one}`,
+      `Postanite ${me.provider.one}`,
+    ),
+    "provider.profile": tr(
+      `${cap(ru.profile)} ${ru.provider.of}`,
+      `${cap(en.provider.short)} ${en.profile}`,
+      `${cap(me.profile)} ${me.provider.of}`,
+    ),
+    "provider.profile.edit": tr(
+      `Редактировать ${ru.profile}`,
+      `Edit ${en.profile}`,
+      `Uredite ${me.profile}`,
+    ),
+    "profile.pending": tr(
+      `${cap(ru.profile)} на проверке`,
+      `${cap(en.profile)} under review`,
+      `${cap(me.profile)} je na provjeri`,
+    ),
+    "profile.approved": tr(
+      `${cap(ru.profile)} одобрен`,
+      `${cap(en.profile)} approved`,
+      `${cap(me.profile)} je odobren`,
+    ),
+    "profile.suspended": tr(
+      `Доступ ${ru.provider.of} приостановлен`,
+      `${cap(en.provider.short)} access suspended`,
+      `Pristup ${me.provider.of} je obustavljen`,
+    ),
+    account: tr(`Личный ${ru.dashboard}`, `My ${en.account}`, `Moj ${me.account}`),
+    "account.customer": tr(
+      `${cap(ru.dashboard)} ${ru.customer.of}`,
+      `${cap(en.customer.one)} ${en.account}`,
+      `${cap(me.account)} ${me.customer.of}`,
+    ),
+    "account.provider": tr(
+      `${cap(ru.dashboard)} ${ru.provider.of}`,
+      `${cap(en.provider.short)} ${en.dashboard}`,
+      `${cap(me.dashboard)} ${me.provider.of}`,
+    ),
+    "account.requests": tr(
+      `Мои ${ru.request.many}`,
+      `My ${en.request.many}`,
+      `Moji ${me.request.many}`,
+    ),
+    "account.work": tr("Мои работы", "My jobs", "Moji poslovi"),
+    "account.data": tr(
+      "Мои данные и напоминания",
+      "My details and reminders",
+      "Moji podaci i podsjetnici",
+    ),
+    "auth.sign_in": tr("Войти", "Sign in", "Prijavite se"),
+    "auth.register": tr("Зарегистрироваться", "Register", "Registrujte se"),
+    "auth.sign_out": tr("Выйти", "Sign out", "Odjavite se"),
+    "auth.telegram": tr(
+      `Продолжить с ${telegram}`,
+      `Continue with ${telegram}`,
+      `Nastavite putem ${telegram}a`,
+    ),
+    "auth.email": tr(
+      `Продолжить по ${email}`,
+      `Continue with ${email}`,
+      `Nastavite putem ${email}a`,
+    ),
+    "auth.send_code": tr("Получить код", "Send code", "Pošaljite kod"),
+    "auth.existing": tr(
+      "Если аккаунт уже есть, вы просто войдёте",
+      `If you already have an ${en.account}, you will sign in`,
+      `Ako već imate ${me.account}, samo ćete se prijaviti`,
+    ),
+    manager: tr(cap(ru.manager.one), cap(en.manager), cap(me.manager.one)),
+    "manager.contact": tr(
+      `Написать ${ru.manager.to}`,
+      `Contact a ${en.manager}`,
+      `Pišite ${me.manager.to}`,
+    ),
+    "request.publish": tr("Опубликовать", "Publish", "Objavite"),
+    "request.summary": tr(
+      `Краткая суть для ${ru.provider.for}`,
+      `Summary for ${en.provider.many}`,
+      `Sažetak za ${me.provider.audience}`,
+    ),
+    response: tr(cap(ru.response), cap(en.response), cap(me.response.one)),
+    "response.submit": tr("Откликнуться", "Respond", "Prijavite se za posao"),
+    "response.record": tr(
+      `Отметить ${ru.response}`,
+      `Record a ${en.response}`,
+      `Evidentirajte ${me.response.object}`,
+    ),
+    proposal: tr(cap(ru.proposal), cap(en.proposal), cap(me.proposal.one)),
+    "proposal.approve": tr(
+      `Согласовать ${ru.proposal}`,
+      `Approve ${en.proposal}`,
+      `Prihvatite ${me.proposal.object}`,
+    ),
+    "chat.to_customer": tr(
+      `Написать ${ru.customer.to}`,
+      `Message ${en.customer.one}`,
+      `Pišite ${me.customer.to}`,
+    ),
+    "chat.to_provider": tr(
+      `Написать ${ru.provider.to}`,
+      `Message ${en.provider.one}`,
+      `Pišite ${me.provider.to}`,
+    ),
+    "audience.customers": tr(
+      cap(ru.customer.audience),
+      `For ${en.customer.many}`,
+      `Za ${me.customer.audience}`,
+    ),
+    "audience.providers": tr(
+      cap(ru.provider.audience),
+      `For ${en.provider.many}`,
+      `Za ${me.provider.audience}`,
+    ),
+    home: tr("Главная", "Home", "Početna"),
+    services: tr("Услуги", "Services", "Usluge"),
+    how: tr("Как это работает", "How it works", "Kako funkcioniše"),
+    privacy: tr("Конфиденциальность", "Privacy", "Privatnost"),
+    "privacy.summary": tr(
+      "Как мы используем данные",
+      "How we use your data",
+      "Kako koristimo vaše podatke",
+    ),
+    "cookie.settings": tr("Настройки cookie", "Cookie settings", "Podešavanja kolačića"),
+    "cookie.accept": tr("Принять", "Accept", "Prihvatite"),
+    "cookie.necessary": tr("Только необходимые", "Necessary only", "Samo neophodni"),
+    rental: tr("Прокат авто", "Car rental", "Iznajmljivanje automobila"),
+    "rental.company": tr(
+      `${cap(ru.dashboard)} ${ru.company}`,
+      `${cap(en.company)} ${en.dashboard}`,
+      `${cap(me.dashboard)} ${me.company}`,
+    ),
+    "request.cancel": tr(
+      `Отменить ${ru.request.object}`,
+      `Cancel ${en.request.one}`,
+      `Otkažite ${me.request.one}`,
+    ),
+    "loading.submit": tr("Отправляем…", "Sending…", "Slanje…"),
+    "status.updated": tr("Статус обновлён", "Status updated", "Status je ažuriran"),
+    "profile.submitted": tr(
+      `${cap(ru.profile)} отправлен на проверку`,
+      `${cap(en.profile)} submitted for review`,
+      `${cap(me.profile)} je poslat na provjeru`,
+    ),
+    "country.name": tr(ru.country.name, en.country.name, me.country.name),
+    "country.in": tr(ru.country.in, en.country.in, me.country.in),
+    "country.cities_example": tr(
+      `Например, ${ru.budva}, Бечичи`,
+      `For example, ${en.budva}, Bečići`,
+      `Na primjer, ${me.budva}, Bečići`,
+    ),
+    "country.address": tr(
+      `4. Proleterske bb, ${ru.budva}`,
+      `4. Proleterske bb, ${en.budva}`,
+      `4. Proleterske bb, ${me.budva}`,
+    ),
+  };
+  const translation = {
+    forProviders: terms["audience.providers"],
+    forCustomers: terms["audience.customers"],
+    privacy: terms.privacy,
+    signin: terms["auth.sign_in"],
+    logout: terms["auth.sign_out"],
+    customer: terms["account.requests"],
+    manager: terms.manager,
+    provider: terms["account.provider"],
+    profile: terms["provider.profile"],
+    rentals: terms.rental,
+    company: terms["rental.company"],
+    fleet: tr(`Автопарк ${ru.company}`, `${cap(en.company)} fleet`, "Vozni park"),
+    office: tr(`${cap(ru.dashboard)} ${ru.manager.of}`, "Office", `Kabinet ${me.manager.of}`),
+    officeLogin: tr(
+      `Вход ${ru.manager.of}`,
+      `${cap(en.manager)} sign-in`,
+      `Prijava ${me.manager.of}`,
+    ),
+    customers: tr(cap(ru.customer.many), cap(en.customer.many), cap(me.customer.many)),
+    officeRentals: tr("Управление прокатом", "Rental management", "Upravljanje najmom"),
+    missing: tr("Страница не найдена", "Page not found", "Stranica nije pronađena"),
+    language: tr("Язык", "Language", "Jezik"),
+    services: terms.services,
+    close: tr("Закрыть", "Close", "Zatvori"),
+    backHome: tr("На главную", "Back home", "Na početnu"),
+    loading: tr("Загрузка…", "Loading…", "Učitavanje…"),
+    error: tr("Ошибка загрузки", "Failed to load", "Greška pri učitavanju"),
+    retry: tr("Повторить", "Try again", "Pokušajte ponovo"),
+    account: terms.account,
+    appError: tr(
+      "Не удалось открыть страницу",
+      "Unable to open the page",
+      "Nije moguće otvoriti stranicu",
+    ),
+    uiLink: tr("UI-компоненты", "UI components", "UI komponente"),
+  };
+  const serviceNames = {
+    rentals: tr(
+      `Аренда жилья ${ru.country.in}`,
+      `Home rentals ${en.country.in}`,
+      `Najam smještaja ${me.country.in}`,
+    ),
+    "home-repair": tr(
+      `Дом и ремонт ${ru.country.in}`,
+      `Home repairs ${en.country.in}`,
+      `Kućne popravke ${me.country.in}`,
+    ),
+    "air-conditioning-appliances": tr(
+      `Кондиционеры и техника ${ru.country.in}`,
+      `AC and appliance services ${en.country.in}`,
+      `Klima-uređaji i tehnika ${me.country.in}`,
+    ),
+    cleaning: tr(
+      `Уборка и химчистка ${ru.country.in}`,
+      `Cleaning and upholstery care ${en.country.in}`,
+      `Čišćenje i dubinsko pranje ${me.country.in}`,
+    ),
+    "moving-delivery": tr(
+      `Переезды и доставка ${ru.country.in}`,
+      `Moving and delivery ${en.country.in}`,
+      `Selidbe i dostava ${me.country.in}`,
+    ),
+    "car-service": tr(
+      `Автосервис ${ru.country.in}`,
+      `Car services ${en.country.in}`,
+      `Auto-servis ${me.country.in}`,
+    ),
+    "property-care": tr(
+      `Присмотр за жильём ${ru.country.in}`,
+      `Property care ${en.country.in}`,
+      `Briga o nekretnini ${me.country.in}`,
+    ),
+    "residence-visas-documents": tr(
+      "ВНЖ, визы и документы",
+      "Residence, visas and documents",
+      "Boravak, vize i dokumenta",
+    ),
+    "car-sale-assistance": tr(
+      "Помощь с продажей автомобиля",
+      "Help selling your car",
+      "Pomoć pri prodaji vozila",
+    ),
+    "business-support": tr(
+      `Помощь бизнесу ${ru.country.in}`,
+      `Business support ${en.country.in}`,
+      `Podrška poslovanju ${me.country.in}`,
+    ),
+    "staff-recruitment": tr(
+      `Поиск сотрудников ${ru.country.in}`,
+      `Find employees ${en.country.in}`,
+      `Pronalaženje zaposlenih ${me.country.in}`,
+    ),
+    "other-services": tr(
+      "Помощь с нестандартной задачей",
+      "Help with a custom task",
+      "Pomoć za poseban zadatak",
+    ),
+  };
+  return { forms, terms, translation, serviceNames };
+}
+export const glossary = createGlossary();
+
+// Only the development routes register this namespace.
+export function createDevelopmentGlossary({ forms, terms } = glossary) {
+  const { ru, en, me, telegram, email } = forms;
+  return {
+    pages: tr("Страницы", "Pages", "Stranice"),
+    ui: tr("Компоненты", "Components", "Komponente"),
+    mocks: tr("Моки", "Mock data", "Testni podaci"),
+    buttons: tr("Кнопки", "Buttons", "Dugmad"),
+    openDialog: tr("Открыть окно", "Open dialog", "Otvori dijalog"),
+    enable: tr("Включить поля", "Enable fields", "Omogući polja"),
+    disable: tr("Отключить поля", "Disable fields", "Onemogući polja"),
+    all: tr("Выбрать всё", "Select all", "Izaberi sve"),
+    none: tr("Снять выбор", "Clear selection", "Poništi izbor"),
+    busy: tr("Загрузка", "Loading", "Učitavanje"),
+    disabled: tr("Недоступно", "Disabled", "Nedostupno"),
+    size: tr("Размер кнопок", "Button size", "Veličina dugmadi"),
+    normal: tr("Обычный", "Regular", "Standardna"),
+    compact: tr("Компактный", "Compact", "Kompaktna"),
+    channels: tr("Каналы уведомлений", "Notification channels", "Kanali za obavještenja"),
+    telegram: tr(telegram, telegram, telegram),
+    email: tr(cap(email), cap(email), "E-pošta"),
+    dialog: tr("Диалоговое окно", "Dialog", "Dijalog"),
+    selected: tr(
+      "Выбрано каналов уведомлений — <amount>{{count}}</amount>.",
+      "Selected notification channels — <amount>{{count}}</amount>.",
+      "Broj izabranih kanala za obavještenja — <amount>{{count}}</amount>.",
+    ),
+    done: tr("Готово", "Done", "Gotovo"),
+    fields: tr("Поля формы", "Form fields", "Polja obrasca"),
+    name: tr("Имя", "Name", "Ime"),
+    exampleName: tr("Анна", "Anna", "Ana"),
+    city: tr("Город", "City", "Grad"),
+    comment: tr("Комментарий", "Comment", "Komentar"),
+    message: tr("Текст сообщения", "Your message", "Tekst poruke"),
+    exampleError: tr(
+      "Пример сообщения об ошибке",
+      "Sample error message",
+      "Primjer poruke o grešci",
+    ),
+    links: tr("Ссылки и меню", "Links and menus", "Linkovi i meniji"),
+    sections: tr("Разделы", "Sections", "Odjeljci"),
+    choice: tr("Выбор", "Choices", "Izbor"),
+    urgent: tr("Срочно", "Urgent", "Hitno"),
+    noCall: tr("Без звонка", "No calls", "Bez poziva"),
+    when: tr("Срок", "When", "Rok"),
+    today: tr("Сегодня", "Today", "Danas"),
+    tomorrow: tr("Завтра", "Tomorrow", "Sjutra"),
+    accordion: tr("Аккордеон", "Accordion", "Harmonika"),
+    how: tr(
+      `Как оставить ${ru.request.object}?`,
+      `How do I submit a ${en.request.one}?`,
+      `Kako da pošaljem ${me.request.one}?`,
+    ),
+    instructions: tr(
+      "Выберите услугу, укажите город и опишите задачу.",
+      "Choose a service, enter your city and describe the job.",
+      "Izaberite uslugu, navedite grad i opišite zadatak.",
+    ),
+    status: tr(
+      "Где проверить статус?",
+      "Where can I check the status?",
+      "Gdje mogu da provjerim status?",
+    ),
+    openRequests: tr(
+      `Открыть мои ${ru.request.many}`,
+      `View my ${en.request.many}`,
+      `Otvori moje ${me.request.my}`,
+    ),
+    development: tr("Разработка", "Development", "Razvoj"),
+    scenarios: tr("Сценарии", "Scenarios", "Scenariji"),
+    user: tr("Пользователь", "User", "Korisnik"),
+    response: tr("Ответ API для данных", "API response for data", "API odgovor za podatke"),
+    delay: tr("Задержка ответа", "Response delay", "Kašnjenje odgovora"),
+    duration: tr("{{ms}} мс", "{{ms}} ms", "{{ms}} ms"),
+    reset: tr("Сбросить", "Reset", "Resetuj"),
+    source: tr("Источник", "Source", "Izvor"),
+    testRequest: tr(
+      `Тестовая ${ru.request.one}`,
+      `Test ${en.request.one}`,
+      `Probni ${me.request.one}`,
+    ),
+    sampleRequest: tr(
+      "Например, собрать шкаф",
+      "For example, assemble a wardrobe",
+      "Na primjer, sastaviti ormar",
+    ),
+    add: tr("Добавить", "Add", "Dodaj"),
+    createError: tr(
+      `Не удалось создать ${ru.request.object}`,
+      `Could not create ${en.request.one}`,
+      `${cap(me.request.one)} nije poslat`,
+    ),
+    httpStatus: tr("HTTP {{status}}", "HTTP {{status}}", "HTTP {{status}}"),
+    noData: tr("Нет данных", "No data", "Nema podataka"),
+    sources: {
+      requests: tr(cap(ru.request.many), cap(en.request.many), cap(me.request.many)),
+      companies: tr(
+        cap(ru.rentalCompany.many),
+        `Rental ${en.companies}`,
+        cap(me.rentalCompany.many),
+      ),
+      bookings: tr("Бронирования", "Bookings", "Rezervacije"),
+      session: tr("Сессия", "Session", "Sesija"),
+    },
+    profiles: {
+      guest: tr("Гость", "Guest", "Gost"),
+      history: tr(
+        `Гость с ${ru.request.with}`,
+        `Guest with ${en.request.many}`,
+        `Gost sa ${me.request.with}`,
+      ),
+      customer: terms.customer,
+      pending: tr(
+        `${cap(ru.provider.one)} на проверке`,
+        `${cap(en.provider.short)} under review`,
+        `${cap(me.provider.one)} na provjeri`,
+      ),
+      provider: terms.provider,
+      suspended: tr("Доступ приостановлен", "Access suspended", "Pristup je obustavljen"),
+      multi: tr(
+        `${cap(ru.customer.one)} и ${ru.provider.one}`,
+        `${cap(en.customer.one)} and ${en.provider.short}`,
+        `${cap(me.customer.one)} i ${me.provider.one}`,
+      ),
+      company: tr(cap(ru.rentalCompany.one), `Rental ${en.company}`, cap(me.rentalCompany.one)),
+      admin: terms.manager,
+    },
+    modes: {
+      normal: tr("Обычный ответ", "Normal response", "Uobičajeni odgovor"),
+      empty: tr("Пустой список", "Empty list", "Prazna lista"),
+      many: tr("Много данных", "Long list", "Duga lista"),
+      error: tr("Ошибка 500", "Error 500", "Greška 500"),
+      forbidden: tr("Доступ запрещён", "Forbidden", "Pristup zabranjen"),
+      offline: tr("Нет сети", "Offline", "Nema mreže"),
+    },
+    budva: tr(ru.budva, en.budva, me.budva),
+    kotor: tr("Котор", "Kotor", "Kotor"),
+    tivat: tr("Тиват", "Tivat", "Tivat"),
+    exampleEmail: tr("demo@", "demo@", "demo@"),
+  };
+}

@@ -1,0 +1,18 @@
+import type { ReactNode } from "react";
+import type { ClassNames, StyleProps } from "@/shared/styles";
+type FieldPart = "root" | "label" | "control" | "error" | "hint";
+export type FieldProps<Extra extends string = never> = {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: ReactNode;
+} & StyleProps<FieldPart | Extra>;
+type Attributes = { id: string; "aria-invalid": boolean; "aria-describedby": string | undefined };
+
+export type FrameProps = FieldProps<"wrapper" | "icon" | "area"> & {
+  id?: string;
+  describedBy?: string;
+  children: (
+    attributes: Attributes,
+    classes: ClassNames<FieldPart | "wrapper" | "icon" | "area">,
+  ) => ReactNode;
+};

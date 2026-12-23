@@ -1,0 +1,14 @@
+import type { languages, glossary } from "./glossary";
+export type Language = keyof typeof languages;
+export type Label = Record<Language, string>;
+export type Dictionary = Record<string, Label>;
+export type Localized<T extends Dictionary> = { [K in keyof T]: string };
+export type Resources = Record<
+  Language,
+  {
+    translation: Localized<typeof glossary.translation>;
+    terms: Localized<typeof glossary.terms>;
+    services: Localized<typeof glossary.serviceNames>;
+  }
+>;
+export type TermKey = keyof typeof glossary.terms;

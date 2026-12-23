@@ -1,0 +1,13 @@
+@layer vezdom.variants {
+  .root {
+    background: none;
+    color: var(--primary);
+    border-color: var(--rule);
+  }
+  @media (hover: hover) {
+    .root:enabled:hover {
+      border-color: var(--primary);
+      background: var(--wash);
+    }
+  }
+}

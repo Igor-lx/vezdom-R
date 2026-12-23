@@ -1,1 +1,2 @@
-export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion";
+export { Accordion } from "./Accordion";
+export type { AccordionItem, AccordionProps } from "./types";

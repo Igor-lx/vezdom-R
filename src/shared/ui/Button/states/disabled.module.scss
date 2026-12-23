@@ -1,0 +1,10 @@
+@layer vezdom.states {
+  .root:disabled {
+    color: var(--muted);
+    background: var(--wash);
+    border-color: var(--line);
+  }
+  .root[aria-busy="true"] {
+    cursor: progress;
+  }
+}

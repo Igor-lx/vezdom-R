@@ -1,11 +1,20 @@
 // @vitest-environment node
+import type { LayerDependencies } from "./types";
 import { globSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
-import { preProcessFile } from "typescript";
+import {
+  createSourceFile,
+  ScriptTarget,
+  type Node,
+  isJsxText,
+  isJsxAttribute,
+  isStringLiteral,
+  preProcessFile,
+} from "typescript";
 import { expect, it } from "vitest";
 
 // Only application composition can connect product code with development tools.
-const dependencies: Record<string, string[]> = {
+const dependencies: LayerDependencies = {
   shared: [],
   services: ["shared"],
   features: ["shared", "services"],
@@ -38,6 +47,31 @@ it("keeps product layers independent of their consumers and development tools", 
       const bypassesIndex = !isUi && target.startsWith("shared/ui/");
       if (forbiddenLayer || coupledUI || bypassesIndex) violations.push(file + " → " + fileName);
     }
+  }
+  expect(violations).toEqual([]);
+});
+
+it("keeps literal captions and accessibility labels out of JSX", () => {
+  const violations: string[] = [];
+  for (const file of globSync("**/*.tsx", { cwd: "src" })) {
+    if (file.replaceAll("\\", "/").includes("/tests/")) continue;
+    const source = createSourceFile(file, readFileSync("src/" + file, "utf8"), ScriptTarget.Latest);
+    function inspect(node: Node) {
+      if (isJsxText(node) && /\p{L}/u.test(node.text))
+        violations.push(file + " → " + node.text.trim());
+      if (
+        isJsxAttribute(node) &&
+        node.initializer &&
+        isStringLiteral(node.initializer) &&
+        node.initializer.text &&
+        /^(aria-label|alt|placeholder|title|label|legend|closeLabel)$/.test(
+          node.name.getText(source),
+        )
+      )
+        violations.push(file + " → " + node.getText(source));
+      node.forEachChild(inspect);
+    }
+    inspect(source);
   }
   expect(violations).toEqual([]);
 });

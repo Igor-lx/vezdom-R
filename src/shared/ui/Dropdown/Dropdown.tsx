@@ -1,18 +1,10 @@
-import { useId, useMemo, type ReactNode } from "react";
+import type { DropdownProps } from "./types";
+import { useId, useMemo } from "react";
 import { ChevronDown } from "lucide-react";
-import { useStyleMap, type ClassNames } from "@/shared/styles";
+import { useStyleMap } from "@/shared/styles";
 import { Button } from "../Button";
 import { useDropdown } from "./useDropdown";
 import styles from "./Dropdown.module.scss";
-
-export type DropdownProps = {
-  label: ReactNode;
-  "aria-label"?: string;
-  children: ReactNode;
-  disabled?: boolean;
-  icon?: ReactNode;
-  classNames?: ClassNames<"root" | "trigger" | "label" | "icon" | "arrow" | "options">;
-};
 
 // Disclosure for actions and links. Forms use the native Select.
 export function Dropdown({

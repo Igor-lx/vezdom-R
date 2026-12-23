@@ -1,7 +1,7 @@
-// Keep built-in classes when adding per-part overrides.
-type StyleMap = Record<string, string>;
+import type { StyleSource, StyleMap, MergedStyles } from "./types";
 
-export function mergeStyleMaps<T extends StyleMap>(...maps: (Partial<T> | null | undefined)[]): T {
+// Keep built-in classes when adding per-part overrides.
+export function mergeStyleMaps<T extends StyleMap>(...maps: StyleSource<T>[]): MergedStyles<T> {
   const result: StyleMap = {};
 
   for (const map of maps) {
@@ -13,5 +13,5 @@ export function mergeStyleMaps<T extends StyleMap>(...maps: (Partial<T> | null |
     }
   }
 
-  return result as T;
+  return result as MergedStyles<T>;
 }

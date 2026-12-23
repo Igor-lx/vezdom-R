@@ -1,15 +1,10 @@
 // Resolve named composition slots. Last assignment wins.
 import { Children, isValidElement, type ReactNode } from "react";
 
-interface SlottedComponent {
-  slot?: string;
-}
+import type { SlottedComponent, Slots } from "./types";
 
-export function resolveSlots<T extends string>(
-  children: ReactNode,
-  slots: readonly T[],
-): Record<T, ReactNode> {
-  const result = Object.create(null) as Record<T, ReactNode>;
+export function resolveSlots<T extends string>(children: ReactNode, slots: readonly T[]): Slots<T> {
+  const result = Object.create(null) as Slots<T>;
   for (const slot of slots) result[slot] = null;
 
   const known = new Set<T>(slots);

@@ -1,13 +1,20 @@
-export const languages = { ru: "Русский", en: "English", me: "Crnogorski" } as const;
-export type Language = keyof typeof languages;
+import { languages } from "../i18n/glossary";
+import type {
+  Language,
+  SitePage,
+  OfficePage,
+  PageId,
+  RouteLocation,
+  LocalizableLocation,
+} from "./types";
+
+export { languages };
+export type { Language, PageId, LanguageProps } from "./types";
 export const isLanguage = (input: unknown): input is Language =>
-  input === "ru" || input === "en" || input === "me";
+  typeof input === "string" && Object.hasOwn(languages, input);
 
 const officePath = /^\/_office(?:\/|$)/;
-export function languageFromUrl({
-  pathname,
-  search,
-}: Pick<Location, "pathname" | "search">): Language {
+export function languageFromUrl({ pathname, search }: RouteLocation): Language {
   const code = officePath.test(pathname)
     ? new URLSearchParams(search).get("lang")
     : pathname.split("/")[1];
@@ -34,17 +41,16 @@ export const officePages = {
   customers: "/_office/customers",
   officeRentals: "/_office/rentals",
 } as const;
-export type PageId = keyof typeof pages | keyof typeof officePages;
+
 export function href(id: PageId, lang: Language, parameter?: string) {
-  if (Object.hasOwn(officePages, id))
-    return officePages[id as keyof typeof officePages] + "?lang=" + lang;
-  const path = pages[id as keyof typeof pages];
+  if (Object.hasOwn(officePages, id)) return officePages[id as OfficePage] + "?lang=" + lang;
+  const path = pages[id as SitePage];
   if (path.includes(":") && !parameter) throw Error("Missing route parameter for " + id);
   return (
     "/" + lang + (path ? "/" + path.replace(/:\w+/, () => encodeURIComponent(parameter ?? "")) : "")
   );
 }
-export function localize(url: Pick<Location, "pathname" | "search" | "hash">, lang: Language) {
+export function localize(url: LocalizableLocation, lang: Language) {
   const query = new URLSearchParams(url.search);
   if (officePath.test(url.pathname)) query.set("lang", lang);
   const pathname = url.pathname.replace(/^\/(ru|en|me)(?=\/|$)/, "/" + lang);

@@ -16,7 +16,6 @@ export const sessionSchema = z
     message: "Missing destination for a session role",
     path: ["destinations"],
   });
-export type Session = z.infer<typeof sessionSchema>;
 
 export const requestSchema = z.object({
   request_key: z.uuid(),
@@ -24,7 +23,6 @@ export const requestSchema = z.object({
   city: z.string().trim().min(1),
   category: z.string(),
 });
-export type RequestDraft = z.infer<typeof requestSchema>;
 
 export const logoutSchema = z.object({ ok: z.boolean() });
 export const createdRequestSchema = z.object({ id: z.string() });

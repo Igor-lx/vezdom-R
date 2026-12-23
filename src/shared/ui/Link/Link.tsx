@@ -1,16 +1,8 @@
-import type { ComponentPropsWithRef } from "react";
+import type { LinkProps } from "./types";
 import { NavLink } from "react-router-dom";
 import clsx from "clsx";
-import { useStyleMap, type ClassNames } from "@/shared/styles";
+import { useStyleMap } from "@/shared/styles";
 import styles from "./Link.module.scss";
-
-export type LinkProps = Omit<ComponentPropsWithRef<"a">, "href"> & {
-  to: string;
-  end?: boolean;
-  activeClassName?: string;
-  disabled?: boolean;
-  classNames?: ClassNames<"root" | "active" | "disabled">;
-};
 
 export function Link({
   to,

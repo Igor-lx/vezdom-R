@@ -1,2 +1,3 @@
 export { mergeStyleMaps } from "./mergeStyleMaps";
-export { useStyleMap, type ClassNames } from "./useStyleMap";
+export { useStyleMap } from "./useStyleMap";
+export type { StyleProps, ClassNames } from "./types";

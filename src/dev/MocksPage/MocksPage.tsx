@@ -1,3 +1,5 @@
+import type { MocksPageProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router-dom";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
@@ -5,9 +7,10 @@ import { useScenario } from "@/mocks/useScenario";
 import type { Language } from "@/shared/config/routes";
 import { DataPreview } from "./DataPreview";
 import { Scenarios } from "./Scenarios";
-import s from "./MocksPage.module.scss";
+import styles from "./MocksPage.module.scss";
 
-export function MocksPage() {
+export function MocksPage({ classNames }: MocksPageProps) {
+  const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const lang = useOutletContext<Language>();
   const { scenario } = useScenario();

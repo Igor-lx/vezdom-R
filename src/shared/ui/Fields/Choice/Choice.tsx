@@ -1,14 +1,9 @@
 import clsx from "clsx";
 import { useStyleMap } from "@/shared/styles";
-import type { ChoiceProps } from "./types";
+import type { ControlProps } from "./types";
 import styles from "./Choice.module.scss";
 
-function Choice({
-  label,
-  className,
-  classNames,
-  ...props
-}: ChoiceProps & { type: "checkbox" | "radio" }) {
+export function Choice({ label, className, classNames, ...props }: ControlProps) {
   const classes = useStyleMap(styles, classNames);
   return (
     <label className={clsx(classes.root, className)}>
@@ -16,11 +11,4 @@ function Choice({
       <span className={classes.label}>{label}</span>
     </label>
   );
-}
-
-export function Checkbox(props: ChoiceProps) {
-  return <Choice {...props} type="checkbox" />;
-}
-export function Radio(props: ChoiceProps) {
-  return <Choice {...props} type="radio" />;
 }

@@ -1,3 +1,4 @@
+import type { SlottedComponent } from "../types";
 import { createElement, type FunctionComponent } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -6,7 +7,7 @@ import { resolveSlots } from "../resolveSlots";
 /** A slotted component: its `slot` static tags which slot it fills. */
 const slotted = (slot: string): FunctionComponent => {
   const C: FunctionComponent = () => null;
-  (C as { slot?: string }).slot = slot;
+  (C as SlottedComponent).slot = slot;
   return C;
 };
 

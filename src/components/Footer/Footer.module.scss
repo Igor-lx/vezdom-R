@@ -1,15 +1,17 @@
-.footer {
-  width: var(--container-width);
-  margin-inline: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  justify-content: space-between;
-  padding-block: var(--space-5);
-  font-size: 0.8rem;
-  color: var(--muted);
-  span:first-child {
-    letter-spacing: 0.15em;
-    font-weight: var(--strong);
+@layer vezdom.site {
+  .footer {
+    width: var(--container-width);
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: space-between;
+    padding-block: var(--space-5);
+    font-size: 0.8rem;
+    color: var(--muted);
+    span:first-child {
+      letter-spacing: 0.15em;
+      font-weight: var(--strong);
+    }
   }
 }

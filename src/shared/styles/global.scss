@@ -1,8 +1,8 @@
 @use "./tokens";
 @import "./fonts/fonts.css";
 
-// Page and feature modules can override both layers without !important.
-@layer vezdom.base, vezdom.ui;
+// Ordinary, unlayered CSS modules passed through classNames override every built-in layer.
+@layer vezdom.base, vezdom.ui, vezdom.variants, vezdom.states, vezdom.site;
 @layer vezdom.base {
   *,
   *::before,

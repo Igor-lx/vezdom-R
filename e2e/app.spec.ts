@@ -1,3 +1,4 @@
+import { brand, glossary } from "../src/shared/i18n/glossary";
 import { test, expect } from "@playwright/test";
 
 test("the app opens the home page directly with no development UI", async ({ page }) => {
@@ -76,11 +77,11 @@ test("the primary header button follows the audience, locale and browser history
   await banner.getByRole("button", { name: /Русский/ }).click();
   await banner.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/en\/partners$/);
-  await expect(page).toHaveTitle("For providers · VEZDOM");
+  await expect(page).toHaveTitle(glossary.translation.forProviders.en + " · " + brand);
   await banner.getByRole("button", { name: "For customers" }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(title).toHaveText("For customers");
-  await banner.getByRole("button", { name: "For providers" }).click();
+  await banner.getByRole("button", { name: glossary.translation.forProviders.en }).click();
   await banner.getByRole("link", { name: "VEZDOM" }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(title).toHaveText("For customers");

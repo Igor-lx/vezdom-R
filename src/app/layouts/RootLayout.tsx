@@ -1,27 +1,30 @@
+import type { RootLayoutProps, SiteLayoutProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
 import { memo } from "react";
 import { Outlet, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
-import { isLanguage, languageFromUrl, type Language } from "@/shared/config/routes";
+import { isLanguage, languageFromUrl, type LanguageProps } from "@/shared/config/routes";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { Link } from "@/shared/ui";
-import s from "./RootLayout.module.scss";
+import styles from "./RootLayout.module.scss";
 
-export function RootLayout() {
+export function RootLayout({ classNames }: RootLayoutProps) {
   const lang = languageFromUrl(useLocation());
-  return <SiteLayout lang={lang} />;
+  return <SiteLayout classNames={classNames} lang={lang} />;
 }
 
-function PageContent({ lang }: { lang: Language }) {
+function PageContent({ lang }: LanguageProps) {
   const params = useParams();
   if (params.lang !== undefined && !isLanguage(params.lang)) return <NotFoundPage />;
   return <Outlet context={lang} />;
 }
 
 // Route context reaches the outlet and URL-dependent controls through this boundary.
-const SiteLayout = memo(function SiteLayout({ lang }: { lang: Language }) {
+const SiteLayout = memo(function SiteLayout({ lang, classNames }: SiteLayoutProps) {
+  const s = useStyleMap(styles, classNames);
   const { i18n, t } = useTranslation();
 
   useIsomorphicLayoutEffect(() => {

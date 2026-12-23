@@ -1,28 +1,59 @@
+import type { TranslationTree } from "./types";
 import { expect, it } from "vitest";
-import ru from "@/shared/i18n/ru.json";
-import en from "@/shared/i18n/en.json";
-import me from "@/shared/i18n/me.json";
-import devRu from "@/dev/i18n/ru.json";
-import devEn from "@/dev/i18n/en.json";
-import devMe from "@/dev/i18n/me.json";
+import type { TermKey } from "@/shared/i18n/types";
+import { initI18n, resourcesFor } from "@/shared/i18n";
+import { words, createGlossary, createDevelopmentGlossary } from "@/shared/i18n/glossary";
+import { devResourcesFor } from "@/dev/i18n";
+import { href } from "@/shared/config/routes";
+import i18n from "i18next";
 
-function signature(dictionary: Record<string, unknown>): unknown {
+function signature(dictionary: TranslationTree): unknown {
   return Object.fromEntries(
     Object.entries(dictionary).map(([key, value]) => {
       if (typeof value === "string") {
         expect(value.trim()).not.toBe("");
         return [key, (value.match(/{{[^}]+}}|<\/?\w+>/g) ?? []).sort()];
       }
-      return [key, signature(value as Record<string, unknown>)];
+      return [key, signature(value as TranslationTree)];
     }),
   );
 }
 
 it("keeps application and development translations, placeholders and inline tags in sync", () => {
   for (const [original, ...others] of [
-    [ru, en, me],
-    [devRu, devEn, devMe],
+    [resourcesFor("ru"), resourcesFor("en"), resourcesFor("me")],
+    [devResourcesFor("ru"), devResourcesFor("en"), devResourcesFor("me")],
   ] as const) {
     for (const translated of others) expect(signature(translated)).toEqual(signature(original));
   }
+});
+it("changes all English role labels from one entry without touching routes or other locales", () => {
+  const source = createGlossary({
+    ...words,
+    en: { ...words.en, provider: { one: "partner", many: "partners", short: "partner" } },
+  });
+  const { translation, terms } = resourcesFor("en", source);
+  const dev = devResourcesFor("en", createDevelopmentGlossary(source));
+  expect(translation.forProviders).toBe("For partners");
+  expect(translation.provider).toBe("Partner dashboard");
+  expect(translation.profile).toBe("Partner profile");
+  expect(dev.profiles.multi).toBe("Customer and partner");
+  for (const labels of [translation, terms, dev.profiles])
+    expect(Object.values(labels).join(" ")).not.toMatch(/provider/i);
+  expect(resourcesFor("ru", source)).toEqual(resourcesFor("ru"));
+  expect(resourcesFor("me", source)).toEqual(resourcesFor("me"));
+  expect(href("forProviders", "en")).toBe("/en/partners");
+  expect(href("provider", "en")).toBe("/en/provider");
+});
+it("resolves the original flat glossary keys alongside page and service labels", async () => {
+  await initI18n("ru");
+  for (const lang of ["ru", "en", "me"] as const) {
+    await i18n.changeLanguage(lang);
+    const { terms, translation, services } = resourcesFor(lang);
+    expect(i18n.t("forProviders")).toBe(translation.forProviders);
+    for (const key of Object.keys(terms) as TermKey[])
+      expect(i18n.t(key, { ns: "terms" })).toBe(terms[key]);
+    expect(i18n.t("cleaning", { ns: "services" })).toBe(services.cleaning);
+  }
+  await i18n.changeLanguage("ru");
 });

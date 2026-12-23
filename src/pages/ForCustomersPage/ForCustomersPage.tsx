@@ -1,7 +1,8 @@
+import type { PageProps } from "../types";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
 
-export function ForCustomersPage() {
+export function ForCustomersPage({ classNames }: PageProps) {
   const { t } = useTranslation();
-  return <PageTitle>{t("forCustomers")}</PageTitle>;
+  return <PageTitle classNames={classNames}>{t("forCustomers")}</PageTitle>;
 }

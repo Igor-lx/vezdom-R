@@ -1,24 +1,26 @@
-.grid,
-.stack {
-  display: grid;
-  gap: var(--space-5);
-  min-width: 0;
-  align-content: start;
-}
-.grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-}
-.stack {
-  gap: var(--space-4);
-  padding: clamp(16px, 2vw, 24px);
-}
-.menu,
-.row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-.menu {
-  justify-content: space-between;
+@layer vezdom.site {
+  .grid,
+  .stack {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+    align-content: start;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  }
+  .stack {
+    gap: var(--space-4);
+    padding: clamp(16px, 2vw, 24px);
+  }
+  .menu,
+  .row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .menu {
+    justify-content: space-between;
+  }
 }

@@ -1,7 +1,8 @@
+import type { PageProps } from "../types";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
 
-export function OfficePage() {
+export function OfficePage({ classNames }: PageProps) {
   const { t } = useTranslation();
-  return <PageTitle>{t("office")}</PageTitle>;
+  return <PageTitle classNames={classNames}>{t("office")}</PageTitle>;
 }

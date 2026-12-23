@@ -1,18 +1,10 @@
-import { useId, type ReactNode } from "react";
+import type { DialogProps } from "./types";
+import { useId } from "react";
 import { X } from "lucide-react";
-import { useStyleMap, type ClassNames } from "@/shared/styles";
+import { useStyleMap } from "@/shared/styles";
 import { Button } from "../Button";
 import { useModalDialog } from "./useModalDialog";
 import styles from "./Dialog.module.scss";
-
-export type DialogProps = {
-  title: ReactNode;
-  closeLabel: string;
-  children: ReactNode;
-  open: boolean;
-  onClose: () => void;
-  classNames?: ClassNames<"root" | "content" | "header" | "title" | "close" | "icon">;
-};
 
 export function Dialog({ title, closeLabel, children, open, onClose, classNames }: DialogProps) {
   const ref = useModalDialog(open);

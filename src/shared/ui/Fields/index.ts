@@ -1,12 +1,14 @@
-export { Input, Textarea, Select } from "./Fields";
-export { Checkbox, Radio } from "./Choice";
-export { RadioGroup, CheckboxGroup } from "./Groups";
-export type {
-  InputProps,
-  TextareaProps,
-  SelectProps,
-  ChoiceProps,
-  ChoiceOption,
-  CheckboxGroupProps,
-  RadioGroupProps,
-} from "./types";
+export { Input } from "./Input/Input";
+export { Textarea } from "./Textarea/Textarea";
+export { Select } from "./Select/Select";
+export { Checkbox } from "./Checkbox/Checkbox";
+export { Radio } from "./Radio/Radio";
+export { RadioGroup } from "./RadioGroup/RadioGroup";
+export { CheckboxGroup } from "./CheckboxGroup/CheckboxGroup";
+export type { InputProps } from "./Input/types";
+export type { TextareaProps } from "./Textarea/types";
+export type { SelectProps } from "./Select/types";
+export type { RadioGroupProps } from "./RadioGroup/types";
+export type { CheckboxGroupProps } from "./CheckboxGroup/types";
+export type { ChoiceProps } from "./Choice/types";
+export type { ChoiceOption } from "./Options/types";

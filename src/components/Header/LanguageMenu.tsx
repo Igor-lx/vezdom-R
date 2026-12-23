@@ -1,36 +1,45 @@
+import type { LanguageMenuProps, LanguageLinksProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
 import { Check, Globe2 } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { languages, localize, type Language } from "@/shared/config/routes";
+import { languageCodes } from "@/shared/i18n/glossary";
+import { languages, localize } from "@/shared/config/routes";
 import { Dropdown, Link } from "@/shared/ui";
-import s from "./Header.module.scss";
+import styles from "./Header.module.scss";
 
-const languageStyles = { icon: s.languageIcon };
+const languageStyles = { icon: styles.languageIcon };
 
-function LanguageLinks({ lang }: { lang: Language }) {
+function LanguageLinks({ lang, classNames }: LanguageLinksProps) {
   const location = useLocation();
   return (
     <>
-      {(Object.keys(languages) as Language[]).map((code) => (
-        <Link key={code} to={localize(location, code)} lang={code === "me" ? "cnr-Latn" : code}>
+      {languageCodes.map((code) => (
+        <Link
+          className={classNames?.link}
+          key={code}
+          to={localize(location, code)}
+          lang={code === "me" ? "cnr-Latn" : code}
+        >
           {languages[code]}
-          {code === lang && <Check aria-hidden="true" />}
+          {code === lang && <Check className={classNames?.check} aria-hidden="true" />}
         </Link>
       ))}
     </>
   );
 }
 
-export function LanguageMenu({ lang }: { lang: Language }) {
+export function LanguageMenu({ lang, classNames }: LanguageMenuProps) {
+  const s = useStyleMap(languageStyles, classNames);
   const { t } = useTranslation();
   return (
     <Dropdown
       icon={<Globe2 />}
-      classNames={languageStyles}
+      classNames={s}
       aria-label={t("language") + " " + languages[lang]}
       label={<span>{lang.toUpperCase()}</span>}
     >
-      <LanguageLinks lang={lang} />
+      <LanguageLinks classNames={classNames} lang={lang} />
     </Dropdown>
   );
 }

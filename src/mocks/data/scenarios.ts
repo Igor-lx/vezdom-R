@@ -1,5 +1,6 @@
 import { href, type Language } from "@/shared/config/routes";
-import type { Session } from "@/services/contracts";
+import type { Session } from "@/services/types";
+import type { Profile, Scenario, ProfileNames, Destinations } from "./types";
 export const profiles = [
   "guest",
   "history",
@@ -11,8 +12,7 @@ export const profiles = [
   "company",
   "admin",
 ] as const;
-export type Profile = (typeof profiles)[number];
-const names: Record<Profile, string> = {
+const names: ProfileNames = {
   guest: "",
   history: "",
   customer: "Анна Волкова",
@@ -27,7 +27,7 @@ export function sessionFor(profile: Profile, lang: Language): Session {
   const provider = ["provider", "pending", "suspended", "multi"].includes(profile);
   const admin = profile === "admin",
     company = profile === "company";
-  const destinations: Record<string, string> = { client: href("customer", lang) };
+  const destinations: Destinations = { client: href("customer", lang) };
   if (provider) destinations.provider = href("provider", lang);
   if (company) destinations.company = href("company", lang);
   if (admin) destinations.admin = href("office", lang);
@@ -48,7 +48,6 @@ export function sessionFor(profile: Profile, lang: Language): Session {
   };
 }
 export const responseModes = ["normal", "empty", "many", "error", "forbidden", "offline"] as const;
-export type Scenario = { profile: Profile; mode: (typeof responseModes)[number]; delay: number };
 export const initial: Scenario = { profile: "guest", mode: "normal", delay: 150 };
 export const companies = [
   { id: "demo-rent", name: "Demo Rent", city: "Budva" },

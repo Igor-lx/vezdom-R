@@ -1,22 +1,31 @@
+import type { SessionControlProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
 import { LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { href, type Language } from "@/shared/config/routes";
+import { href } from "@/shared/config/routes";
 import { Button, Dropdown, Link } from "@/shared/ui";
 import { useLogout, useSession } from "./useSession";
-import s from "./SessionControl.module.scss";
+import styles from "./SessionControl.module.scss";
 
-export function SessionControl({ lang }: { lang: Language }) {
+export function SessionControl({ lang, classNames }: SessionControlProps) {
+  const s = useStyleMap(styles, classNames);
   const { t } = useTranslation();
   const { data, error, refetch, isLoading } = useSession(lang);
   const logout = useLogout();
   if (error)
     return (
-      <Button size="small" onClick={() => void refetch()}>
+      <Button className={s.root} size="small" onClick={() => void refetch()}>
         {t("retry")}
       </Button>
     );
-  if (isLoading) return <Button size="small" loading disabled aria-label={t("loading")} />;
-  if (!data?.display_name) return <Link to={href("signin", lang)}>{t("signin")}</Link>;
+  if (isLoading)
+    return <Button className={s.root} size="small" loading disabled aria-label={t("loading")} />;
+  if (!data?.display_name)
+    return (
+      <Link className={s.root} to={href("signin", lang)}>
+        {t("signin")}
+      </Link>
+    );
   const labels = {
     client: "customer",
     provider: "provider",
@@ -24,15 +33,20 @@ export function SessionControl({ lang }: { lang: Language }) {
     admin: "office",
   } as const;
   return (
-    <Dropdown label={<span className={s.name}>{data.display_name}</span>}>
+    <Dropdown classNames={s} label={<span className={s.name}>{data.display_name}</span>}>
       {data.roles
         .filter((key) => key !== "client" || data.authenticated)
         .map((key) => (
-          <Link key={key} to={data.destinations[key]!}>
+          <Link className={s.link} key={key} to={data.destinations[key]!}>
             {t(labels[key])}
           </Link>
         ))}
-      <button type="button" disabled={logout.isPending} onClick={() => logout.mutate()}>
+      <button
+        className={s.logout}
+        type="button"
+        disabled={logout.isPending}
+        onClick={() => logout.mutate()}
+      >
         <LogOut />
         {t(logout.isError ? "retry" : "logout")}
       </button>

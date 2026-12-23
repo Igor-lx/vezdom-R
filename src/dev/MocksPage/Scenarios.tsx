@@ -1,12 +1,16 @@
+import type { ScenariosProps } from "./types";
+import { useStyleMap } from "@/shared/styles";
+import type { Scenario } from "@/mocks/data/types";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button, Dialog, Select } from "@/shared/ui";
-import { profiles, responseModes, type Scenario } from "@/mocks/data/scenarios";
+import { profiles, responseModes } from "@/mocks/data/scenarios";
 import { useScenario } from "@/mocks/useScenario";
-import s from "./MocksPage.module.scss";
+import styles from "./MocksPage.module.scss";
 
-export function Scenarios() {
+export function Scenarios({ classNames }: ScenariosProps) {
+  const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const [open, setOpen] = useState(false);
   const { scenario, change } = useScenario();
