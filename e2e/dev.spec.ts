@@ -125,7 +125,7 @@ test("the development footer opens the interactive UI gallery", async ({ page })
   await page.getByText("Где проверить статус?").click();
   await expect(page.getByRole("link", { name: "Открыть мои заявки" })).toBeVisible();
   await clickButton(page, "Разделы");
-  await page.getByRole("link", { name: "Прокат авто" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Прокат авто" }).click();
   await expect(page).toHaveURL(/\/montenegro\/ru\/car-rental$/);
 });
 
@@ -199,7 +199,7 @@ test("language switches update visible and accessible text without resetting con
     },
   ]) {
     await page.getByRole("banner").getByRole("button").first().click();
-    await page.getByRole("link", { name: sample.language }).click();
+    await page.getByRole("banner").getByRole("link", { name: sample.language }).click();
     await expect(page.locator("h1")).toHaveText(sample.heading);
     await expect(page.getByLabel(sample.name, { exact: true })).toHaveValue("Иван");
     await expect(page.getByLabel(sample.city)).toHaveValue("Kotor");
@@ -225,7 +225,7 @@ test("mock profiles and API response labels follow the route language", async ({
   await clickButton(page, "Done");
   await expect(page.getByText("No data")).toBeVisible();
   await page.getByRole("button", { name: /Language English/ }).click();
-  await page.getByRole("link", { name: "Crnogorski" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Crnogorski" }).click();
   await expect(page.getByText("Nema podataka")).toBeVisible();
   await expect(page.getByText(/Izvođač · Prazna lista/)).toBeVisible();
   await expect(page.getByText("Marko Jović")).toBeVisible();
@@ -254,7 +254,7 @@ test("mobile audience switch keeps the active account and fits next to a long na
   await scenario(page, "Пользователь", "multi");
   const account = page.getByRole("button", { name: "Александра Константинопольская" });
   await expect(account).toBeVisible();
-  await page.getByRole("link", { name: "VEZDOM" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "VEZDOM", exact: true }).click();
   for (const label of ["Исполнителям", "Заказчикам"]) {
     await page
       .getByRole("navigation", { name: "Основная навигация" })
@@ -347,7 +347,7 @@ test("city examples are translated independently of user input and mock defaults
     .getByRole("banner")
     .getByRole("button", { name: /Русский/ })
     .click();
-  await page.getByRole("link", { name: "English" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "English" }).click();
   const city = page.getByLabel("City");
   await expect(city).toHaveAttribute("placeholder", "For example, Budva, Bečići");
   await expect(city).toHaveValue("Bar");
@@ -391,11 +391,14 @@ test("creating a mock request unlocks history without signing the guest in", asy
   await page.goto("/montenegro/ru/dev/mocks");
   await page.getByLabel("Город").fill("Будва");
   const history = page.getByRole("banner").getByRole("link", { name: "Мои заявки", exact: true });
+  const footerHistory = page.getByRole("contentinfo").getByRole("link", { name: "Мои заявки" });
   await expect(history).toHaveCount(0);
+  await expect(footerHistory).toHaveCount(0);
   await page.getByLabel("Тестовая заявка").fill("Проверка истории");
   await clickButton(page, "Добавить");
   await expect(page.locator("pre")).toContainText("Проверка истории");
   await expect(history).toHaveAttribute("href", "/montenegro/ru/requests");
+  await expect(footerHistory).toHaveAttribute("href", "/montenegro/ru/requests");
   await history.click();
   await expect(page.locator("main > h1")).toHaveText("Мои заявки");
   await expect(

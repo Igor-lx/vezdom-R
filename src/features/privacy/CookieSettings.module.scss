@@ -1,0 +1,13 @@
+@layer vezdom.site {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    > button {
+      flex: 1 1 10rem;
+    }
+  }
+  .error {
+    color: var(--error);
+  }
+}

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { Header } from "@/components/Header/Header";
@@ -27,7 +27,7 @@ it("switches audiences without rendering the header, footer or account again", a
   const unchanged = [Header, Footer, SessionControl];
   for (const component of unchanged) expect(component).toHaveBeenCalled();
   vi.clearAllMocks();
-  const link = screen.getByRole("link", { name: "Исполнителям" });
+  const link = within(screen.getByRole("banner")).getByRole("link", { name: "Исполнителям" });
   for (const heading of ["Исполнителям", "Заказчикам"]) {
     await user.click(link);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(heading);

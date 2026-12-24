@@ -1,16 +1,77 @@
+import { useTranslation } from "react-i18next";
+import { canAccess, useSession } from "@/entities/session";
+import { CookieSettings } from "@/features/privacy/CookieSettings";
+import { countries } from "@/shared/config/countries";
+import { href } from "@/shared/config/routes";
 import { brand } from "@/shared/i18n/glossary";
-import type { FooterProps } from "./types";
+import { pageRules } from "@/shared/navigation/pageContext";
+import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
-import { languages } from "@/shared/i18n/glossary";
+import { Link } from "@/shared/ui";
+import { ContactList } from "./ContactList";
+import { FooterLanguages } from "./FooterLanguages";
+import type { FooterProps, RequestsLinkProps } from "./types";
 import styles from "./Footer.module.scss";
 
-export function Footer({ lang, children, classNames }: FooterProps) {
+function RequestsLink({ classNames }: RequestsLinkProps) {
+  const state = useSession();
+  const locale = useSiteLocale();
+  const { t } = useTranslation();
   const s = useStyleMap(styles, classNames);
+  if (state.status !== "ready" || !canAccess(state.session, pageRules.customer.access)) return null;
+  return (
+    <Link className={s.item} to={href("customer", locale)} end>
+      {t("customer")}
+    </Link>
+  );
+}
+
+export function Footer({ lang, children, classNames, onSocialClick }: FooterProps) {
+  const s = useStyleMap(styles, classNames);
+  const locale = useSiteLocale();
+  const { t } = useTranslation();
+  const year = new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    timeZone: countries[locale.country].timeZone,
+  }).format(new Date());
+
   return (
     <footer className={s.footer}>
-      <span>{brand}</span>
-      {children}
-      <span>{languages[lang]}</span>
+      <div className={s.inner}>
+        <div className={s.sections}>
+          <nav className={s.column} aria-label={t("footerNavigation")}>
+            <h2 className={s.title}>{t("footerNavigation")}</h2>
+            {(["forCustomers", "forProviders", "rentals"] as const).map((id) => (
+              <Link key={id} to={href(id, locale)} className={s.item} end>
+                {t(id)}
+              </Link>
+            ))}
+            <RequestsLink classNames={classNames} />
+          </nav>
+          <div className={s.column}>
+            <h2 className={s.title}>{t("footerInformation")}</h2>
+            <Link to={href("privacy", locale)} className={s.item} end>
+              {t("privacy")}
+            </Link>
+            <CookieSettings classNames={{ trigger: s.item }} />
+          </div>
+          <FooterLanguages lang={lang} classNames={classNames} />
+          <div className={s.column}>
+            <h2 className={s.title}>{t("footerContacts")}</h2>
+            <ContactList
+              country={locale.country}
+              onSocialClick={onSocialClick}
+              classNames={classNames}
+            />
+          </div>
+        </div>
+        <div className={s.meta}>
+          <small className={s.copyright}>
+            © {brand}, {year}
+          </small>
+          {children}
+        </div>
+      </div>
     </footer>
   );
 }

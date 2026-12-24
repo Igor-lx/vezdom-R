@@ -8,7 +8,7 @@ import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
-import { defaultLocale, parseLocale, siteRoot } from "@/shared/config/locale";
+import { defaultLocale, htmlLanguage, parseLocale, siteRoot } from "@/shared/config/locale";
 import { SiteLocaleContext } from "@/shared/navigation/useSiteLocale";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { Link } from "@/shared/ui";
@@ -29,7 +29,7 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
   const { i18n, t } = useTranslation();
 
   useIsomorphicLayoutEffect(() => {
-    document.documentElement.lang = lang === "me" ? "cnr-Latn" : lang;
+    document.documentElement.lang = htmlLanguage(lang);
     if (i18n.language !== lang) void i18n.changeLanguage(lang);
   }, [lang, i18n]);
 

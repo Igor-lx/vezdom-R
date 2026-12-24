@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import i18n from "i18next";
 import { useCountryPlaceholders } from "@/features/location/useCountryPlaceholders";
@@ -14,7 +14,15 @@ vi.mock(import("@/shared/config/countries"), async (importOriginal) => {
   return {
     countries: {
       ...countries,
-      serbia: { region: "RS", callingCode: "+381", cityExamples: ["Belgrade", "NoviSad"] },
+      serbia: {
+        region: "RS",
+        callingCode: "+381",
+        phoneLocal: "11 000 000",
+        email: "example@example.test",
+        address: "Test, Beograd",
+        timeZone: "Europe/Belgrade",
+        cityExamples: ["Belgrade", "NoviSad"],
+      },
     },
   };
 });
@@ -46,7 +54,22 @@ it("switches the country alone, including section links, translations and search
   expect(screen.getByRole("link", { name: "Главная" }).getAttribute("href")).toBe(
     "/serbia/ru/partners",
   );
-  expect(screen.getByRole("link", { name: "Заказчикам" }).getAttribute("href")).toBe("/serbia/ru");
+  expect(
+    within(screen.getByRole("banner"))
+      .getByRole("link", { name: "Заказчикам" })
+      .getAttribute("href"),
+  ).toBe("/serbia/ru");
+  const footer = within(screen.getByRole("contentinfo"));
+  expect(footer.getByText("Test, Beograd")).toBeTruthy();
+  expect(footer.getByRole("link", { name: "+381 11 000 000" }).getAttribute("href")).toBe(
+    "tel:+38111000000",
+  );
+  expect(footer.getByRole("link", { name: "example@example.test" }).getAttribute("href")).toBe(
+    "mailto:example@example.test",
+  );
+  expect(footer.getByRole("link", { name: "English" }).getAttribute("href")).toBe(
+    "/serbia/en/partners?ref=test#top",
+  );
   expect(canonical()).toBe("https://vezdom.com/serbia/ru/partners");
   expect(document.head.querySelector('link[hreflang="ru-ME"]')?.getAttribute("href")).toBe(
     "https://vezdom.com/montenegro/ru/partners",
@@ -92,11 +115,11 @@ it("gets city examples and the calling code from the country, wording from the l
     </Providers>,
   );
   expect(screen.getByText("Например, Будва, Бечичи")).toBeTruthy();
-  expect(screen.getByText(/^\+382/)).toBeTruthy();
+  expect(within(screen.getByRole("main")).getByText(/^\+382/)).toBeTruthy();
   await act(() => router.navigate("/serbia/ru"));
   expect(screen.getByText("Например, Белград, Нови-Сад")).toBeTruthy();
-  expect(screen.getByText(/^\+381/)).toBeTruthy();
+  expect(within(screen.getByRole("main")).getByText(/^\+381/)).toBeTruthy();
   await act(() => router.navigate("/serbia/en"));
   expect(screen.getByText("For example, Belgrade, Novi Sad")).toBeTruthy();
-  expect(screen.getByText(/^\+381/)).toBeTruthy();
+  expect(within(screen.getByRole("main")).getByText(/^\+381/)).toBeTruthy();
 });

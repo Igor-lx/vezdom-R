@@ -16,7 +16,7 @@ test("the app opens the home page directly with no development UI", async ({ pag
   await page.getByRole("link", { name: "Войти" }).click();
   await expect(page).toHaveURL(/\/montenegro\/ru\/sign-in$/);
   await expect(page.locator("h1")).toHaveText("Войти");
-  await page.getByRole("link", { name: "VEZDOM" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "VEZDOM", exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Заказчикам");
   expect(tools).toEqual([]);
 });
@@ -28,7 +28,7 @@ test("direct URL, language, back, office and unknown paths", async ({ page }) =>
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Уборка и химчистка");
   await expect(page).toHaveTitle("Уборка и химчистка · VEZDOM");
   await page.getByRole("button", { name: /Русский|^RU$/ }).click();
-  await page.getByRole("link", { name: "English" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/montenegro\/en\/services\/cleaning\?ref=test#section$/);
   await expect(country).toHaveText("Montenegro");
   await expect(page.locator("h1")).toHaveText("Cleaning and upholstery care");
@@ -193,7 +193,7 @@ test("the section home survives language changes, reload and browser history", a
     .getByRole("banner")
     .getByRole("button", { name: /Русский/ })
     .click();
-  await page.getByRole("link", { name: "English" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/montenegro\/en\/provider\/profile$/);
   const home = page
     .getByRole("navigation", { name: "Breadcrumbs" })

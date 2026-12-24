@@ -15,6 +15,10 @@ export const isLanguage = (input: unknown): input is Language =>
 export const isCountry = (input: unknown): input is Country =>
   typeof input === "string" && Object.hasOwn(countries, input);
 
+export function htmlLanguage(lang: Language) {
+  return lang === "me" ? "cnr-Latn" : lang;
+}
+
 export function parseLocale(country: unknown, lang: unknown): ResolvedLocale {
   return isCountry(country) && isLanguage(lang) ? { country, lang } : null;
 }

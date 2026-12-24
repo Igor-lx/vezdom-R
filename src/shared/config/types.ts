@@ -7,6 +7,10 @@ export type CountryRegistry = Record<
   {
     region: string;
     callingCode: `+${number}`;
+    phoneLocal: string;
+    email: string;
+    address: string;
+    timeZone: string;
     cityExamples: readonly [CityKey, CityKey];
   }
 >;

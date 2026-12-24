@@ -1,0 +1,10 @@
+@layer vezdom.site {
+  .content {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 68ch;
+    h2 {
+      margin-top: var(--space-5);
+    }
+  }
+}

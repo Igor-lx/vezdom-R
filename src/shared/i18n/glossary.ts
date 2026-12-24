@@ -8,11 +8,14 @@ export const languageCodes = Object.keys(languages) as Language[];
 
 // Keep the inflected forms of a term together, including short UI labels.
 export const words = {
+  whatsapp: "WhatsApp",
+  instagram: "Instagram",
   telegram: "Telegram",
   email: "email",
   ru: {
     provider: {
       one: "исполнитель",
+      many: "исполнители",
       of: "исполнителя",
       to: "исполнителю",
       as: "исполнителем",
@@ -70,6 +73,7 @@ export const words = {
   me: {
     provider: {
       one: "izvođač",
+      many: "izvođači",
       of: "izvođača",
       to: "izvođaču",
       audience: "izvođače",
@@ -250,10 +254,42 @@ export function createGlossary(forms = words) {
     services: tr("Услуги", "Services", "Usluge"),
     how: tr("Как это работает", "How it works", "Kako funkcioniše"),
     privacy: tr("Конфиденциальность", "Privacy", "Privatnost"),
+    "privacy.demo": tr(
+      "В демоверсии тестовые " +
+        ru.request.many +
+        " хранятся в памяти вкладки до перезагрузки. Используйте вымышленные данные.",
+      "Demo " + en.request.many + " stay in this tab until you reload it. Use fictional details.",
+      "Probni " +
+        me.request.many +
+        " ostaju u ovoj kartici do ponovnog učitavanja. Koristite izmišljene podatke.",
+    ),
+    "privacy.matching": tr(
+      "Подходящие " +
+        ru.provider.many +
+        " видят краткое описание задачи без ваших контактов. Мы передадим контакты только с вашего разрешения, когда вы согласуете условия.",
+      "Matching " +
+        en.provider.many +
+        " see a brief description without contact details. We share your details only after you agree on the terms and give permission.",
+      "Odgovarajući " +
+        me.provider.many +
+        " vide kratak opis bez kontakt podataka. Kontakt podatke dijelimo tek nakon dogovora o uslovima i uz vašu saglasnost.",
+    ),
     "privacy.summary": tr(
       "Как мы используем данные",
       "How we use your data",
       "Kako koristimo vaše podatke",
+    ),
+    "cookie.description": tr(
+      "Ваш выбор сохраняется в этом браузере. В демоверсии аналитика отключена при любом выборе.",
+      "Your choice is saved in this browser. Analytics is off in the demo and no visit data is sent.",
+      "Izbor se čuva u ovom pregledaču. Analitika je isključena u demo verziji i podaci o posjetama se ne šalju.",
+    ),
+    "cookie.analytics": tr("Разрешить аналитику", "Allow analytics", "Dozvoli analitiku"),
+    "cookie.save": tr("Сохранить выбор", "Save preferences", "Sačuvaj izbor"),
+    "cookie.failed": tr(
+      "Браузер не сохранил выбор. Проверьте настройки хранения данных.",
+      "Couldn’t save your choice. Check your browser’s storage settings.",
+      "Izbor nije sačuvan. Provjerite podešavanja čuvanja podataka u pregledaču.",
     ),
     "cookie.settings": tr("Настройки cookie", "Cookie settings", "Podešavanja kolačića"),
     "cookie.accept": tr("Принять", "Accept", "Prihvatite"),
@@ -282,11 +318,6 @@ export function createGlossary(forms = words) {
       "Na primjer, {{first}}, {{second}}",
     ),
     "country.contact_example": tr(contactExample, contactExample, contactExample),
-    "country.address": tr(
-      `4. Proleterske bb, ${cityNames.Budva.ru}`,
-      `4. Proleterske bb, ${cityNames.Budva.en}`,
-      `4. Proleterske bb, ${cityNames.Budva.me}`,
-    ),
   };
   const translation = {
     city: tr("Город", "City", "Grad"),
@@ -314,6 +345,9 @@ export function createGlossary(forms = words) {
     missing: tr("Страница не найдена", "Page not found", "Stranica nije pronađena"),
     examplePage: tr("Пример страницы", "Example page", "Primjer stranice"),
     breadcrumbs: tr("Навигационная цепочка", "Breadcrumbs", "Putanja stranice"),
+    footerContacts: tr("Контакты", "Contacts", "Kontakti"),
+    footerNavigation: tr("Навигация", "Navigation", "Navigacija"),
+    footerInformation: tr("Информация", "Information", "Informacije"),
     mainNavigation: tr("Основная навигация", "Main navigation", "Glavna navigacija"),
     language: tr("Язык", "Language", "Jezik"),
     services: terms.services,
