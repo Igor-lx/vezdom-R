@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
-import { canAccess, useSession } from "@/entities/session";
+import { usePageAccess } from "@/entities/session";
 import { CookieSettings } from "@/features/privacy/CookieSettings";
 import { countries } from "@/shared/config/countries";
 import { href } from "@/shared/config/routes";
@@ -16,11 +16,11 @@ import type { FooterProps, RequestsLinkProps } from "./types";
 import styles from "./Footer.module.scss";
 
 function RequestsLink({ classNames }: RequestsLinkProps) {
-  const state = useSession();
+  const state = usePageAccess(pageRules.customer.access);
   const locale = useSiteLocale();
   const { t } = useTranslation();
   const s = useStyleMap(styles, classNames);
-  if (state.status !== "ready" || !canAccess(state.session, pageRules.customer.access)) return null;
+  if (state.status !== "ready" || !state.value) return null;
   return (
     <Link className={s.item} to={href("customer", locale)} end>
       {t("customer")}

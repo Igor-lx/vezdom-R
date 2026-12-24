@@ -1,77 +1,68 @@
-import clsx from "clsx";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSession, type Cabinet } from "@/entities/session";
-import { href } from "@/shared/config/routes";
-import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
-import { useStyleMap } from "@/shared/styles";
-import { Button, Dropdown, Link, buttonStyles } from "@/shared/ui";
-import { LogoutButton } from "./LogoutButton";
-import { selectAccountControl } from "./selectAccountControl";
-import type { SessionControlProps } from "./types";
-import styles from "./SessionControl.module.scss";
+import { useSessionSelection } from "@/entities/session";
+import { AccessDialog } from "./AccessDialog";
+import { selectActiveSession } from "./model";
+import { SessionActions } from "./SessionActions";
+import type { AccessIntent, DialogIntent, SessionControls, SessionControlProps } from "./types";
+import { useLogout } from "./useLogout";
+import { useSessionFocus } from "./useSessionFocus";
 
-export function SessionControl({ classNames }: SessionControlProps) {
-  const locale = useSiteLocale();
-  const s = useStyleMap(styles, classNames);
-  const { t } = useTranslation();
-  const state = useSession();
-  if (state.status === "error")
-    return (
-      <Button className={s.root} size="small" onClick={state.retry}>
-        {t("retry")}
-      </Button>
-    );
-  if (state.status === "loading")
-    return <Button className={s.root} size="small" loading disabled aria-label={t("loading")} />;
+export function SessionControl({ classNames, children, onSignedOut }: SessionControlProps) {
+  const { t } = useTranslation("terms");
+  const state = useSessionSelection(selectActiveSession);
+  const active = state.status === "ready" ? state.value : null;
+  const logout = useLogout(active, onSignedOut);
+  const [intent, setIntent] = useState<DialogIntent>(null);
+  const { actionRef, requestFocus } = useSessionFocus(
+    intent !== null || state.status === "loading" || logout.isPending,
+  );
 
-  const { session } = state;
-  const control = selectAccountControl(session);
-  if (control.kind === "guest")
-    return (
-      <div className={s.root}>
-        <Link className={s.link} to={href("signin", locale)}>
-          {t("signin")}
-        </Link>
-        {control.showHistory && (
-          <Link className={s.history} to={href("customer", locale)}>
-            {t("customer")}
-          </Link>
-        )}
-      </div>
-    );
-
-  const label = (id: Cabinet) =>
-    id === "customer" ? t("account.customer", { ns: "terms" }) : t(id);
-  const logout = <LogoutButton scope={control.scope} classNames={classNames} />;
-  if (control.kind === "direct") {
-    const title = label(control.target);
-    return (
-      <div className={s.root}>
-        <Link
-          classNames={buttonStyles.outline}
-          className={clsx(s.link, buttonStyles.outline.small)}
-          to={href(control.target, locale)}
-          end
-          aria-label={session.displayName ? session.displayName + " · " + title : title}
-          title={title}
-        >
-          <span className={s.name}>{session.displayName || title}</span>
-        </Link>
-        {logout}
-      </div>
-    );
+  let actions: SessionControls;
+  if (state.status === "loading") {
+    actions = { kind: "loading" };
+  } else if (state.status === "error") {
+    actions = {
+      kind: "error",
+      onRetry: () => {
+        requestFocus();
+        state.retry();
+      },
+    };
+  } else if (active) {
+    actions = {
+      kind: "signedIn",
+      name: active.name || t("auth.unnamed"),
+      pending: logout.isPending,
+      failed: logout.isError,
+      onSignOut: () => {
+        requestFocus();
+        logout.mutate(active.scope);
+      },
+    };
+  } else {
+    function open(intent: AccessIntent) {
+      requestFocus();
+      setIntent(intent);
+    }
+    actions = {
+      kind: "guest",
+      onSignIn: () => open("signIn"),
+      onRegister: () => open("register"),
+    };
   }
+
+  // An old dialog must never reopen after logout or a failed session refresh.
+  if (intent && actions.kind !== "guest") setIntent(null);
+
   return (
-    <Dropdown
-      classNames={s}
-      label={<span className={s.name}>{session.displayName || t("account")}</span>}
-    >
-      {control.targets.map((id) => (
-        <Link className={s.link} key={id} to={href(id, locale)} end>
-          {label(id)}
-        </Link>
-      ))}
-      {logout}
-    </Dropdown>
+    <>
+      <SessionActions {...actions} actionRef={actionRef} classNames={classNames} />
+      {intent && (
+        <AccessDialog intent={intent} onClose={() => setIntent(null)} classNames={classNames}>
+          {children}
+        </AccessDialog>
+      )}
+    </>
   );
 }

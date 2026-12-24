@@ -9,7 +9,7 @@ type ContactActions = { onSocialClick?: Partial<Record<SocialChannel, ButtonProp
 type ContactStyles = StyleProps<"contacts" | "item" | "social" | "address">;
 export type ContactListProps = ContactActions & ContactStyles & { country: Country };
 export type FooterLanguagesProps = LanguageProps &
-  StyleProps<"languages" | "title" | "item" | "toggle" | "links" | "check">;
+  StyleProps<"languages" | "wide" | "title" | "item" | "toggle" | "links" | "check">;
 export type FooterProps = ContactActions &
   ContactStyles &
   FooterLanguagesProps & { children?: ReactNode; homeLinkRef?: HomeLinkRef } & StyleProps<

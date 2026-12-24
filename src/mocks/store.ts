@@ -1,6 +1,6 @@
 import { initial, examples } from "./data/scenarios";
 import type { RequestDraft } from "@/services/types";
-import type { ScenarioPatch } from "./data/types";
+import type { AccessMethod, ScenarioPatch } from "./data/types";
 import type { StoredRequest, Listener } from "./types";
 
 export function createMockStore() {
@@ -18,6 +18,15 @@ export function createMockStore() {
     get: () => scenario,
     update(patch: ScenarioPatch) {
       scenario = { ...scenario, ...patch };
+      if (patch.profile) delete scenario.method;
+      notify();
+    },
+    signIn(method: AccessMethod) {
+      if (scenario.profile !== "guest" && scenario.profile !== "history") return;
+      for (const request of additions.values()) {
+        if (request.owner === scenario.profile) request.owner = "customer";
+      }
+      scenario = { ...scenario, profile: "customer", method };
       notify();
     },
     reset() {

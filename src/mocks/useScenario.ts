@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { store } from "./store";
-import type { ScenarioPatch } from "./data/types";
+import type { AccessMethod, ScenarioPatch } from "./data/types";
 
 export function useScenario() {
   const scenario = useSyncExternalStore(store.subscribe, store.get);
@@ -11,5 +11,9 @@ export function useScenario() {
     else store.reset();
     void cache.resetQueries(patch && !patch.profile ? { queryKey: ["data"] } : {});
   }
-  return { scenario, change };
+  function signIn(method: AccessMethod) {
+    store.signIn(method);
+    void cache.resetQueries();
+  }
+  return { scenario, change, signIn };
 }

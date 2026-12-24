@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
-import { canAccess, useSession } from "@/entities/session";
+import { usePageAccess } from "@/entities/session";
 import { usePageContext } from "@/shared/navigation/usePageContext";
 import { Button } from "@/shared/ui";
 import type { ProtectedPageProps } from "./types";
@@ -15,9 +15,9 @@ export function PageOutlet() {
 
 // Public pages never wait for the account request or subscribe to its changes.
 function ProtectedPage({ id, access }: ProtectedPageProps) {
-  const state = useSession();
+  const state = usePageAccess(access);
   const { t } = useTranslation();
-  if (state.status === "ready" && canAccess(state.session, access)) return <Outlet />;
+  if (state.status === "ready" && state.value) return <Outlet />;
   return (
     <>
       <PageTitle>{t(id)}</PageTitle>

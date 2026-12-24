@@ -1,0 +1,11 @@
+@layer vezdom.ui {
+  .root {
+    display: inline-block;
+    flex: none;
+    width: var(--space-1);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: middle;
+  }
+}

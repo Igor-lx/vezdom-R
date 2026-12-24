@@ -14,7 +14,7 @@ export type LogoutScope = "personal" | "company" | "manager";
 
 export type ActiveLogoutScope = LogoutScope | null;
 
-export type SessionState =
-  | { status: "loading" }
-  | { status: "error"; retry: () => void }
-  | { status: "ready"; session: Session };
+export type SessionSelector<T> = (session: Session) => T;
+type UnresolvedSession = { status: "loading" } | { status: "error"; retry: () => void };
+export type SessionSelection<T> = UnresolvedSession | { status: "ready"; value: T };
+export type SessionState = UnresolvedSession | { status: "ready"; session: Session };

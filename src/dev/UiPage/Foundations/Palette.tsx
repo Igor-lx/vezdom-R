@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
 import { useStyleMap } from "@/shared/styles";
-import { Card, linkStyles } from "@/shared/ui";
+import { Card, DotSeparator, linkStyles } from "@/shared/ui";
 import type { PaletteProps, SwatchProps } from "./types";
 import { formatTokens } from "./formatTokens";
 import styles from "./Foundations.module.scss";
@@ -61,7 +61,7 @@ export function Palette({ values, classNames }: PaletteProps) {
       <div className={s.row}>
         <h2>{t("palette")}</h2>
         <span className={s.note}>
-          {t("editStyles")} · <code className={s.path}>{tokenSource}</code>
+          {t("editStyles")} <DotSeparator /> <code className={s.path}>{tokenSource}</code>
         </span>
       </div>
       <div className={s.pair}>

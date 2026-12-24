@@ -14,8 +14,8 @@ export function Breadcrumbs({
   return (
     <nav aria-label={label} className={s.root}>
       <ol className={s.list}>
-        {ancestors.map(({ to, label }) => (
-          <li key={to} className={s.item}>
+        {ancestors.map(({ id, to, label }) => (
+          <li key={id ?? to} className={s.item}>
             <Link to={to} end aria-current={false} className={s.link}>
               {label}
             </Link>

@@ -6,9 +6,6 @@
   }
   .links {
     grid-row: 2;
-    display: flex;
-    gap: var(--space-4);
-    flex-wrap: wrap;
     border-bottom: 1px solid var(--line);
     a {
       padding-block: var(--space-2);

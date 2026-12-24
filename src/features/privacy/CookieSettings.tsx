@@ -2,33 +2,33 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
 import { Button, Checkbox, Dialog, linkStyles } from "@/shared/ui";
-import type { CookieSettingsProps } from "./types";
+import type { CookieDraft, CookieSettingsProps } from "./types";
 import styles from "./CookieSettings.module.scss";
 
 // A demo preference only. No tracking script reads it.
 const key = "vezdom.demo.analytics";
 
+function readAnalytics() {
+  try {
+    return localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export function CookieSettings({ classNames }: CookieSettingsProps) {
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const [analytics, setAnalytics] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [draft, setDraft] = useState<CookieDraft>(null);
   function show() {
-    setFailed(false);
-    try {
-      setAnalytics(localStorage.getItem(key) === "true");
-    } catch {
-      setAnalytics(false);
-    }
-    setOpen(true);
+    setDraft({ analytics: readAnalytics(), failed: false });
   }
   function save(enabled: boolean) {
     try {
       localStorage.setItem(key, String(enabled));
-      setOpen(false);
+      setDraft(null);
     } catch {
-      setFailed(true);
+      setDraft({ analytics: enabled, failed: true });
     }
   }
   const title = t("cookie.settings", { ns: "terms" });
@@ -37,15 +37,15 @@ export function CookieSettings({ classNames }: CookieSettingsProps) {
       <Button className={s.trigger} classNames={linkStyles} aria-haspopup="dialog" onClick={show}>
         {title}
       </Button>
-      {open && (
-        <Dialog open title={title} closeLabel={t("close")} onClose={() => setOpen(false)}>
+      {draft && (
+        <Dialog open title={title} closeLabel={t("close")} onClose={() => setDraft(null)}>
           <p>{t("cookie.description", { ns: "terms" })}</p>
           <Checkbox
             label={t("cookie.analytics", { ns: "terms" })}
-            checked={analytics}
-            onChange={(event) => setAnalytics(event.target.checked)}
+            checked={draft.analytics}
+            onChange={(event) => setDraft({ analytics: event.target.checked, failed: false })}
           />
-          {failed && (
+          {draft.failed && (
             <p role="alert" className={s.error}>
               {t("cookie.failed", { ns: "terms" })}
             </p>
@@ -54,7 +54,9 @@ export function CookieSettings({ classNames }: CookieSettingsProps) {
             <Button variant="outline" onClick={() => save(false)}>
               {t("cookie.necessary", { ns: "terms" })}
             </Button>
-            <Button onClick={() => save(analytics)}>{t("cookie.save", { ns: "terms" })}</Button>
+            <Button onClick={() => save(draft.analytics)}>
+              {t("cookie.save", { ns: "terms" })}
+            </Button>
           </div>
         </Dialog>
       )}

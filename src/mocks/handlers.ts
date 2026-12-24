@@ -27,9 +27,9 @@ export const handlers = [
   http.get("/api/cabinets", ({ request }) => {
     const { searchParams } = new URL(request.url);
     const locale = parseLocale(searchParams.get("country"), searchParams.get("lang"));
-    const { profile } = store.get();
+    const { profile, method } = store.get();
     const history = profile === "history" || (profile === "guest" && store.requests().length > 0);
-    return HttpResponse.json(sessionFor(profile, locale ?? defaultLocale, history));
+    return HttpResponse.json(sessionFor(profile, locale ?? defaultLocale, history, method));
   }),
   ...["/api/portal/logout", "/api/rentals/logout", "/api/workflow/admin/logout"].map((path) =>
     http.post(path, () => {

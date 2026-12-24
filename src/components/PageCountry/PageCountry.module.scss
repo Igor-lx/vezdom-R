@@ -6,13 +6,5 @@
     font-size: var(--country-size);
     color: var(--muted);
     overflow-wrap: anywhere;
-
-    &::before {
-      content: "";
-      flex: 0 0 var(--space-1);
-      height: var(--space-1);
-      border-radius: 50%;
-      background: currentColor;
-    }
   }
 }

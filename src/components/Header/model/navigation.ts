@@ -1,11 +1,23 @@
 import { hasProviderProfile, type Session } from "@/entities/session";
+import { sectionHomes } from "@/shared/navigation/sections";
 import type { PageContext } from "@/shared/navigation/types";
-import type { PrimaryAction } from "./types";
+import type { AnchorsByPage, PrimaryAction } from "./types";
 
-export function audienceTarget(id: PageContext["id"]) {
-  if (id === "forCustomers") return "forProviders";
-  if (id === "forProviders") return "forCustomers";
-  return null;
+export function audienceTarget(home: PageContext["home"]) {
+  return home === sectionHomes.providers ? sectionHomes.customers : sectionHomes.providers;
+}
+
+// Remove disabled on each page once the section with the matching id exists.
+const anchorsByPage: AnchorsByPage = {
+  forCustomers: [
+    { to: "#how", label: "how", disabled: true },
+    { to: "#services", label: "services", disabled: true },
+  ],
+  forProviders: [{ to: "#how", label: "how", disabled: true }],
+};
+
+export function pageAnchors(id: PageContext["id"]) {
+  return (id && anchorsByPage[id]) ?? [];
 }
 
 export function primaryAction(

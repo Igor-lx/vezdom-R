@@ -46,11 +46,14 @@ it("switches the country alone, including section links, translations and search
   const canonical = () =>
     document.head.querySelector('link[rel="canonical"]')?.getAttribute("href");
   expect(screen.getByText("Черногория")).toBeTruthy();
+  const home = screen.getByRole("link", { name: "Главная" });
+  home.focus();
   expect(canonical()).toBe("https://vezdom.com/montenegro/ru/partners");
   const to = localize(router.state.location, { country });
   expect(to).toBe("/serbia/ru/partners?ref=test#top");
   await act(() => router.navigate(to));
   expect(screen.getByText("Сербия")).toBeTruthy();
+  expect(document.activeElement).toBe(home);
   expect(screen.getByRole("link", { name: "Главная" }).getAttribute("href")).toBe(
     "/serbia/ru/partners",
   );
@@ -78,6 +81,8 @@ it("switches the country alone, including section links, translations and search
     canonical(),
   );
   await act(() => router.navigate(localize(router.state.location, { lang: "en" })));
+  expect(document.activeElement).toBe(home);
+  expect(home.getAttribute("href")).toBe("/serbia/en/partners");
   expect(screen.getByText("Serbia")).toBeTruthy();
   expect(canonical()).toBe("https://vezdom.com/serbia/en/partners");
   await act(() => router.navigate(-1));

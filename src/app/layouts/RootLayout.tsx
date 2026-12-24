@@ -1,24 +1,49 @@
 import type { RootLayoutProps, SiteLayoutProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
-import { memo, useMemo, useRef } from "react";
+import { lazy, memo, useMemo, useRef } from "react";
 import { PageOutlet } from "./PageOutlet";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
+import { SessionControl } from "@/features/session/SessionControl";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
 import { defaultLocale, htmlLanguage, parseLocale, siteRoot } from "@/shared/config/locale";
-import { SiteLocaleContext } from "@/shared/navigation/useSiteLocale";
+import { SiteLocaleContext, useSiteLocale } from "@/shared/navigation/useSiteLocale";
+import { usePageContext } from "@/shared/navigation/usePageContext";
+import { href } from "@/shared/config/routes";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { Link } from "@/shared/ui";
 import { PublicPageLinks } from "./PublicPageLinks";
 import styles from "./RootLayout.module.scss";
 
+const DemoAccessForm = __DEV_TOOLS__
+  ? lazy(() => import("@/dev/DemoAccessForm/DemoAccessForm"))
+  : null;
+
 export function RootLayout({ classNames }: RootLayoutProps) {
   const { country, lang } = useParams();
   const locale = useMemo(() => parseLocale(country, lang), [country, lang]);
   return <SiteLayout classNames={classNames} locale={locale} />;
+}
+
+// Only the redirect depends on the route. Switching showcases keeps the same session element.
+function HeaderSession() {
+  const page = usePageContext();
+  const locale = useSiteLocale();
+  const navigate = useNavigate();
+  const destination = page.id === "customer" ? href(page.home, locale) : null;
+  return useMemo(() => {
+    const onSignedOut = destination
+      ? () => void navigate(destination, { replace: true })
+      : undefined;
+    return (
+      <SessionControl onSignedOut={onSignedOut}>
+        {DemoAccessForm && <DemoAccessForm />}
+      </SessionControl>
+    );
+  }, [destination, navigate]);
 }
 
 // The provider value only changes when the country or language changes.
@@ -39,7 +64,7 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
       {locale && <PublicPageLinks />}
       <div className={s.layout}>
         <div>
-          <Header homeLinkRef={homeLinkRef} />
+          <Header homeLinkRef={homeLinkRef} session={<HeaderSession />} />
           <PageCountry classNames={{ root: s.country }} />
         </div>
         <main className={s.main}>{locale ? <PageOutlet /> : <NotFoundPage />}</main>

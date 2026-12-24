@@ -1,7 +1,7 @@
 import type { SiteLocale } from "@/shared/config/types";
 import { href } from "@/shared/config/routes";
 import type { SessionResponse } from "@/services/types";
-import type { Profile, Scenario, ProfileNames, Destinations } from "./types";
+import type { AccessMethod, Profile, Scenario, ProfileNames, Destinations } from "./types";
 export const profiles = [
   "guest",
   "history",
@@ -16,7 +16,7 @@ export const profiles = [
 const names: ProfileNames = {
   guest: "",
   history: "",
-  customer: "Анна Волкова",
+  customer: "Lord Voldemord",
   pending: "Иван Петров",
   provider: "Marko Jović",
   suspended: "Олег Смирнов",
@@ -28,6 +28,7 @@ export function sessionFor(
   profile: Profile,
   locale: SiteLocale,
   hasGuestHistory = profile === "history",
+  method: AccessMethod = profile === "customer" ? "email" : "telegram",
 ): SessionResponse {
   const signedIn = !["guest", "history", "admin", "company"].includes(profile);
   const provider = ["provider", "pending", "suspended", "multi"].includes(profile);
@@ -43,7 +44,7 @@ export function sessionFor(
     company,
     provider,
     authenticated: signedIn,
-    auth_method: signedIn ? (profile === "customer" ? "email" : "telegram") : null,
+    auth_method: signedIn ? method : null,
     has_guest_history: hasGuestHistory,
     display_name: names[profile],
     provider_state: provider

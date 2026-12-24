@@ -9,7 +9,7 @@ export function PageBreadcrumbs({ current, classNames }: PageBreadcrumbsProps) {
   return (
     <Breadcrumbs
       aria-label={t("breadcrumbs")}
-      ancestors={[{ to: home, label: t("home", { ns: "terms" }) }]}
+      ancestors={[{ id: "home", to: home, label: t("home", { ns: "terms" }) }]}
       current={current}
       classNames={classNames}
     />

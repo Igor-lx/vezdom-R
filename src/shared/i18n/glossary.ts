@@ -187,7 +187,19 @@ export function createGlossary(forms = words) {
       "Moji podaci i podsjetnici",
     ),
     "auth.sign_in": tr("Войти", "Sign in", "Prijavite se"),
-    "auth.register": tr("Зарегистрироваться", "Register", "Registrujte se"),
+    "auth.register": tr("Регистрация", "Registration", "Registracija"),
+    "auth.sign_in_title": tr("Вход", "Sign in", "Prijava"),
+    "auth.unnamed": tr("Вы вошли", "Signed in", "Prijavljeni ste"),
+    "auth.first_time": tr(
+      "При первом входе мы создадим аккаунт",
+      `We’ll create an ${en.account} when you first sign in`,
+      `Pri prvoj prijavi kreiraćemo ${me.account}`,
+    ),
+    "auth.unavailable": tr(
+      "Вход и регистрация пока недоступны.",
+      "Sign-in and registration are not available yet.",
+      "Prijava i registracija još nijesu dostupne.",
+    ),
     "auth.sign_out": tr("Выйти", "Sign out", "Odjavite se"),
     "auth.telegram": tr(
       `Продолжить с ${telegram}`,
@@ -410,11 +422,22 @@ export function createGlossary(forms = words) {
 }
 export const glossary = createGlossary();
 
-// Only the development routes register this namespace.
+// Only development components register this namespace.
 export function createDevelopmentGlossary({ forms, terms } = glossary) {
   const { ru, en, me, telegram, email } = forms;
   return {
     pages: tr("Страницы", "Pages", "Stranice"),
+    demoAccess: tr(
+      `Деморежим. Вход в тестовый аккаунт без отправки писем и подключения к ${telegram}.`,
+      `Demo sign-in uses a test ${en.account}. No emails are sent and ${telegram} is not connected.`,
+      `Demo prijava koristi probni ${me.account}. Ne šaljemo poruke i ne povezujemo se sa servisom ${telegram}.`,
+    ),
+    or: tr("или", "or", "ili"),
+    emailCode: tr("Код из письма", "Email code", "Kod iz poruke"),
+    demoCode: tr("Демо-код {{code}}", "Demo code {{code}}", "Demo kod {{code}}"),
+    wrongCode: tr("Неверный код", "Incorrect code", "Pogrešan kod"),
+    changeEmail: tr(`Изменить ${email}`, `Change ${email}`, "Promijenite adresu e-pošte"),
+    continue: tr("Продолжить", "Continue", "Nastavite"),
     ui: tr("Компоненты", "Components", "Komponente"),
     palette: tr("Палитра", "Palette", "Paleta"),
     colourDetails: tr("Цвета интерфейса", "Interface colours", "Boje interfejsa"),

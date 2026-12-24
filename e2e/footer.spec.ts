@@ -108,6 +108,28 @@ test("cookie preferences can be closed, saved and revoked without leaving the pa
   await expect(page).toHaveURL("/montenegro/ru/partners");
 });
 
+test("a failed cookie save keeps the draft only until the dialog closes", async ({ page }) => {
+  await page.addInitScript(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "vezdom.demo.analytics") throw new Error("storage unavailable");
+      write.call(this, key, value);
+    };
+  });
+  await page.goto("/montenegro/ru");
+  const open = page.getByRole("button", { name: "Настройки cookie" });
+  const dialog = page.getByRole("dialog");
+  await open.click();
+  await dialog.getByRole("checkbox").check();
+  await dialog.getByRole("button", { name: "Сохранить выбор" }).click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(dialog.getByRole("checkbox")).toBeChecked();
+  await page.keyboard.press("Escape");
+  await open.click();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(dialog.getByRole("checkbox")).not.toBeChecked();
+});
+
 test("desktop footer columns move independently without affecting mobile layout", async ({
   page,
 }) => {

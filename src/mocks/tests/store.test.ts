@@ -21,6 +21,25 @@ it("isolates additions by scenario, preserves the key on retry, resets all addit
   store.reset();
   expect(store.requests()).toEqual([]);
 });
+it("claims local guest requests only on explicit sign-in and clears the method on profile change", () => {
+  const store = createMockStore();
+  const id = store.create({
+    request_key: crypto.randomUUID(),
+    message: "Тест",
+    city: "Bar",
+    category: "home",
+  });
+  store.update({ profile: "customer" });
+  expect(store.requests().some((request) => request.id === id)).toBe(false);
+  store.update({ profile: "guest" });
+  store.signIn("telegram");
+  expect(store.get()).toMatchObject({ profile: "customer", method: "telegram" });
+  expect(store.requests()[0]?.id).toBe(id);
+  store.update({ profile: "guest" });
+  expect(store.get().method).toBeUndefined();
+  expect(store.requests()).toEqual([]);
+});
+
 it("distinguishes browser access from signed-in roles", () => {
   expect(sessionFor("history", { country: "montenegro", lang: "en" })).toMatchObject({
     authenticated: false,

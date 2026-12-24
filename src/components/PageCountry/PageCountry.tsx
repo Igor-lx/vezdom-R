@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { SiteLocaleContext } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
+import { DotSeparator } from "@/shared/ui";
 import type { PageCountryProps } from "./types";
 import styles from "./PageCountry.module.scss";
 
@@ -12,6 +13,7 @@ export function PageCountry({ classNames }: PageCountryProps) {
   if (!locale) return null;
   return (
     <p className={s.root} data-country={locale.country}>
+      <DotSeparator />
       {t(locale.country)}
     </p>
   );

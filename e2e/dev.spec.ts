@@ -23,18 +23,23 @@ async function scenario(page: Page, key: string, value: string) {
   await clickButton(page, "Готово");
 }
 
+async function openDemoPage(page: Page, path: string) {
+  await page.getByRole("link", { name: "Страницы", exact: true }).click();
+  await page.locator('main a[href="/montenegro/ru/' + path + '"]').click();
+}
+
 test("mock profile follows SPA links to a standalone page and back", async ({ page }) => {
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "provider");
   await page.getByRole("link", { name: "Страницы", exact: true }).click();
-  await page.getByRole("link", { name: "Заказчикам · /montenegro/ru" }).click();
-  await expect(page.locator("main > h1")).toHaveText("Заказчикам");
+  await page
+    .getByRole("link", { name: "Кабинет исполнителя · /montenegro/ru/provider", exact: true })
+    .click();
   await expect(page.getByRole("navigation", { name: "Разработка" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Marko Jović" }).click();
-  await expect(
-    page.getByRole("banner").getByRole("link", { name: "Кабинет заказчика" }),
-  ).toHaveAttribute("href", "/montenegro/ru/requests");
-  await page.getByRole("link", { name: "Кабинет исполнителя" }).click();
+  const header = page.getByRole("banner");
+  await expect(header.getByText("Marko Jović")).toBeVisible();
+  await expect(header.getByRole("button", { name: "Marko Jović" })).toHaveCount(0);
+  await expect(header.getByRole("link", { name: /Marko Jović|Кабинет/ })).toHaveCount(0);
   await expect(page).toHaveURL(/\/montenegro\/ru\/provider$/);
   await expect(page.locator("h1")).toHaveText("Кабинет исполнителя");
   const home = page
@@ -55,7 +60,7 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
   });
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "customer");
-  await expect(page.getByText("Анна Волкова")).toBeVisible();
+  await expect(page.getByText("Lord Voldemord")).toBeVisible();
   const city = page.getByLabel("Город");
   await expect(city).toHaveAttribute("placeholder", "Например, Будва, Бечичи");
   await expect(city).toHaveValue("");
@@ -76,9 +81,9 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
   await expect(page.locator("pre")).toContainText("Demo Rent");
   await page.getByLabel("Источник").selectOption("bookings");
   await expect(page.locator("pre")).toContainText("Demo Compact");
-  await page.getByText("Александра Константинопольская", { exact: true }).first().click();
+  await expect(page.getByRole("banner").getByText("Александра Константинопольская")).toBeVisible();
   await clickButton(page, "Выйти");
-  await expect(page.getByRole("link", { name: "Войти" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Войти" })).toBeVisible();
   await clickButton(page, "Сценарии");
   await clickButton(page, "Сбросить");
   await clickButton(page, "Готово");
@@ -106,7 +111,7 @@ test("a guest can preview long lists without changing the saved data", async ({ 
 test("mobile pages, fields, modal and keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/montenegro/ru/dev/mocks");
-  await expect(page.getByRole("link", { name: "Войти" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Войти" })).toBeVisible();
   await scenario(page, "Пользователь", "multi");
   await expect(page.getByText("Александра Константинопольская", { exact: true })).toBeVisible();
   for (const label of ["Моки", "Страницы", "Компоненты"]) {
@@ -267,7 +272,7 @@ test("mobile audience switch keeps the active account and fits next to a long na
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "multi");
-  const account = page.getByRole("button", { name: "Александра Константинопольская" });
+  const account = page.getByRole("banner").getByText("Александра Константинопольская");
   await expect(account).toBeVisible();
   await page.getByRole("banner").getByRole("link", { name: "VEZDOM", exact: true }).click();
   for (const label of ["Исполнителям", "Заказчикам"]) {
@@ -381,7 +386,7 @@ test("provider status changes the action preview and logout closes the protected
   await expect(providers).toContainText("Стать исполнителем");
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "pending");
-  await expect(page.getByRole("button", { name: "Иван Петров" })).toBeVisible();
+  await expect(page.getByRole("banner").getByText("Иван Петров")).toBeVisible();
   await page.getByRole("link", { name: "Страницы", exact: true }).click();
   await expect(providers).toBeVisible();
   await expect(providers).not.toContainText("Стать исполнителем");
@@ -390,9 +395,8 @@ test("provider status changes the action preview and logout closes the protected
     .click();
   await expect(page.locator("main > h1")).toHaveText("Кабинет исполнителя");
   await expect(page.locator("main [role=status]")).toHaveCount(0);
-  await clickButton(page, "Иван Петров");
   await clickButton(page, "Выйти");
-  await expect(page.getByRole("link", { name: "Войти" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Войти" })).toBeVisible();
   await expect(page.locator("main [role=status]")).toHaveText("У вас нет доступа к этой странице.");
   await expect(page.getByRole("link", { name: "Главная", exact: true })).toHaveAttribute(
     "href",
@@ -412,12 +416,12 @@ test("creating a mock request unlocks history without signing the guest in", asy
   await page.getByLabel("Тестовая заявка").fill("Проверка истории");
   await clickButton(page, "Добавить");
   await expect(page.locator("pre")).toContainText("Проверка истории");
-  await expect(history).toHaveAttribute("href", "/montenegro/ru/requests");
+  await expect(history).toHaveCount(0);
   await expect(footerHistory).toHaveAttribute("href", "/montenegro/ru/requests");
-  await history.click();
+  await footerHistory.click();
   await expect(page.locator("main > h1")).toHaveText("Мои заявки");
   await expect(
-    page.getByRole("banner").getByRole("link", { name: "Войти", exact: true }),
+    page.getByRole("banner").getByRole("button", { name: "Войти", exact: true }),
   ).toBeVisible();
   await expect(page.locator("main [role=status]")).toHaveCount(0);
 });
@@ -440,10 +444,10 @@ test("a session error never impersonates a guest and one retry recovers both con
   const main = page.getByRole("main");
   const header = page.getByRole("banner");
   await expect(main.getByRole("alert")).toContainText("Ошибка загрузки");
-  await expect(header.getByRole("link", { name: "Войти" })).toHaveCount(0);
+  await expect(header.getByRole("button", { name: "Войти" })).toHaveCount(0);
   await expect(header.getByRole("button", { name: "Повторить" })).toBeVisible();
   await main.getByRole("button", { name: "Повторить" }).click();
-  await expect(header.getByRole("link", { name: "Войти" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Войти" })).toBeVisible();
   await expect(main.getByRole("status")).toContainText("нет доступа");
 });
 
@@ -452,8 +456,7 @@ test("language changes keep an authorized page mounted and logout clears both lo
 }) => {
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "provider");
-  await clickButton(page, "Marko Jović");
-  await page.getByRole("link", { name: "Кабинет исполнителя", exact: true }).click();
+  await openDemoPage(page, "provider");
   const heading = page.locator("main > h1");
   await expect(heading).toHaveText("Кабинет исполнителя");
   const original = await heading.elementHandle();
@@ -468,44 +471,45 @@ test("language changes keep an authorized page mounted and logout clears both lo
   await expect(heading).not.toHaveText("Кабинет исполнителя");
   expect(await original.evaluate((node) => node.isConnected)).toBe(true);
   expect(sessionRequests).toEqual([]);
-  await clickButton(page, "Marko Jović");
   await banner.getByRole("button", { name: /Sign out|Log out/ }).click();
   await expect(page.locator("main [role=status]")).toContainText("access");
   await page.goBack();
   await expect(page.locator("main [role=status]")).toContainText("нет доступа");
-  await expect(banner.getByRole("link", { name: "Войти" })).toBeVisible();
+  await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
 });
 
 for (const [profile, name, path, logout] of [
-  ["customer", "Анна Волкова", "requests", "/api/portal/logout"],
+  ["customer", "Lord Voldemord", "requests", "/api/portal/logout"],
   ["company", "Demo Rent", "car-rental/company", "/api/rentals/logout"],
   ["admin", "Елена Орлова", "_office", "/api/workflow/admin/logout"],
 ] as const) {
-  test(
-    "one available cabinet opens directly and signs out of the correct session: " + profile,
-    async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 780 });
-      await page.goto("/montenegro/ru/dev/mocks");
-      await scenario(page, "Пользователь", profile);
-      const banner = page.getByRole("banner");
-      const account = banner.getByRole("link", { name });
-      await expect(account).toHaveAttribute("href", "/montenegro/ru/" + path);
-      await expect(banner.getByRole("button", { name })).toHaveCount(0);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-        320,
-      );
-      await account.click();
-      await expect(page).toHaveURL("/montenegro/ru/" + path);
-      await expect(page.locator("main [role=status]")).toHaveCount(0);
-      const request = page.waitForRequest(
-        (r) => r.method() === "POST" && new URL(r.url()).pathname === logout,
-      );
-      await clickButton(page, "Выйти");
-      await request;
-      await expect(banner.getByRole("link", { name: "Войти" })).toBeVisible();
+  test("plain name and direct sign-out use the correct session: " + profile, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page.goto("/montenegro/ru/dev/mocks");
+    await scenario(page, "Пользователь", profile);
+    const banner = page.getByRole("banner");
+    await expect(banner.getByText(name)).toBeVisible();
+    await expect(banner.getByRole("link", { name })).toHaveCount(0);
+    await expect(banner.getByRole("button", { name })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    await openDemoPage(page, path);
+    await expect(page).toHaveURL("/montenegro/ru/" + path);
+    await expect(page.locator("main [role=status]")).toHaveCount(0);
+    const request = page.waitForRequest(
+      (r) => r.method() === "POST" && new URL(r.url()).pathname === logout,
+    );
+    await clickButton(page, "Выйти");
+    await request;
+    await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
+    if (path === "requests") {
+      await expect(page).toHaveURL("/montenegro/ru");
+      await expect(page.locator("main > h1")).toHaveText("Заказчикам");
+    } else {
       await expect(page.locator("main [role=status]")).toContainText("нет доступа");
-    },
-  );
+    }
+  });
 }
 
 test("a rejected logout keeps the current cabinet open until retry succeeds", async ({ page }) => {
@@ -523,14 +527,24 @@ test("a rejected logout keeps the current cabinet open until retry succeeds", as
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "customer");
   const banner = page.getByRole("banner");
-  const account = banner.getByRole("link", { name: /Анна Волкова/ });
-  await account.click();
+  const account = banner.getByText("Lord Voldemord");
+  await openDemoPage(page, "requests");
   await expect(page).toHaveURL("/montenegro/ru/requests");
+  const exit = banner.getByRole("button", { name: "Выйти" });
+  const original = await exit.elementHandle();
+  const bounds = await exit.boundingBox();
   await clickButton(page, "Выйти");
-  await expect(banner.getByRole("button", { name: "Повторить выход" })).toBeVisible();
+  const retry = banner.getByRole("button", { name: "Повторить выход" });
+  await expect(retry).toBeFocused();
+  expect(await retry.boundingBox()).toEqual(bounds);
+  expect(await retry.evaluate((node, initial) => node === initial, original)).toBe(true);
+  await expect(page).toHaveURL("/montenegro/ru/requests");
   await expect(account).toBeVisible();
   await expect(page.locator("main [role=status]")).toHaveCount(0);
   await clickButton(page, "Повторить выход");
-  await expect(banner.getByRole("link", { name: "Войти" })).toBeVisible();
-  await expect(page.locator("main [role=status]")).toContainText("нет доступа");
+  await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
+  await expect(page).toHaveURL("/montenegro/ru");
+  await expect(page.locator("main > h1")).toHaveText("Заказчикам");
+  await page.goBack();
+  await expect(page).toHaveURL("/montenegro/ru/dev");
 });

@@ -15,5 +15,6 @@ export function devResourcesFor(lang: Language, source = development) {
 }
 export function registerDevTranslations() {
   for (const language of languageCodes)
-    i18n.addResourceBundle(language, "dev", devResourcesFor(language));
+    if (!i18n.hasResourceBundle(language, "dev"))
+      i18n.addResourceBundle(language, "dev", devResourcesFor(language));
 }

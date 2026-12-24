@@ -1,4 +1,10 @@
-export { useSession, sessionOptions, sessionKey } from "./model/useSession";
+export {
+  useSession,
+  useSessionSelection,
+  usePageAccess,
+  sessionOptions,
+  sessionKey,
+} from "./model/useSession";
 export {
   canAccess,
   hasProviderProfile,

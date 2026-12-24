@@ -16,7 +16,7 @@ export function FooterLanguages({ lang, classNames }: FooterLanguagesProps) {
   const [expanded, setExpanded] = useState(false);
   const many = languageCodes.length > 3;
   return (
-    <nav className={clsx(s.languages, many && styles.wide)} aria-label={t("language")}>
+    <nav className={clsx(s.languages, many && s.wide)} aria-label={t("language")}>
       <h2 className={s.title}>{t("language")}</h2>
       {many && (
         <Button

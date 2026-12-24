@@ -7,7 +7,13 @@ import { languages } from "@/shared/i18n/glossary";
 import { Dropdown } from "@/shared/ui";
 import styles from "./Header.module.scss";
 
-const languageStyles = { icon: styles.languageIcon };
+const languageStyles = {
+  icon: styles.languageIcon,
+  trigger: styles.languageTrigger,
+  arrow: styles.languageArrow,
+  options: styles.languageOptions,
+  root: styles.language,
+};
 
 export function LanguageMenu({ lang, classNames }: LanguageMenuProps) {
   const s = useStyleMap(languageStyles, classNames);

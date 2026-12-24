@@ -21,6 +21,8 @@
 | Компоненты                    | Содержание и поведение извне                                                               | Общие части оформления                                 |
 | ----------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `Breadcrumbs`                 | `ancestors`, `current`, `aria-label`, необязательный `separator`                           | `root`, `list`, `item`, `link`, `separator`, `current` |
+| `NavLinks`                    | `items` с подписями и параметрами `Link`, атрибуты списка                                  | `root`, `item`, `link`                                 |
+| `DotSeparator`                | Декоративная точка цвета текста                                                            | `root`                                                 |
 | `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`                       |
 | `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children` | `root`, `label`, `control`, `hint`, `error`            |
 | `Checkbox`, `Radio`           | `label`, `checked` или `defaultChecked`, события поля                                      | `root`, `label`, `control`                             |
@@ -69,6 +71,24 @@ export function RetryButton({ retry }: RetryButtonProps) {
 
 `buttonStyles` экспортируется из `@/shared/ui`. Пример работает на [странице компонентов](../../dev/UiPage/ButtonExamples.tsx) с `useTranslation("dev")`. У кнопки по умолчанию основное оформление. Для одного из готовых вариантов можно также указать `variant="outline"`, `variant="text"` или `variant="danger"`. Свой SCSS-модуль без слоя можно передать поверх любого варианта.
 
+### Список ссылок
+
+[NavLinks](NavLinks/NavLinks.tsx) принимает любое число пунктов в порядке отображения. Обёртку `nav` и её доступное имя задаёт родитель. Пример со страницами виден в [меню галереи](../../dev/DevLayout.tsx).
+
+```tsx
+<nav aria-label={navigationLabel}>
+  <NavLinks
+    items={[
+      { to: "#services", label: servicesLabel },
+      { to: "#how", label: howLabel },
+      { to: helpUrl, label: helpLabel, end: true },
+    ]}
+  />
+</nav>
+```
+
+Для якоря нужен элемент с соответствующим `id` на странице. Переход по фрагменту выполняет браузер. Пункт поддерживает параметры `Link`, включая `disabled`, `onClick` и `classNames`. Ключом служит `id` пункта или его адрес. Для повторяющихся адресов задавайте уникальные `id`. При пустом `items` компонент ничего не выводит.
+
 ### Общее оформление Button и Link
 
 ```tsx
@@ -97,6 +117,8 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 | Компонент                     | Ключи `classNames`                                                                                            |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `Breadcrumbs`                 | `root`, `list`, `item`, `link`, `separator`, `current`                                                        |
+| `NavLinks`                    | `root`, `item`, `link`                                                                                        |
+| `DotSeparator`                | `root`                                                                                                        |
 | `Button`                      | `appearance`, `root`, `disabled`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
 | `Link`                        | `appearance`, `root`, `active`, `disabled`                                                                    |
 | `Card`                        | `root`                                                                                                        |
@@ -111,7 +133,9 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 
 ## Поведение
 
-- `Breadcrumbs` получает упорядоченный массив `ancestors` со ссылками `{ to, label }` и отдельное название `current`. Разделитель по умолчанию — косая черта. Только текущая страница помечается `aria-current="page"`. На странице галереи компонент виден над служебным меню.
+- `DotSeparator` скрыт от скринридеров и наследует цвет текста. Родитель определяет видимость и отступы. Пример в галерее находится рядом с путём к файлу общих стилей.
+
+- `Breadcrumbs` получает упорядоченный массив `ancestors` со ссылками `{ id?, to, label }` и отдельное название `current`. Для меняющихся адресов передайте стабильный `id`, чтобы сохранять фокус при смене страны или языка. По умолчанию ключом служит `to`. Разделитель по умолчанию — косая черта. Только текущая страница помечается `aria-current="page"`.
 
 - Передавайте переведённый текст через `children`, `label`, `legend`, `title`, `closeLabel` и атрибуты доступности. Компонент с одной иконкой должен иметь доступное имя. При смене языка сохраняйте значения, ключи элементов и идентификаторы вариантов.
 - У кнопки по умолчанию `type="button"`. Для отправки формы укажите `type="submit"`. Состояние `loading` блокирует повторные нажатия.

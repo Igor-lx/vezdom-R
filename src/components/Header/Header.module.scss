@@ -1,7 +1,24 @@
 @layer vezdom.site {
   .bar {
+    --action-height: 36px; // Выбор языка и вход/выход
+
+    // Ширина места под обе подписи. Текст начинается у левого края.
+    --audience-min-width: 8.25em; // RU и по умолчанию
+
+    // Отступы между соседними элементами, от края до края.
+    --gap-before-dot: clamp(2px, 1.2vw, 2px); // Переключатель → точка
+    --gap-after-dot: clamp(9px, 1.25vw, 63px); // Точка → первая ссылка
+    --page-links-gap: clamp(var(--space-2), 2.5vw, var(--space-4)); // Между ссылками
+
     background: var(--surface);
     border-bottom: 1px solid var(--line);
+
+    &:lang(en) {
+      --audience-min-width: 9.5em;
+    }
+    &:lang(cnr) {
+      --audience-min-width: 6.125em;
+    }
   }
   .inner,
   .actions {
@@ -18,25 +35,55 @@
     margin-left: auto;
     gap: 12px;
     min-width: 0;
+    max-width: 100%;
+  }
+  .language {
+    flex: none;
+  }
+  .languageTrigger {
+    min-height: var(--action-height);
+    padding-block: var(--space-1);
   }
   .navigation {
     display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-4);
+    align-items: center;
     font-size: var(--nav-size);
     min-width: 0;
   }
-  .navLink {
+  .separator {
+    margin-inline: var(--gap-before-dot) var(--gap-after-dot);
+    color: var(--muted);
+  }
+  .audience {
     display: inline-flex;
     align-items: center;
+    min-width: var(--audience-min-width);
     min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  .pageLinks {
+    column-gap: var(--page-links-gap);
+  }
+  .navLink {
     &[aria-disabled="true"] {
-      color: var(--primary);
+      color: var(--link);
       cursor: default;
     }
   }
   .brand {
     width: 128px;
+  }
+  @media (max-width: 650px), (881px <= width <= 1040px) {
+    .actions {
+      gap: 6px;
+      .languageTrigger {
+        font-size: var(--nav-sm-size);
+        padding-inline: var(--space-2);
+      }
+      .languageIcon {
+        display: none;
+      }
+    }
   }
   @media (max-width: 650px) {
     .inner {
@@ -46,20 +93,26 @@
     .brand {
       width: 98px;
     }
-    .actions {
-      gap: 6px;
-      button {
-        font-size: var(--nav-sm-size);
-        padding: 8px;
-      }
-      .languageIcon {
-        display: none;
-      }
+    .languageOptions:not([hidden]) {
+      left: 0;
+      right: auto;
+    }
+  }
+  @media (max-width: 420px) {
+    .languageArrow {
+      display: none;
     }
   }
   @media (max-width: 370px) {
     .brand {
       width: 80px;
+    }
+    .inner,
+    .actions {
+      gap: var(--space-1);
+    }
+    .actions .languageTrigger {
+      padding-inline: 6px;
     }
   }
 
@@ -73,7 +126,6 @@
     .navigation {
       grid-column: 1 / -1;
       grid-row: 2;
-      column-gap: var(--space-3);
       font-size: var(--nav-sm-size);
     }
   }
