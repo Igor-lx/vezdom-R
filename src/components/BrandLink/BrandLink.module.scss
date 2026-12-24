@@ -1,0 +1,39 @@
+@layer vezdom.site {
+  .root {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+  }
+  .mark {
+    width: 100%;
+    fill: var(--wordmark);
+    color: var(--monogram);
+    transition:
+      fill var(--motion),
+      color var(--motion);
+  }
+  .light {
+    --wordmark: var(--primary);
+    --monogram: var(--secondary);
+    --wordmark-hover: var(--secondary);
+    --monogram-hover: var(--primary);
+  }
+  .dark {
+    --wordmark: var(--on-dark);
+    --monogram: var(--on-dark);
+    --wordmark-hover: var(--accent);
+    --monogram-hover: var(--accent);
+  }
+  .root:is(:focus-visible, :active) .mark {
+    fill: var(--wordmark-hover);
+    color: var(--monogram-hover);
+  }
+  @media (hover: hover) {
+    .root:hover .mark {
+      fill: var(--wordmark-hover);
+      color: var(--monogram-hover);
+    }
+  }
+}

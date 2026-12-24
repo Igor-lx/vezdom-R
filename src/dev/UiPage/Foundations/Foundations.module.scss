@@ -1,0 +1,149 @@
+@use "../../../shared/styles/hover";
+
+@layer vezdom.site {
+  .section,
+  .panel,
+  .sample,
+  .pair,
+  .tokens,
+  .surface,
+  .messages,
+  .scale,
+  .shapes {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+  .section {
+    code {
+      display: block;
+      font-size: var(--caption-size);
+      line-height: var(--control-leading);
+    }
+  }
+  .panel {
+    align-content: start;
+    gap: var(--space-5);
+    padding: clamp(16px, 2vw, 24px);
+  }
+  .pair {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    overflow-wrap: anywhere;
+  }
+  .note {
+    color: var(--muted);
+    font-size: var(--label-size);
+  }
+  .brand {
+    width: 7rem;
+  }
+  .dark {
+    --link: var(--link-dark);
+    --link-hover: var(--link-dark-hover);
+    background: var(--dark);
+    border-color: var(--dark);
+    color: var(--on-dark);
+    h3 {
+      color: var(--accent);
+    }
+    .note {
+      color: var(--muted-dark);
+    }
+    :focus-visible {
+      outline-color: var(--accent);
+      box-shadow: none;
+    }
+  }
+  .hover {
+    @include hover.link;
+  }
+  .section .path {
+    display: inline;
+  }
+  .sample {
+    align-content: start;
+    gap: var(--space-2);
+  }
+  .surface {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+    align-items: end;
+    font-size: var(--label-size);
+  }
+  .tokens {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 166px), 1fr));
+  }
+  .swatch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .colour {
+    flex: none;
+    width: var(--control-sm);
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    border-radius: var(--radius-sm);
+  }
+  .messages {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+    > div {
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      strong {
+        display: block;
+        margin-bottom: var(--space-2);
+      }
+    }
+  }
+  .heading {
+    font-family: var(--font-heading);
+    font-weight: var(--medium);
+    color: var(--primary);
+    line-height: var(--heading-leading);
+    letter-spacing: var(--heading-spacing);
+  }
+  .scale {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: var(--space-2) var(--space-6);
+  }
+  .text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-2);
+  }
+  .measure {
+    display: grid;
+    grid-template-columns: minmax(0, 7rem) 1fr auto;
+    gap: var(--space-2);
+    align-items: center;
+    span {
+      max-width: 100%;
+      height: var(--space-2);
+      background: var(--primary);
+    }
+  }
+  .shapes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    row-gap: var(--space-6);
+  }
+  .block {
+    display: block;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    width: 6rem;
+    height: var(--space-8);
+    margin-bottom: var(--space-3);
+  }
+}

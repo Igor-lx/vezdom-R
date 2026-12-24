@@ -1,4 +1,6 @@
+import clsx from "clsx";
 import { useTranslation } from "react-i18next";
+import { BrandLink } from "@/components/BrandLink/BrandLink";
 import { canAccess, useSession } from "@/entities/session";
 import { CookieSettings } from "@/features/privacy/CookieSettings";
 import { countries } from "@/shared/config/countries";
@@ -26,7 +28,7 @@ function RequestsLink({ classNames }: RequestsLinkProps) {
   );
 }
 
-export function Footer({ lang, children, classNames, onSocialClick }: FooterProps) {
+export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef }: FooterProps) {
   const s = useStyleMap(styles, classNames);
   const locale = useSiteLocale();
   const { t } = useTranslation();
@@ -39,7 +41,7 @@ export function Footer({ lang, children, classNames, onSocialClick }: FooterProp
     <footer className={s.footer}>
       <div className={s.inner}>
         <div className={s.sections}>
-          <nav className={s.column} aria-label={t("footerNavigation")}>
+          <nav className={clsx(s.column, s.navigation)} aria-label={t("footerNavigation")}>
             <h2 className={s.title}>{t("footerNavigation")}</h2>
             {(["forCustomers", "forProviders", "rentals"] as const).map((id) => (
               <Link key={id} to={href(id, locale)} className={s.item} end>
@@ -48,7 +50,7 @@ export function Footer({ lang, children, classNames, onSocialClick }: FooterProp
             ))}
             <RequestsLink classNames={classNames} />
           </nav>
-          <div className={s.column}>
+          <div className={clsx(s.column, s.information)}>
             <h2 className={s.title}>{t("footerInformation")}</h2>
             <Link to={href("privacy", locale)} className={s.item} end>
               {t("privacy")}
@@ -56,7 +58,7 @@ export function Footer({ lang, children, classNames, onSocialClick }: FooterProp
             <CookieSettings classNames={{ trigger: s.item }} />
           </div>
           <FooterLanguages lang={lang} classNames={classNames} />
-          <div className={s.column}>
+          <div className={clsx(s.column, s.contactColumn)}>
             <h2 className={s.title}>{t("footerContacts")}</h2>
             <ContactList
               country={locale.country}
@@ -66,9 +68,12 @@ export function Footer({ lang, children, classNames, onSocialClick }: FooterProp
           </div>
         </div>
         <div className={s.meta}>
-          <small className={s.copyright}>
-            © {brand}, {year}
-          </small>
+          <div className={s.identity}>
+            <BrandLink focusTarget={homeLinkRef} background="dark" classNames={{ root: s.brand }} />
+            <small className={s.copyright}>
+              © {brand}, {year}
+            </small>
+          </div>
           {children}
         </div>
       </div>

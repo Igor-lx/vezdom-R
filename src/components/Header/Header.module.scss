@@ -23,7 +23,7 @@
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--space-4);
-    font-size: 0.88rem;
+    font-size: var(--nav-size);
     min-width: 0;
   }
   .navLink {
@@ -36,26 +36,20 @@
     }
   }
   .brand {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    min-height: 44px;
-    img {
-      width: 128px;
-    }
+    width: 128px;
   }
   @media (max-width: 650px) {
     .inner {
       min-height: 68px;
       gap: 8px;
     }
-    .brand img {
+    .brand {
       width: 98px;
     }
     .actions {
       gap: 6px;
       button {
-        font-size: 0.84rem;
+        font-size: var(--nav-sm-size);
         padding: 8px;
       }
       .languageIcon {
@@ -64,7 +58,7 @@
     }
   }
   @media (max-width: 370px) {
-    .brand img {
+    .brand {
       width: 80px;
     }
   }
@@ -80,7 +74,7 @@
       grid-column: 1 / -1;
       grid-row: 2;
       column-gap: var(--space-3);
-      font-size: 0.84rem;
+      font-size: var(--nav-sm-size);
     }
   }
 }

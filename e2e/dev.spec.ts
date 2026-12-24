@@ -2,6 +2,21 @@ import { test, expect, type Page } from "@playwright/test";
 
 const clickButton = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
+
+// Compare browser-normalized values, including aliases and relative lengths.
+function tokenStyle(page: Page, name: string, property = "color") {
+  return page.evaluate(
+    ([variable, key]) => {
+      const probe = document.createElement("span");
+      probe.style.setProperty(key, `var(${variable})`);
+      document.body.append(probe);
+      const value = getComputedStyle(probe).getPropertyValue(key);
+      probe.remove();
+      return value;
+    },
+    [name, property] as const,
+  );
+}
 async function scenario(page: Page, key: string, value: string) {
   await clickButton(page, "Сценарии");
   await page.getByLabel(key).selectOption(value);
@@ -243,7 +258,7 @@ test("application classes override library styles even when loaded first", async
   });
   await button.hover();
   await expect(button).toHaveCSS("background-color", "rgb(1, 2, 3)");
-  await expect(button).toHaveCSS("min-height", "48px");
+  await expect(button).toHaveCSS("min-height", await tokenStyle(page, "--control", "min-height"));
 });
 
 test("mobile audience switch keeps the active account and fits next to a long name", async ({
@@ -280,7 +295,7 @@ test("switches button style modules in place without losing focus, state or nati
   await toggle.focus();
   await page.keyboard.press("Space");
   await expect(toggle).toBeFocused();
-  await expect(toggle).toHaveCSS("background-color", "rgb(147, 51, 41)");
+  await expect(toggle).toHaveCSS("background-color", await tokenStyle(page, "--error"));
   await expect(city).toBeDisabled();
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -304,10 +319,10 @@ test("button and link appearances can be swapped without swapping their behavior
   await expect(page.getByLabel("Telegram")).toBeChecked();
   const home = page.getByRole("link", { name: "На главную" });
   await expect(home).toHaveAttribute("href", "/montenegro/ru");
-  await expect(home).toHaveCSS("background-color", "rgb(20, 62, 53)");
-  await expect(home).toHaveCSS("min-height", "48px");
+  await expect(home).toHaveCSS("background-color", await tokenStyle(page, "--primary"));
+  await expect(home).toHaveCSS("min-height", await tokenStyle(page, "--control", "min-height"));
   await home.hover();
-  await expect(home).toHaveCSS("background-color", "rgb(16, 46, 40)");
+  await expect(home).toHaveCSS("background-color", await tokenStyle(page, "--button-hover"));
   await expect(home).toHaveCSS("text-decoration-line", "none");
   await home.click();
   await expect(page).toHaveURL(/\/montenegro\/ru$/);

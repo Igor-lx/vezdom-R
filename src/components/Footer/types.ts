@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { HomeLinkRef } from "@/components/BrandLink/types";
 import type { LanguageProps, Country } from "@/shared/config/types";
 import type { StyleProps } from "@/shared/styles";
 import type { ButtonProps } from "@/shared/ui";
@@ -11,7 +12,17 @@ export type FooterLanguagesProps = LanguageProps &
   StyleProps<"languages" | "title" | "item" | "toggle" | "links" | "check">;
 export type FooterProps = ContactActions &
   ContactStyles &
-  FooterLanguagesProps & { children?: ReactNode } & StyleProps<
-    "footer" | "inner" | "sections" | "column" | "meta" | "copyright"
+  FooterLanguagesProps & { children?: ReactNode; homeLinkRef?: HomeLinkRef } & StyleProps<
+    | "footer"
+    | "inner"
+    | "sections"
+    | "column"
+    | "navigation"
+    | "information"
+    | "contactColumn"
+    | "meta"
+    | "identity"
+    | "brand"
+    | "copyright"
   >;
 export type RequestsLinkProps = StyleProps<"item">;

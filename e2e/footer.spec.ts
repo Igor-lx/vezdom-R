@@ -1,5 +1,26 @@
 import { test, expect } from "@playwright/test";
 
+test("both logos return to the localized customer showcase and its top", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 540 });
+  await page.goto("/montenegro/en/partners");
+  const logo = { name: "VEZDOM", exact: true };
+  const header = page.getByRole("banner").getByRole("link", logo);
+  const footer = page.getByRole("contentinfo").getByRole("link", logo);
+  for (const link of [header, footer]) {
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", "/montenegro/en");
+  }
+  await footer.click();
+  await expect(page).toHaveURL("/montenegro/en");
+  await expect(header).toBeInViewport();
+
+  await footer.focus();
+  await expect(footer).toBeInViewport();
+  await footer.press("Enter");
+  await expect(header).toBeInViewport();
+  await expect(header).toBeFocused();
+});
+
 test("the shared footer keeps service, country, query and fragment when changing language", async ({
   page,
 }) => {
@@ -87,15 +108,29 @@ test("cookie preferences can be closed, saved and revoked without leaving the pa
   await expect(page).toHaveURL("/montenegro/ru/partners");
 });
 
-test("desktop headings are evenly spaced with contacts at the right", async ({ page }) => {
+test("desktop footer columns move independently without affecting mobile layout", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/montenegro/ru");
-  const headings = page.getByRole("contentinfo").getByRole("heading", { level: 2 });
+  const footer = page.getByRole("contentinfo");
+  const headings = footer.getByRole("heading", { level: 2 });
   await expect(headings).toHaveText(["Навигация", "Информация", "Язык", "Контакты"]);
-  const positions = await headings.evaluateAll((nodes) =>
-    nodes.map((node) => node.getBoundingClientRect().left),
-  );
+  const measure = async (offsets: number[]) => {
+    await footer.evaluate((element, values) => {
+      ["nav", "info", "lang", "contacts"].forEach((column, i) => {
+        element.style.setProperty("--" + column + "-margin", values[i] + "px");
+      });
+    }, offsets);
+    return headings.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().left));
+  };
+  const neutral = [0, 0, 0, 0];
+  const positions = await measure(neutral);
   const gaps = positions.slice(1).map((x, index) => x - positions[index]!);
   expect(Math.min(...gaps)).toBeGreaterThan(0);
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(1);
+  const offsets = [8, -16, 24, -12];
+  expect(await measure(offsets)).toEqual(positions.map((x, i) => x + offsets[i]!));
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await measure(offsets)).toEqual(await measure(neutral));
 });

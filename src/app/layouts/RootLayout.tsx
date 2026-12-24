@@ -1,6 +1,6 @@
 import type { RootLayoutProps, SiteLayoutProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
-import { memo, useMemo } from "react";
+import { memo, useMemo, useRef } from "react";
 import { PageOutlet } from "./PageOutlet";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,7 @@ export function RootLayout({ classNames }: RootLayoutProps) {
 // The provider value only changes when the country or language changes.
 const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutProps) {
   const current = locale ?? defaultLocale;
+  const homeLinkRef = useRef<HTMLAnchorElement>(null);
   const { lang } = current;
   const s = useStyleMap(styles, classNames);
   const { i18n, t } = useTranslation();
@@ -38,11 +39,11 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
       {locale && <PublicPageLinks />}
       <div className={s.layout}>
         <div>
-          <Header />
+          <Header homeLinkRef={homeLinkRef} />
           <PageCountry classNames={{ root: s.country }} />
         </div>
         <main className={s.main}>{locale ? <PageOutlet /> : <NotFoundPage />}</main>
-        <Footer lang={lang}>
+        <Footer lang={lang} homeLinkRef={homeLinkRef}>
           {__DEV_TOOLS__ && <Link to={siteRoot(current) + "/dev/ui"}>{t("uiLink")}</Link>}
         </Footer>
       </div>

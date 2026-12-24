@@ -15,7 +15,7 @@ export const NavigationExamples = memo(function NavigationExamples({
   const { t } = useTranslation("dev");
   return (
     <Card className={s.stack}>
-      <h2>{t("links")}</h2>
+      <h3>{t("links")}</h3>
       <div className={s.menu}>
         <Link classNames={buttonStyles.primary} to={href("forCustomers", locale)}>
           {t("backHome", { ns: "translation" })}
@@ -26,16 +26,21 @@ export const NavigationExamples = memo(function NavigationExamples({
           <Link to={href("customer", locale)}>{t("customer", { ns: "translation" })}</Link>
         </Dropdown>
       </div>
-      <h2>{t("choice")}</h2>
+      <Link to={href("forCustomers", locale)} disabled>
+        {t("unavailableLink")}
+      </Link>
+      <h3>{t("choice")}</h3>
       <div className={s.row}>
         <Checkbox label={t("urgent")} defaultChecked />
         <Checkbox label={t("noCall")} />
+        <Checkbox label={t("unavailableChoice")} disabled />
       </div>
       <div className={s.row} role="radiogroup" aria-label={t("when")}>
         <Radio name="date" label={t("today")} defaultChecked />
         <Radio name="date" label={t("tomorrow")} />
+        <Radio name="date" label={t("unavailableChoice")} disabled />
       </div>
-      <h2>{t("accordion")}</h2>
+      <h3>{t("accordion")}</h3>
       <Accordion
         items={[
           {

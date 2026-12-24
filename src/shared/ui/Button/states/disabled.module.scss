@@ -1,7 +1,7 @@
 @layer vezdom.states {
   .root:is(:disabled, [aria-disabled="true"]) {
-    color: var(--muted);
-    background: var(--wash);
+    color: var(--disabled-text);
+    background: var(--disabled-bg);
     border-color: var(--line);
   }
   .root[aria-busy="true"] {

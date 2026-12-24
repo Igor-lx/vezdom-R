@@ -15,19 +15,24 @@ import {
 } from "@/shared/ui";
 import styles from "./UiPage.module.scss";
 
-export function ButtonExamples({ blocked, onToggleFields, classNames }: ButtonExamplesProps) {
+export function ButtonExamples({
+  blocked,
+  onToggleFields,
+  dialogOpen,
+  onDialogChange,
+  classNames,
+}: ButtonExamplesProps) {
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
-  const [modal, setModal] = useState(false);
   const [channels, setChannels] = useState<string[]>(["email"]);
   const [size, setSize] = useState<ButtonSize>("normal");
 
   return (
     <>
       <Card className={s.stack}>
-        <h2>{t("buttons")}</h2>
+        <h3>{t("buttons")}</h3>
         <div className={s.row}>
-          <Button size={size} icon={<Plus />} onClick={() => setModal(true)}>
+          <Button size={size} icon={<Plus />} onClick={() => onDialogChange(true)}>
             {t("openDialog")}
           </Button>
           <Button
@@ -72,10 +77,10 @@ export function ButtonExamples({ blocked, onToggleFields, classNames }: ButtonEx
         />
       </Card>
       <Dialog
-        open={modal}
+        open={dialogOpen}
         title={t("dialog")}
         closeLabel={t("close", { ns: "translation" })}
-        onClose={() => setModal(false)}
+        onClose={() => onDialogChange(false)}
       >
         <p>
           <Trans
@@ -85,7 +90,7 @@ export function ButtonExamples({ blocked, onToggleFields, classNames }: ButtonEx
             components={{ amount: <span /> }}
           />
         </p>
-        <Button icon={<Check />} onClick={() => setModal(false)}>
+        <Button icon={<Check />} onClick={() => onDialogChange(false)}>
           {t("done")}
         </Button>
       </Dialog>

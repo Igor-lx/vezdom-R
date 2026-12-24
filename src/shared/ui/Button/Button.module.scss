@@ -1,3 +1,5 @@
+@use "../../styles/hover";
+
 @layer vezdom.ui {
   .root {
     display: inline-flex;
@@ -12,7 +14,7 @@
     font-weight: var(--strong);
     border-radius: var(--radius-sm);
     border: 1px solid transparent;
-    line-height: 1.4;
+    line-height: var(--control-leading);
     transition:
       background-color var(--motion),
       border-color var(--motion);
@@ -21,9 +23,9 @@
     }
   }
   .small {
-    min-height: 40px;
+    min-height: var(--control-sm);
     padding: 8px 13px;
-    font-size: 0.925rem;
+    font-size: var(--button-sm-size);
   }
   .label {
     overflow-wrap: anywhere;
@@ -39,7 +41,7 @@
   }
   @media (hover: hover) {
     .primary:not(:disabled, [aria-disabled="true"]):hover {
-      background: var(--dark);
+      @include hover.primary;
     }
   }
   .spinner {

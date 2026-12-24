@@ -14,8 +14,13 @@ export function FieldExamples({ blocked, classNames }: FieldExamplesProps) {
   const placeholders = useCountryPlaceholders();
   return (
     <Card className={s.stack}>
-      <h2>{t("fields")}</h2>
-      <Input label={t("name")} placeholder={t("exampleName")} disabled={blocked} />
+      <h3>{t("fields")}</h3>
+      <Input
+        label={t("name")}
+        placeholder={t("exampleName")}
+        hint={t("fieldHint")}
+        disabled={blocked}
+      />
       <Select
         key={country}
         label={t("city", { ns: "translation" })}

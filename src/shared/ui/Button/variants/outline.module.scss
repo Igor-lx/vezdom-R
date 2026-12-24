@@ -1,3 +1,5 @@
+@use "../../../styles/hover";
+
 @layer vezdom.variants {
   .root {
     background: none;
@@ -6,8 +8,7 @@
   }
   @media (hover: hover) {
     .root:not(:disabled, [aria-disabled="true"]):hover {
-      border-color: var(--primary);
-      background: var(--wash);
+      @include hover.outline;
     }
   }
 }

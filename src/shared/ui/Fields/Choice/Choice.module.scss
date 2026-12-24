@@ -5,6 +5,10 @@
     align-items: center;
     min-height: 40px;
     cursor: pointer;
+    &:has(.control:disabled) {
+      cursor: not-allowed;
+      color: var(--disabled-text);
+    }
     .control {
       margin: 0;
       accent-color: var(--primary);

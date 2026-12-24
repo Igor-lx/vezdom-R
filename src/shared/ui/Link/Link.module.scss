@@ -1,13 +1,16 @@
+@use "../../styles/hover";
+
 @layer vezdom.ui {
   .root {
-    color: var(--primary);
+    color: var(--link);
     text-decoration: none;
+    text-underline-offset: 0.2em;
     &:is(:disabled, [aria-disabled="true"]) {
       cursor: not-allowed;
-      color: var(--muted);
+      color: var(--disabled-text);
     }
     &:not(:disabled, [aria-disabled="true"]):hover {
-      text-decoration: underline;
+      @include hover.link;
     }
     &:active {
       text-decoration-thickness: 2px;

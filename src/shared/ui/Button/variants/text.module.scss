@@ -1,12 +1,14 @@
+@use "../../../styles/hover";
+
 @layer vezdom.variants {
   .root {
     background: none;
-    color: var(--primary);
+    color: var(--link);
     text-underline-offset: 4px;
   }
   @media (hover: hover) {
     .root:not(:disabled, [aria-disabled="true"]):hover {
-      text-decoration: underline;
+      @include hover.link;
     }
   }
 }

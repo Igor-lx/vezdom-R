@@ -1,0 +1,15 @@
+// Общие правила для :hover и неподвижных образцов в галерее.
+@mixin primary {
+  background-color: var(--button-hover);
+}
+@mixin outline {
+  border-color: var(--primary);
+  background-color: var(--outline-hover);
+}
+@mixin danger {
+  background-color: var(--error-hover);
+}
+@mixin link {
+  color: var(--link-hover);
+  text-decoration: underline;
+}

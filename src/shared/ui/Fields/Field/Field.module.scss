@@ -4,25 +4,25 @@
     gap: 6px;
     min-width: 0;
     font-weight: var(--medium);
-    font-size: 0.875rem;
+    font-size: var(--label-size);
   }
   .control {
     width: 100%;
     min-width: 0;
     min-height: var(--control);
     padding: 10px 12px;
-    font-size: 1rem;
+    font-size: var(--text-size);
     font-weight: var(--regular);
     color: var(--ink);
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
     &:enabled:hover {
-      border-color: var(--primary);
+      border-color: var(--field-hover);
     }
     &:disabled {
-      background: var(--wash);
-      color: var(--muted);
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
     }
     &[aria-invalid="true"] {
       border-color: var(--error);

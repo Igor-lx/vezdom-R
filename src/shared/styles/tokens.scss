@@ -1,7 +1,11 @@
 :root {
+  // Фирменные цвета на светлом и тёмном фоне
   --primary: #143e35;
+  --secondary: #987637;
   --dark: #102e28;
   --accent: #e5be79;
+
+  // Поверхности, текст и границы
   --paper: #faf8f2;
   --surface: #fff;
   --wash: #eaf1e9;
@@ -10,6 +14,23 @@
   --rule: #819387;
   --line: #dce1d9;
   --on-primary: #fff;
+  --on-dark: var(--on-primary);
+  --muted-dark: color-mix(in srgb, var(--on-dark) 76%, var(--dark));
+  --line-dark: color-mix(in srgb, var(--on-dark) 18%, var(--dark));
+
+  // Ссылки и элементы управления
+  --link: var(--primary);
+  --link-hover: var(--link);
+  --link-dark: var(--on-dark);
+  --link-dark-hover: var(--accent);
+  --button-hover: var(--dark);
+  --outline-hover: var(--wash);
+  --field-hover: var(--primary);
+  --disabled-bg: var(--wash);
+  --disabled-text: var(--muted);
+  --focus: #227d96;
+
+  // Сообщения и опасные действия
   --error: #933329;
   --error-hover: #77291f;
   --error-bg: #fff0ed;
@@ -17,13 +38,17 @@
   --success-bg: #e9f3ed;
   --warning: #795014;
   --warning-bg: #fff3d8;
-  --focus: #227d96;
+
+  // Слои и форма
   --veil: #102e2855;
   --radius-sm: 8px;
   --radius: 16px;
   --round: 999px;
   --shadow: 0 6px 24px #102e280a;
   --shadow-raised: 0 16px 48px #102e2829;
+  --motion: 160ms ease;
+
+  // Отступы и размеры
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -35,13 +60,32 @@
   --icon-sm: 20px;
   --icon: 24px;
   --control: 48px;
+  --control-sm: 40px;
   --content: 1200px;
   --container-width: min(var(--content), calc(100% - 2 * clamp(16px, 5vw, 56px)));
-  --breadcrumb-size: 0.9rem;
+
+  // Типографика
   --font-body: Manrope, Arial, sans-serif;
   --font-heading: Onest, Manrope, Arial, sans-serif;
   --regular: 400;
   --medium: 500;
   --strong: 600;
-  --motion: 160ms ease;
+  --body-size: 100%;
+  --body-leading: 1.55;
+  --heading-leading: 1.15;
+  --heading-spacing: -0.025em;
+  --control-leading: 1.4;
+  --h1-size: clamp(2rem, 4vw, 2.7rem);
+  --h2-size: 1.45rem;
+  --h3-size: 1.17rem;
+  --country-size: 1.125rem;
+  --text-size: 1rem;
+  --footer-size: 0.9375rem;
+  --button-sm-size: 0.925rem;
+  --breadcrumb-size: 0.9rem;
+  --nav-size: 0.88rem;
+  --label-size: 0.875rem;
+  --nav-sm-size: 0.84rem;
+  --caption-size: 0.8125rem;
+  --caption-sm-size: 0.75rem;
 }

@@ -1,3 +1,5 @@
+@use "../../styles/hover";
+
 @layer vezdom.ui {
   .root {
     position: relative;
@@ -32,10 +34,10 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--primary);
+      color: var(--link);
       border-radius: var(--radius-sm);
       &:not([aria-disabled="true"]):hover {
-        text-decoration: underline;
+        @include hover.link;
       }
     }
   }

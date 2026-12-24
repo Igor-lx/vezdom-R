@@ -1,0 +1,45 @@
+@use "../../shared/styles/hover";
+
+@layer vezdom.site {
+  .root {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .matrix {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding: clamp(16px, 2vw, 24px);
+  }
+  .group {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(var(--control), auto);
+    align-items: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .primary {
+    @include hover.primary;
+  }
+  .outline {
+    @include hover.outline;
+  }
+  .danger {
+    @include hover.danger;
+  }
+  .text {
+    @include hover.link;
+  }
+  @media (max-width: 840px) {
+    .matrix {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 460px) {
+    .matrix {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
