@@ -28,6 +28,20 @@ async function openDemoPage(page: Page, path: string) {
   await page.locator('main a[href="/montenegro/ru/' + path + '"]').click();
 }
 
+test("a returning provider keeps the existing profile and source URL on registration", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru/dev/mocks");
+  await scenario(page, "Пользователь", "provider");
+  await clickButton(page, "Выйти");
+  await clickButton(page, "Регистрация");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("checkbox").check();
+  await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
+  await expect(page.getByRole("banner").getByText("Marko Jović")).toBeVisible();
+  await expect(page).toHaveURL("/montenegro/ru/dev/mocks");
+});
+
 test("mock profile follows SPA links to a standalone page and back", async ({ page }) => {
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "provider");

@@ -10,8 +10,8 @@ it.each(profiles)(
   (profile) => {
     const data = sessionSchema.parse(sessionFor(profile, defaultLocale));
     const session = mapSession(data);
-    const personal = ["customer", "provider", "pending", "suspended", "multi"].includes(profile);
-    const provider = ["provider", "pending", "suspended", "multi"].includes(profile);
+    const provider = ["incomplete", "provider", "pending", "suspended", "multi"].includes(profile);
+    const personal = profile === "customer" || provider;
     expect(canAccess(session, "public")).toBe(true);
     expect(canAccess(session, "customer")).toBe(personal || profile === "history");
     expect(canAccess(session, "account")).toBe(personal);

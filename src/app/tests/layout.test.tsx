@@ -1,9 +1,20 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
+import { FooterLanguages } from "@/components/Footer/FooterLanguages";
+import { BrandLink } from "@/components/BrandLink/BrandLink";
+import { LanguageMenu } from "@/components/Header/LanguageMenu";
+import { HeaderNav } from "@/components/Header/HeaderNav";
+import { PageCountry } from "@/components/PageCountry/PageCountry";
+import { CookieSettings } from "@/features/privacy/CookieSettings";
+import { ForCustomersPage } from "@/pages/ForCustomersPage/ForCustomersPage";
+import { sessionOptions } from "@/entities/session";
+import { sessionFor } from "@/mocks/data/scenarios";
+import { defaultLocale } from "@/shared/config/locale";
 import { SessionControl } from "@/features/session/SessionControl";
 import { initI18n } from "@/shared/i18n";
 import { appRoutes } from "../router/routes";
@@ -12,8 +23,59 @@ import { Providers } from "../providers/Providers";
 vi.mock("@/components/Header/Header", { spy: true });
 vi.mock("@/components/Footer/Footer", { spy: true });
 vi.mock("@/features/session/SessionControl", { spy: true });
+vi.mock("@/components/Footer/FooterLanguages", { spy: true });
+vi.mock("@/components/BrandLink/BrandLink", { spy: true });
+vi.mock("@/components/Header/LanguageMenu", { spy: true });
+vi.mock("@/components/Header/HeaderNav", { spy: true });
+vi.mock("@/components/PageCountry/PageCountry", { spy: true });
+vi.mock("@/features/privacy/CookieSettings", { spy: true });
+vi.mock("@/pages/ForCustomersPage/ForCustomersPage", { spy: true });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
+
+it("updates the account and requests link without rendering the surrounding layout on login or logout", async () => {
+  vi.stubGlobal("__DEV_TOOLS__", true);
+  await initI18n("ru");
+  const client = new QueryClient();
+  const key = sessionOptions(defaultLocale).queryKey;
+  const guest = sessionFor("guest", defaultLocale);
+  client.setQueryData(key, guest);
+  const router = createMemoryRouter(appRoutes, { initialEntries: ["/montenegro/ru"] });
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  const stable = [
+    Header,
+    Footer,
+    FooterLanguages,
+    BrandLink,
+    LanguageMenu,
+    HeaderNav,
+    PageCountry,
+    CookieSettings,
+    ForCustomersPage,
+  ];
+  for (const component of stable) expect(component).toHaveBeenCalled();
+  const footer = within(screen.getByRole("contentinfo"));
+  const requests = () => footer.queryByRole("link", { name: "Мои заявки" });
+  expect(requests()).toBeNull();
+  for (const session of [sessionFor("customer", defaultLocale), guest]) {
+    vi.clearAllMocks();
+    act(() => {
+      client.setQueryData(key, session);
+    });
+    await screen.findByRole("button", { name: session.authenticated ? "Выйти" : "Войти" });
+    await waitFor(() => expect(Boolean(requests())).toBe(session.authenticated));
+    expect(SessionControl).toHaveBeenCalled();
+    for (const component of stable) expect(component).not.toHaveBeenCalled();
+  }
+});
 
 it("switches audiences without rendering the header, footer or account again", async () => {
   await initI18n("ru");

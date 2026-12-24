@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { store } from "./store";
+import { sessionSchema } from "@/services/contracts";
+import type { RegistrationIntent } from "@/services/types";
+import type { SiteLocale } from "@/shared/config/types";
 import type { AccessMethod, ScenarioPatch } from "./data/types";
 
 export function useScenario() {
@@ -11,9 +14,11 @@ export function useScenario() {
     else store.reset();
     void cache.resetQueries(patch && !patch.profile ? { queryKey: ["data"] } : {});
   }
-  function signIn(method: AccessMethod) {
-    store.signIn(method);
+  function signIn(method: AccessMethod, intent: RegistrationIntent, locale: SiteLocale) {
+    store.signIn(method, intent);
+    const confirmed = sessionSchema.parse(store.session(locale));
     void cache.resetQueries();
+    return confirmed;
   }
   return { scenario, change, signIn };
 }

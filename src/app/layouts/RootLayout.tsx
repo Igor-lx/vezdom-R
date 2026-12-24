@@ -8,6 +8,7 @@ import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { SessionControl } from "@/features/session/SessionControl";
+import { accessDestination } from "@/features/session/model";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
 import { defaultLocale, htmlLanguage, parseLocale, siteRoot } from "@/shared/config/locale";
 import { SiteLocaleContext, useSiteLocale } from "@/shared/navigation/useSiteLocale";
@@ -34,16 +35,27 @@ function HeaderSession() {
   const locale = useSiteLocale();
   const navigate = useNavigate();
   const destination = page.id === "customer" ? href(page.home, locale) : null;
+  const onProfile = page.id === "profile";
   return useMemo(() => {
     const onSignedOut = destination
       ? () => void navigate(destination, { replace: true })
       : undefined;
     return (
       <SessionControl onSignedOut={onSignedOut}>
-        {DemoAccessForm && <DemoAccessForm />}
+        {DemoAccessForm
+          ? (intent) => (
+              <DemoAccessForm
+                intent={intent}
+                onConfirmed={(session) => {
+                  const target = accessDestination(intent, session);
+                  if (target && !onProfile) void navigate(href(target, locale));
+                }}
+              />
+            )
+          : undefined}
       </SessionControl>
     );
-  }, [destination, navigate]);
+  }, [destination, navigate, locale, onProfile]);
 }
 
 // The provider value only changes when the country or language changes.

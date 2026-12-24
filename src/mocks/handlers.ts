@@ -1,7 +1,7 @@
 import type { Identified } from "./types";
 import { http, HttpResponse, delay } from "msw";
 import { defaultLocale, parseLocale } from "@/shared/config/locale";
-import { sessionFor, companies, bookings, examples } from "./data/scenarios";
+import { companies, bookings, examples } from "./data/scenarios";
 import { store } from "./store";
 import { requestSchema } from "@/services/contracts";
 
@@ -27,9 +27,7 @@ export const handlers = [
   http.get("/api/cabinets", ({ request }) => {
     const { searchParams } = new URL(request.url);
     const locale = parseLocale(searchParams.get("country"), searchParams.get("lang"));
-    const { profile, method } = store.get();
-    const history = profile === "history" || (profile === "guest" && store.requests().length > 0);
-    return HttpResponse.json(sessionFor(profile, locale ?? defaultLocale, history, method));
+    return HttpResponse.json(store.session(locale ?? defaultLocale));
   }),
   ...["/api/portal/logout", "/api/rentals/logout", "/api/workflow/admin/logout"].map((path) =>
     http.post(path, () => {

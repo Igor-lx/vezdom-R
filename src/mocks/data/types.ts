@@ -1,7 +1,9 @@
-import type { profiles, responseModes } from "./scenarios";
+import type { personalProfiles, profiles, responseModes } from "./scenarios";
 import type { SessionResponse } from "@/services/types";
 export type AccessMethod = NonNullable<SessionResponse["auth_method"]>;
 export type Profile = (typeof profiles)[number];
+export type PersonalProfile = (typeof personalProfiles)[number];
+export type RememberedAccount = PersonalProfile | undefined;
 export type Scenario = {
   profile: Profile;
   mode: (typeof responseModes)[number];

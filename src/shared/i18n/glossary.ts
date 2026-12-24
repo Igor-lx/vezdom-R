@@ -188,6 +188,16 @@ export function createGlossary(forms = words) {
     ),
     "auth.sign_in": tr("Войти", "Sign in", "Prijavite se"),
     "auth.register": tr("Регистрация", "Registration", "Registracija"),
+    "auth.register_provider": tr(
+      `Зарегистрироваться как ${cap(ru.provider.one)}`,
+      `Register as a ${en.provider.one}`,
+      `Registrujte se kao ${me.provider.one}`,
+    ),
+    "auth.provider_next": tr(
+      `После регистрации Вы сможете заполнить ${ru.profile} ${cap(ru.provider.of)}.`,
+      `After registration, you can complete your ${en.provider.short} ${en.profile}.`,
+      `Nakon registracije možete popuniti ${me.profile} ${me.provider.of}.`,
+    ),
     "auth.sign_in_title": tr("Вход", "Sign in", "Prijava"),
     "auth.unnamed": tr("Вы вошли", "Signed in", "Prijavljeni ste"),
     "auth.first_time": tr(
@@ -212,6 +222,12 @@ export function createGlossary(forms = words) {
       `Nastavite putem ${email}a`,
     ),
     "auth.send_code": tr("Получить код", "Send code", "Pošaljite kod"),
+    "auth.or": tr("или", "or", "ili"),
+    "auth.email_label": tr(cap(email), cap(email), "E-pošta"),
+    "auth.email_code": tr("Код из письма", "Email code", "Kod iz poruke"),
+    "auth.wrong_code": tr("Неверный код", "Incorrect code", "Pogrešan kod"),
+    "auth.change_email": tr(`Изменить ${email}`, `Change ${email}`, "Promijenite adresu e-pošte"),
+    "auth.continue": tr("Продолжить", "Continue", "Nastavite"),
     "auth.existing": tr(
       "Если аккаунт уже есть, вы просто войдёте",
       `If you already have an ${en.account}, you will sign in`,
@@ -424,7 +440,7 @@ export const glossary = createGlossary();
 
 // Only development components register this namespace.
 export function createDevelopmentGlossary({ forms, terms } = glossary) {
-  const { ru, en, me, telegram, email } = forms;
+  const { ru, en, me, telegram } = forms;
   return {
     pages: tr("Страницы", "Pages", "Stranice"),
     demoAccess: tr(
@@ -432,12 +448,7 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
       `Demo sign-in uses a test ${en.account}. No emails are sent and ${telegram} is not connected.`,
       `Demo prijava koristi probni ${me.account}. Ne šaljemo poruke i ne povezujemo se sa servisom ${telegram}.`,
     ),
-    or: tr("или", "or", "ili"),
-    emailCode: tr("Код из письма", "Email code", "Kod iz poruke"),
     demoCode: tr("Демо-код {{code}}", "Demo code {{code}}", "Demo kod {{code}}"),
-    wrongCode: tr("Неверный код", "Incorrect code", "Pogrešan kod"),
-    changeEmail: tr(`Изменить ${email}`, `Change ${email}`, "Promijenite adresu e-pošte"),
-    continue: tr("Продолжить", "Continue", "Nastavite"),
     ui: tr("Компоненты", "Components", "Komponente"),
     palette: tr("Палитра", "Palette", "Paleta"),
     colourDetails: tr("Цвета интерфейса", "Interface colours", "Boje interfejsa"),
@@ -500,7 +511,7 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
     compact: tr("Компактный", "Compact", "Kompaktna"),
     channels: tr("Каналы уведомлений", "Notification channels", "Kanali za obavještenja"),
     telegram: tr(telegram, telegram, telegram),
-    email: tr(cap(email), cap(email), "E-pošta"),
+    email: terms["auth.email_label"],
     dialog: tr("Диалоговое окно", "Dialog", "Dijalog"),
     selected: tr(
       "Выбрано каналов уведомлений — <amount>{{count}}</amount>.",
@@ -591,6 +602,11 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
         `Gost sa ${me.request.with}`,
       ),
       customer: terms.customer,
+      incomplete: tr(
+        `${cap(ru.provider.one)} без профиля`,
+        `${cap(en.provider.short)} without a ${en.profile}`,
+        `${cap(me.provider.one)} bez profila`,
+      ),
       pending: tr(
         `${cap(ru.provider.one)} на проверке`,
         `${cap(en.provider.short)} under review`,

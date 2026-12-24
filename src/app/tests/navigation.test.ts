@@ -47,7 +47,7 @@ it.each(profiles)("computes the primary action for %s without changing the showc
   expect(primaryAction(page("").id, session)).toEqual({ kind: "request.submit" });
   const target = profile === "customer" ? "profile" : "signin";
   expect(primaryAction(page("/partners").id, session)).toEqual(
-    ["pending", "provider", "suspended", "multi"].includes(profile)
+    ["incomplete", "pending", "provider", "suspended", "multi"].includes(profile)
       ? null
       : { kind: "provider.become", target },
   );

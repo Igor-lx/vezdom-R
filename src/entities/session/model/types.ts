@@ -1,4 +1,5 @@
-export type ProviderStatus = "absent" | "pending" | "approved" | "suspended";
+// "incomplete" means the role exists, but no profile has been submitted.
+export type ProviderStatus = "absent" | "incomplete" | "pending" | "approved" | "suspended";
 
 export type Session = {
   displayName: string;

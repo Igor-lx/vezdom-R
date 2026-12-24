@@ -1,14 +1,16 @@
-import { Suspense } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
-import { Dialog } from "@/shared/ui";
+import { Checkbox, Dialog } from "@/shared/ui";
 import type { AccessDialogProps } from "./types";
 import styles from "./SessionControl.module.scss";
 
-export function AccessDialog({ intent, onClose, classNames, children }: AccessDialogProps) {
+export function AccessDialog({ mode, onClose, classNames, children }: AccessDialogProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
-  const registering = intent === "register";
+  const registering = mode === "register";
+  const [asProvider, setAsProvider] = useState(false);
+  const descriptionId = useId();
   return (
     <Dialog
       open
@@ -20,9 +22,22 @@ export function AccessDialog({ intent, onClose, classNames, children }: AccessDi
       {children ? (
         <>
           <p className={s.hint}>{t(registering ? "auth.existing" : "auth.first_time")}</p>
-          <Suspense fallback={<p role="status">{t("loading", { ns: "translation" })}</p>}>
-            {children}
-          </Suspense>
+          {registering && (
+            <div className={s.option}>
+              <Checkbox
+                label={t("auth.register_provider")}
+                checked={asProvider}
+                onChange={(event) => setAsProvider(event.currentTarget.checked)}
+                aria-describedby={asProvider ? descriptionId : undefined}
+              />
+              {asProvider && (
+                <p id={descriptionId} className={s.description}>
+                  {t("auth.provider_next")}
+                </p>
+              )}
+            </div>
+          )}
+          {children(registering && asProvider ? "provider" : "customer")}
         </>
       ) : (
         <p role="status">{t("auth.unavailable")}</p>

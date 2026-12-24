@@ -1,5 +1,11 @@
 import { selectLogoutScope, type Session } from "@/entities/session";
+import type { RegistrationIntent } from "@/services/types";
 import type { ActiveSession, SessionAction, SessionControls } from "./types";
+
+// Keep the current URL unless this verified account needs provider onboarding.
+export function accessDestination(intent: RegistrationIntent, session: Session) {
+  return intent === "provider" && session.providerStatus === "incomplete" ? "profile" : null;
+}
 
 // The header does not depend on profile status, the existence of guest requests or the login method.
 export function selectActiveSession(session: Session): ActiveSession {

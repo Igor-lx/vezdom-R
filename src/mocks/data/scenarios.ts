@@ -1,22 +1,29 @@
 import type { SiteLocale } from "@/shared/config/types";
 import { href } from "@/shared/config/routes";
 import type { SessionResponse } from "@/services/types";
-import type { AccessMethod, Profile, Scenario, ProfileNames, Destinations } from "./types";
-export const profiles = [
-  "guest",
-  "history",
+import type {
+  AccessMethod,
+  Profile,
+  PersonalProfile,
+  Scenario,
+  ProfileNames,
+  Destinations,
+} from "./types";
+export const personalProfiles = [
   "customer",
+  "incomplete",
   "pending",
   "provider",
   "suspended",
   "multi",
-  "company",
-  "admin",
 ] as const;
+export const profiles = ["guest", "history", ...personalProfiles, "company", "admin"] as const;
+const customerName = "Lord Voldemord";
 const names: ProfileNames = {
   guest: "",
   history: "",
-  customer: "Lord Voldemord",
+  customer: customerName,
+  incomplete: customerName,
   pending: "Иван Петров",
   provider: "Marko Jović",
   suspended: "Олег Смирнов",
@@ -30,8 +37,8 @@ export function sessionFor(
   hasGuestHistory = profile === "history",
   method: AccessMethod = profile === "customer" ? "email" : "telegram",
 ): SessionResponse {
-  const signedIn = !["guest", "history", "admin", "company"].includes(profile);
-  const provider = ["provider", "pending", "suspended", "multi"].includes(profile);
+  const signedIn = isPersonal(profile);
+  const provider = signedIn && profile !== "customer";
   const admin = profile === "admin",
     company = profile === "company";
   const destinations: Destinations = { client: href("customer", locale) };
@@ -47,14 +54,18 @@ export function sessionFor(
     auth_method: signedIn ? method : null,
     has_guest_history: hasGuestHistory,
     display_name: names[profile],
-    provider_state: provider
-      ? profile === "pending" || profile === "suspended"
-        ? profile
-        : "approved"
-      : null,
+    provider_state:
+      provider && profile !== "incomplete"
+        ? profile === "pending" || profile === "suspended"
+          ? profile
+          : "approved"
+        : null,
     roles: Object.keys(destinations) as SessionResponse["roles"],
     destinations,
   };
+}
+export function isPersonal(profile: Profile): profile is PersonalProfile {
+  return personalProfiles.some((personal) => personal === profile);
 }
 export const responseModes = ["normal", "empty", "many", "error", "forbidden", "offline"] as const;
 export const initial: Scenario = { profile: "guest", mode: "normal", delay: 150 };

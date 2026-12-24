@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { startTransition, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSessionSelection } from "@/entities/session";
 import { AccessDialog } from "./AccessDialog";
 import { selectActiveSession } from "./model";
 import { SessionActions } from "./SessionActions";
-import type { AccessIntent, DialogIntent, SessionControls, SessionControlProps } from "./types";
+import type { AccessMode, DialogMode, SessionControls, SessionControlProps } from "./types";
 import { useLogout } from "./useLogout";
 import { useSessionFocus } from "./useSessionFocus";
 
@@ -13,9 +13,9 @@ export function SessionControl({ classNames, children, onSignedOut }: SessionCon
   const state = useSessionSelection(selectActiveSession);
   const active = state.status === "ready" ? state.value : null;
   const logout = useLogout(active, onSignedOut);
-  const [intent, setIntent] = useState<DialogIntent>(null);
+  const [mode, setMode] = useState<DialogMode>(null);
   const { actionRef, requestFocus } = useSessionFocus(
-    intent !== null || state.status === "loading" || logout.isPending,
+    mode !== null || state.status === "loading" || logout.isPending,
   );
 
   let actions: SessionControls;
@@ -41,9 +41,9 @@ export function SessionControl({ classNames, children, onSignedOut }: SessionCon
       },
     };
   } else {
-    function open(intent: AccessIntent) {
+    function open(mode: AccessMode) {
       requestFocus();
-      setIntent(intent);
+      startTransition(() => setMode(mode));
     }
     actions = {
       kind: "guest",
@@ -53,16 +53,19 @@ export function SessionControl({ classNames, children, onSignedOut }: SessionCon
   }
 
   // An old dialog must never reopen after logout or a failed session refresh.
-  if (intent && actions.kind !== "guest") setIntent(null);
+  if (mode && actions.kind !== "guest") setMode(null);
 
   return (
     <>
       <SessionActions {...actions} actionRef={actionRef} classNames={classNames} />
-      {intent && (
-        <AccessDialog intent={intent} onClose={() => setIntent(null)} classNames={classNames}>
-          {children}
-        </AccessDialog>
-      )}
+      {/* Only mount the native modal when its lazy form is ready. */}
+      <Suspense fallback={null}>
+        {mode && (
+          <AccessDialog mode={mode} onClose={() => setMode(null)} classNames={classNames}>
+            {children}
+          </AccessDialog>
+        )}
+      </Suspense>
     </>
   );
 }

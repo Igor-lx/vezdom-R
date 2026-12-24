@@ -14,6 +14,16 @@ const session = {
 };
 
 describe("session destinations", () => {
+  it("allows a role before profile submission only for a personal account", () => {
+    const incomplete = {
+      ...session,
+      provider: true,
+      roles: ["client", "provider"],
+      destinations: { ...session.destinations, provider: "/provider" },
+    };
+    expect(sessionSchema.safeParse(incomplete).success).toBe(true);
+    expect(sessionSchema.safeParse({ ...incomplete, authenticated: false }).success).toBe(false);
+  });
   it("accepts local paths and requires a destination for each role", () => {
     expect(sessionSchema.safeParse(session).success).toBe(true);
     expect(sessionSchema.safeParse({ ...session, roles: ["client", "provider"] }).success).toBe(

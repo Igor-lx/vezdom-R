@@ -1,4 +1,4 @@
-import { hasProviderProfile, type Session } from "@/entities/session";
+import { hasProviderRole, type Session } from "@/entities/session";
 import { sectionHomes } from "@/shared/navigation/sections";
 import type { PageContext } from "@/shared/navigation/types";
 import type { AnchorsByPage, PrimaryAction } from "./types";
@@ -27,6 +27,6 @@ export function primaryAction(
 ): PrimaryAction {
   if (id === "forCustomers") return { kind: "request.submit" };
   if (id === "service" && service) return { kind: "request.submit", category: service.category };
-  if (id !== "forProviders" || !session || hasProviderProfile(session)) return null;
+  if (id !== "forProviders" || !session || hasProviderRole(session)) return null;
   return { kind: "provider.become", target: session.identity === "account" ? "profile" : "signin" };
 }

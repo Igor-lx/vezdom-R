@@ -1,4 +1,8 @@
+import type { Session } from "@/entities/session";
+import type { RegistrationIntent } from "@/services/types";
 import type { StyleProps } from "@/shared/styles";
 
-export type AccessFields = { email: string; code: string };
-export type DemoAccessFormProps = StyleProps<"form" | "note" | "divider" | "link">;
+export type DemoAccessFormProps = StyleProps<"form" | "note" | "divider" | "link"> & {
+  intent: RegistrationIntent;
+  onConfirmed: (session: Session) => void;
+};

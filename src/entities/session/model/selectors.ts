@@ -2,7 +2,7 @@ import type { Session, Cabinet, ActiveLogoutScope } from "./types";
 import { pageRules } from "@/shared/navigation/pageContext";
 import type { PageAccess } from "@/shared/navigation/types";
 
-export function hasProviderProfile(session: Session) {
+export function hasProviderRole(session: Session) {
   return session.providerStatus !== "absent";
 }
 
@@ -15,7 +15,7 @@ export function canAccess(session: Session, access: PageAccess) {
     case "account":
       return session.identity === "account";
     case "provider":
-      return hasProviderProfile(session);
+      return hasProviderRole(session);
     case "company":
       return session.company;
     case "manager":

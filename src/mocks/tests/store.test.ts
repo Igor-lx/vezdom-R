@@ -1,6 +1,39 @@
 import { expect, it } from "vitest";
 import { createMockStore } from "../store";
 import { sessionFor } from "../data/scenarios";
+import { defaultLocale } from "@/shared/config/locale";
+
+it("upgrades the same account, retains requests and roles across logout and clears them on reset", () => {
+  const store = createMockStore();
+  const draft = {
+    request_key: crypto.randomUUID(),
+    message: "Тест",
+    city: "Bar",
+    category: "home",
+  };
+  const guestId = store.create(draft);
+  store.signIn("email", "customer");
+  const customerId = store.create({ ...draft, request_key: crypto.randomUUID() });
+  store.update({ profile: "guest" });
+  store.signIn("telegram", "provider");
+  expect(store.create(draft)).toBe(guestId);
+  expect(
+    store
+      .requests()
+      .slice(0, 2)
+      .map((request) => request.id),
+  ).toEqual([customerId, guestId]);
+  store.update({ profile: "guest" });
+  store.signIn("email", "customer");
+  expect(store.session(defaultLocale)).toMatchObject({
+    roles: ["client", "provider"],
+    provider_state: null,
+    auth_method: "email",
+  });
+  store.reset();
+  store.signIn("email", "customer");
+  expect(store.session(defaultLocale).roles).toEqual(["client"]);
+});
 
 it("isolates additions by scenario, preserves the key on retry, resets all additions", () => {
   const store = createMockStore();

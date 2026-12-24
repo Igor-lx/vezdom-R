@@ -16,7 +16,7 @@ export const sessionSchema = z
   })
   .refine(
     (data) =>
-      data.provider === (data.provider_state !== null) &&
+      (data.provider || data.provider_state === null) &&
       (data.authenticated || (!data.provider && !data.auth_method)),
     {
       message: "Inconsistent account or provider status",

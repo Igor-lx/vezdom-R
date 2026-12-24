@@ -29,6 +29,6 @@ export function mapSession(data: SessionResponse): Session {
     ...common,
     identity: "account",
     method: data.auth_method ?? null,
-    providerStatus: data.provider_state ?? "absent",
+    providerStatus: data.provider ? (data.provider_state ?? "incomplete") : "absent",
   };
 }

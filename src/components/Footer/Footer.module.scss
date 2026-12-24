@@ -74,6 +74,9 @@
     text-align: left;
     color: var(--link-dark);
   }
+  .item[aria-hidden="true"] {
+    visibility: hidden;
+  }
   .item[aria-current="page"],
   .item:hover,
   .social:enabled:hover,

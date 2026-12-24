@@ -1,4 +1,52 @@
 import { test, expect } from "@playwright/test";
+import { glossary } from "../src/shared/i18n/glossary";
+
+test("the footer reserves the requests row without exposing an unavailable link", async ({
+  page,
+}) => {
+  const footer = page.getByRole("contentinfo");
+  const requests = footer.locator('a[href$="/requests"]');
+  const geometry = () =>
+    footer.evaluate((root) => {
+      const elements = [root, ...Array.from(root.querySelectorAll("h2, address, small, nav"))];
+      return elements.map((node) => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return [x, y + window.scrollY, width, height];
+      });
+    });
+  for (const lang of ["ru", "en", "me"] as const) {
+    await page.goto("/montenegro/" + lang);
+    const login = page.getByRole("button", {
+      name: glossary.terms["auth.sign_in"][lang],
+      exact: true,
+    });
+    const logout = page.getByRole("button", {
+      name: glossary.terms["auth.sign_out"][lang],
+      exact: true,
+    });
+    await expect(login).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(requests).toHaveCount(0);
+      await expect(
+        footer.getByText(glossary.translation.customer[lang], { exact: true }),
+      ).toBeHidden();
+      const before = await geometry();
+      await login.click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /Telegram/ })
+        .click();
+      await expect(requests).toBeVisible();
+      expect(await geometry()).toEqual(before);
+      await logout.click();
+      await expect(login).toBeVisible();
+      await expect(requests).toHaveCount(0);
+      expect(await geometry()).toEqual(before);
+    }
+  }
+});
 
 test("both logos return to the localized customer showcase and its top", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 540 });

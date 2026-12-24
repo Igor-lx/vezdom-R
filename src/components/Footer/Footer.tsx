@@ -20,10 +20,18 @@ function RequestsLink({ classNames }: RequestsLinkProps) {
   const locale = useSiteLocale();
   const { t } = useTranslation();
   const s = useStyleMap(styles, classNames);
-  if (state.status !== "ready" || !state.value) return null;
+  const label = t("customer");
+  if (state.status !== "ready" || !state.value) {
+    // Reserve the translated label's actual height, including wrapping, without a hidden link.
+    return (
+      <span className={s.item} aria-hidden="true">
+        {label}
+      </span>
+    );
+  }
   return (
     <Link className={s.item} to={href("customer", locale)} end>
-      {t("customer")}
+      {label}
     </Link>
   );
 }

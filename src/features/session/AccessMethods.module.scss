@@ -1,0 +1,26 @@
+@layer vezdom.site {
+  .form {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .divider,
+  .link {
+    font-size: var(--label-size);
+  }
+  .divider {
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--line);
+    }
+  }
+  .link {
+    justify-self: center;
+  }
+}

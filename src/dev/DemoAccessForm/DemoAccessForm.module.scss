@@ -1,33 +1,9 @@
 @layer vezdom.site {
-  .form {
-    display: grid;
-    gap: var(--space-3);
-    min-width: 0;
-  }
-  .note,
-  .divider,
-  .link {
-    font-size: var(--label-size);
-  }
   .note {
+    font-size: var(--label-size);
     margin: 0;
     background: var(--wash);
     padding: var(--space-3);
     border-radius: var(--radius-sm);
-  }
-  .divider {
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    &::before,
-    &::after {
-      content: "";
-      flex: 1;
-      border-top: 1px solid var(--line);
-    }
-  }
-  .link {
-    justify-self: center;
   }
 }

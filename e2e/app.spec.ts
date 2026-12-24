@@ -21,6 +21,43 @@ test("the app opens the home page directly with no development UI", async ({ pag
   expect(tools).toEqual([]);
 });
 
+test("the first access dialog waits for its whole form before opening", async ({
+  page,
+  context,
+}) => {
+  const moduleUrl = /\/src\/dev\/DemoAccessForm\/DemoAccessForm\.tsx/;
+  let release!: VoidFunction;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await context.route(moduleUrl, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/montenegro/ru");
+  const request = context.waitForEvent("request", (req) => moduleUrl.test(req.url()));
+  const trigger = page.getByRole("button", { name: "Войти", exact: true });
+  const dialog = page.getByRole("dialog");
+  try {
+    await trigger.click();
+    await request;
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  } finally {
+    release();
+  }
+  await expect(dialog.getByLabel("Email")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Получить код" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
 test("sign-in and registration use one dialog and keep the current page", async ({ page }) => {
   const url = "/montenegro/ru/partners?from=test#top";
   await page.goto(url);
@@ -31,12 +68,14 @@ test("sign-in and registration use one dialog and keep the current page", async 
   const dialog = page.getByRole("dialog");
   await signIn.click();
   await expect(dialog).toHaveAccessibleName("Вход");
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
   await expect(dialog).toContainText("При первом входе");
   await expect(dialog.getByRole("button", { name: "Продолжить с Telegram" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(signIn).toBeFocused();
   await register.click();
   await expect(dialog).toHaveAccessibleName("Регистрация");
+  await expect(dialog.getByRole("checkbox")).not.toBeChecked();
   await expect(dialog).toContainText("Если аккаунт уже есть");
   await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
   await expect(dialog).toHaveCount(0);
@@ -53,6 +92,75 @@ test("sign-in and registration use one dialog and keep the current page", async 
   expect(await signIn.evaluate((node, initial) => node === initial, original)).toBe(true);
   await expect(signIn).toHaveAttribute("aria-haspopup", "dialog");
   await expect(page).toHaveURL(url);
+});
+
+test("registration keeps the provider choice through email verification and upgrades a customer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  const source = "/montenegro/ru/partners?ref=test#top";
+  await page.goto(source);
+  const banner = page.getByRole("banner");
+  const register = banner.getByRole("button", { name: "Регистрация" });
+  const dialog = page.getByRole("dialog");
+  const option = dialog.getByRole("checkbox", { name: "Зарегистрироваться как Исполнитель" });
+  const hint = "После регистрации Вы сможете заполнить профиль Исполнителя.";
+  await register.click();
+  await expect(dialog.getByText(hint)).toHaveCount(0);
+  await option.check();
+  await expect(option).toHaveAccessibleDescription(hint);
+  await expect(dialog.getByText(hint)).toBeVisible();
+  expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await page.keyboard.press("Escape");
+  await register.click();
+  await expect(option).not.toBeChecked();
+  await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
+  await expect(banner.getByText("Lord Voldemord")).toBeVisible();
+  await expect(page).toHaveURL(source);
+  await banner.getByRole("button", { name: "Выйти" }).click();
+  await register.click();
+  await option.check();
+  await dialog.getByRole("button", { name: "Получить код" }).click();
+  const code = dialog.getByLabel("Код из письма");
+  await code.fill("000000");
+  await code.press("Enter");
+  await expect(dialog.getByText("Неверный код")).toBeVisible();
+  await expect(page).toHaveURL(source);
+  await option.uncheck();
+  await expect(dialog.getByText(hint)).toHaveCount(0);
+  await expect(code).toHaveValue("000000");
+  await option.check();
+  await code.fill("123456");
+  await code.press("Enter");
+  await expect(page).toHaveURL("/montenegro/ru/provider/profile");
+  await expect(page.locator("main > h1")).toHaveText("Профиль исполнителя");
+  await expect(banner.getByText("Lord Voldemord")).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Мои заявки" }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(source);
+  await expect(dialog).toHaveCount(0);
+});
+
+test("Telegram registration opens the localized profile and ordinary sign-in stays in place", async ({
+  page,
+}) => {
+  const source = "/montenegro/en/partners?ref=telegram#top";
+  await page.goto(source);
+  const banner = page.getByRole("banner");
+  const dialog = page.getByRole("dialog");
+  const telegram = dialog.getByRole("button", { name: "Continue with Telegram" });
+  await banner.getByRole("button", { name: "Registration" }).click();
+  await dialog.getByRole("checkbox", { name: "Register as a service provider" }).check();
+  await telegram.click();
+  await expect(page).toHaveURL("/montenegro/en/provider/profile");
+  await page.goBack();
+  await banner.getByRole("button", { name: "Sign out" }).click();
+  await banner.getByRole("button", { name: "Sign in", exact: true }).click();
+  await telegram.click();
+  await expect(banner.getByText("Lord Voldemord")).toBeVisible();
+  await expect(page).toHaveURL(source);
 });
 
 test("leaving requests via logout replaces the page with the localized customer home", async ({

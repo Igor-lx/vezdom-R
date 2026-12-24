@@ -37,9 +37,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .hint {
+  .option {
+    display: grid;
+    justify-items: start;
+  }
+  .hint,
+  .description {
     margin: 0;
     color: var(--muted);
+  }
+  .description {
+    padding-inline-start: calc(var(--icon-sm) + var(--space-2));
+    font-size: var(--label-size);
   }
   @media (max-width: 650px) {
     .root {
