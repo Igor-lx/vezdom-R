@@ -74,7 +74,7 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
   });
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "customer");
-  await expect(page.getByText("Lord Voldemord")).toBeVisible();
+  await expect(page.getByText("Darth Vaider")).toBeVisible();
   const city = page.getByLabel("Город");
   await expect(city).toHaveAttribute("placeholder", "Например, Будва, Бечичи");
   await expect(city).toHaveValue("");
@@ -493,7 +493,7 @@ test("language changes keep an authorized page mounted and logout clears both lo
 });
 
 for (const [profile, name, path, logout] of [
-  ["customer", "Lord Voldemord", "requests", "/api/portal/logout"],
+  ["customer", "Darth Vaider", "requests", "/api/portal/logout"],
   ["company", "Demo Rent", "car-rental/company", "/api/rentals/logout"],
   ["admin", "Елена Орлова", "_office", "/api/workflow/admin/logout"],
 ] as const) {
@@ -541,7 +541,7 @@ test("a rejected logout keeps the current cabinet open until retry succeeds", as
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Пользователь", "customer");
   const banner = page.getByRole("banner");
-  const account = banner.getByText("Lord Voldemord");
+  const account = banner.getByText("Darth Vaider");
   await openDemoPage(page, "requests");
   await expect(page).toHaveURL("/montenegro/ru/requests");
   const exit = banner.getByRole("button", { name: "Выйти" });

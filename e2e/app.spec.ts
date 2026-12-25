@@ -79,7 +79,7 @@ test("sign-in and registration use one dialog and keep the current page", async 
   await expect(dialog).toContainText("Если аккаунт уже есть");
   await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(header.getByText("Lord Voldemord")).toBeVisible();
+  await expect(header.getByText("Darth Vaider")).toBeVisible();
   await expect(register).toHaveCount(0);
   await expect(page).toHaveURL(url);
   const signOut = header.getByRole("button", { name: "Выйти" });
@@ -115,7 +115,7 @@ test("registration keeps the provider choice through email verification and upgr
   await register.click();
   await expect(option).not.toBeChecked();
   await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
-  await expect(banner.getByText("Lord Voldemord")).toBeVisible();
+  await expect(banner.getByText("Darth Vaider")).toBeVisible();
   await expect(page).toHaveURL(source);
   await banner.getByRole("button", { name: "Выйти" }).click();
   await register.click();
@@ -134,7 +134,7 @@ test("registration keeps the provider choice through email verification and upgr
   await code.press("Enter");
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
   await expect(page.locator("main > h1")).toHaveText("Профиль исполнителя");
-  await expect(banner.getByText("Lord Voldemord")).toBeVisible();
+  await expect(banner.getByText("Darth Vaider")).toBeVisible();
   await expect(
     page.getByRole("contentinfo").getByRole("link", { name: "Мои заявки" }),
   ).toBeVisible();
@@ -159,7 +159,7 @@ test("Telegram registration opens the localized profile and ordinary sign-in sta
   await banner.getByRole("button", { name: "Sign out" }).click();
   await banner.getByRole("button", { name: "Sign in", exact: true }).click();
   await telegram.click();
-  await expect(banner.getByText("Lord Voldemord")).toBeVisible();
+  await expect(banner.getByText("Darth Vaider")).toBeVisible();
   await expect(page).toHaveURL(source);
 });
 
@@ -219,7 +219,7 @@ test("the session button precedes its label in a single row across languages", a
       });
       await expect(exit).toBeVisible();
       expect(await exit.evaluate((node, initial) => node === initial, original)).toBe(true);
-      const name = await header.getByText("Lord Voldemord").boundingBox();
+      const name = await header.getByText("Darth Vaider").boundingBox();
       expect(await exit.boundingBox()).toEqual(before);
       expect(name!.x).toBe(label!.x);
       expect(name!.y).toBeLessThan(before!.y + before!.height);
@@ -256,7 +256,7 @@ test("mobile email demo validates the code, allows editing and resets on close",
   await request.click();
   await code.fill("123456");
   await dialog.getByRole("button", { name: "Продолжить", exact: true }).click();
-  await expect(page.getByRole("banner").getByText("Lord Voldemord")).toBeVisible();
+  await expect(page.getByRole("banner").getByText("Darth Vaider")).toBeVisible();
   await expect(page).toHaveURL("/montenegro/ru");
 });
 

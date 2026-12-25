@@ -18,7 +18,7 @@ export const personalProfiles = [
   "multi",
 ] as const;
 export const profiles = ["guest", "history", ...personalProfiles, "company", "admin"] as const;
-const customerName = "Lord Voldemord";
+const customerName = "Darth Vaider";
 const names: ProfileNames = {
   guest: "",
   history: "",
