@@ -13,6 +13,7 @@ export const pageRules = {
   signin: { kind: "auth", access: "public" },
   rentals: { kind: "catalog", access: "public" },
   fleet: { kind: "catalog", access: "public" },
+  account: { kind: "account", access: "account" },
   customer: { kind: "account", access: "customer" },
   provider: { kind: "account", access: "provider" },
   profile: { kind: "account", access: "account" },

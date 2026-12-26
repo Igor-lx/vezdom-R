@@ -1,5 +1,11 @@
 import type { z } from "zod";
 
+let apiFetch: typeof fetch = (...args) => fetch(...args);
+
+export function setApiFetch(transport: typeof fetch) {
+  apiFetch = transport;
+}
+
 export class ApiError extends Error {
   constructor(status: number) {
     super("HTTP " + status);
@@ -13,7 +19,7 @@ export async function request<T>(
   signal?: AbortSignal,
   body?: unknown,
 ) {
-  const response = await fetch("/api/" + path, {
+  const response = await apiFetch("/api/" + path, {
     signal,
     credentials: "same-origin",
     cache: "no-store",

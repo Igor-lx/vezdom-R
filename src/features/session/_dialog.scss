@@ -1,0 +1,21 @@
+@mixin position {
+  // Смещение от центра. Минус поднимает окно, плюс опускает.
+  --session-dialog-offset: -36px;
+  // Проценты в translate измеряются от высоты самого диалога.
+  --session-dialog-limit: max(0px, 50dvh - 50% - var(--space-3));
+  translate: 0
+    clamp(
+      calc(-1 * var(--session-dialog-limit)),
+      var(--session-dialog-offset),
+      var(--session-dialog-limit)
+    );
+
+  @media (max-width: 650px) {
+    translate: none;
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

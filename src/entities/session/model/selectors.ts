@@ -27,10 +27,8 @@ const cabinets: readonly Cabinet[] = ["customer", "provider", "company", "office
 
 export function selectCabinets(session: Session) {
   // Guest history opens the request list without creating a personal account.
-  return cabinets.filter(
-    (id) =>
-      (id !== "customer" || session.identity === "account") &&
-      canAccess(session, pageRules[id].access),
+  return cabinets.filter((id) =>
+    canAccess(session, pageRules[id === "customer" ? "account" : id].access),
   );
 }
 

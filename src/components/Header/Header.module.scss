@@ -9,10 +9,9 @@
     --toolbar-surface: color-mix(in srgb, var(--wash) 62%, var(--surface));
     --toolbar-hover: color-mix(in srgb, var(--primary) 7%, transparent);
 
-    // Минимум под самую длинную подпись среди всех языков и стран.
+    // Только язык и страна определяют положение следующей независимой группы.
     --code-min-width: 1.45em;
     --country-min-width: 6em;
-    --audience-min-width: 9.875em;
 
     --primary-width: 14.25rem;
     --navigation-gap: 40px; // От кнопки до первой ссылки. В компактной шапке — половина.
@@ -60,6 +59,10 @@
   }
   .actions {
     grid-column: 4;
+    display: flex;
+    align-items: center;
+    gap: var(--toolbar-gap);
+    min-width: 0;
     max-width: 100%;
     justify-self: end;
     margin-inline-end: calc(-1 * var(--toolbar-inset));
@@ -88,11 +91,6 @@
   .navSeparator {
     color: var(--rule);
   }
-  // Ширина каждой ссылки не зависит от соседних переводов.
-  .how { min-width: 8.125em; }
-  .services { min-width: 4em; }
-  .about { min-width: 8.15em; }
-  .questions { min-width: 4.8em; }
   .navLink[aria-disabled="true"] {
     color: var(--link);
     cursor: default;
@@ -127,11 +125,14 @@
     }
   }
   @container (62rem < width <= 68rem) {
+    .primary {
+      --primary-width: 13.5rem;
+    }
     .primary + .navigation {
       margin-inline-start: calc(var(--navigation-gap) / 2);
     }
   }
-  @container (width <= 54rem) {
+  @container (width <= 56rem) {
     .utility {
       --toolbar-inset: 6px;
       --toolbar-gap: var(--space-1);
@@ -240,7 +241,6 @@
     }
   }
   @container (width < 17rem) {
-    .navLink { min-width: 0; }
     .pageLinks {
       grid-template-columns: 1fr;
     }

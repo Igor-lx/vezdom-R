@@ -1,5 +1,5 @@
 import { loadingControls } from "./actions";
-import { selectLogoutScope, type Session } from "@/entities/session";
+import { selectCabinets, selectLogoutScope, type Session } from "@/entities/session";
 import type { RegistrationIntent } from "@/services/types";
 import type {
   ActiveSession,
@@ -9,6 +9,16 @@ import type {
   SelectedSession,
   SessionControls,
 } from "./types";
+
+// The menu and the open account page share the same localized destinations.
+const customerOnly = { customer: "account", provider: null } as const;
+const dualRole = { customer: "account.customer", provider: "account.provider" } as const;
+
+export function selectPersonalCabinets(session: Session) {
+  const cabinets = selectCabinets(session);
+  if (!cabinets.includes("customer")) return null;
+  return cabinets.includes("provider") ? dualRole : customerOnly;
+}
 
 // Keep the current URL unless this verified account needs provider onboarding.
 export function accessDestination(intent: RegistrationIntent, session: Session) {

@@ -3,7 +3,7 @@ import type { HomeLinkRef } from "@/components/BrandLink/types";
 import type { StyleProps } from "@/shared/styles";
 import type { Country, LanguageProps } from "@/shared/config/types";
 
-export type HeaderNavProps = StyleProps<"navigation" | "pageLinks" | "navLink" | "navSeparator" | "how" | "services" | "about" | "questions">;
+export type HeaderNavProps = StyleProps<"navigation" | "pageLinks" | "navLink" | "navSeparator">;
 export type HeaderProps = HeaderNavProps &
   HeaderActionProps &
   StyleProps<
@@ -25,6 +25,7 @@ type LocaleMenuStyles = StyleProps<
   "icon" | "root" | "label" | "trigger" | "arrow" | "options" | "link" | "check"
 >;
 
+export type CabinetMenuProps = LocaleMenuStyles & StyleProps<"cabinet" | "caption">;
 export type AudienceMenuProps = LocaleMenuStyles & StyleProps<"audience">;
 export type LanguageMenuProps = LanguageProps & LocaleMenuStyles & StyleProps<"language">;
 export type CountryMenuProps = { country: Country } & LocaleMenuStyles &

@@ -4,6 +4,9 @@
   .trigger {
     @include toolbar.control;
   }
+  .icon {
+    display: inline-flex;
+  }
   .icon svg {
     width: 17px;
     height: 17px;
@@ -18,7 +21,29 @@
   .trigger[aria-expanded="true"] .arrow {
     transform: rotate(180deg);
   }
-  .language, .code {
+  .cabinet {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--toolbar-gap);
+    .trigger {
+      display: inline-flex;
+      align-items: center;
+    }
+    .options:not([hidden]) {
+      width: max-content;
+    }
+    .link[aria-current="page"] {
+      background-color: var(--wash);
+    }
+  }
+  @container (45rem < width <= 64rem) or (width <= 24.25rem) {
+    .caption {
+      display: none;
+    }
+  }
+  .language,
+  .code {
     min-width: var(--code-min-width);
   }
   .name {
@@ -26,7 +51,6 @@
     text-align: start;
   }
   .audience {
-    min-width: var(--audience-min-width);
     text-align: start;
   }
   .code {
@@ -51,7 +75,7 @@
     width: 1em;
     height: 1em;
   }
-  @container (width <= 54rem) {
+  @container (width <= 56rem) {
     .icon svg {
       width: 15px;
       height: 15px;
@@ -75,11 +99,17 @@
     }
   }
   @container (width <= 23rem) {
-    .trigger .icon {
+    .trigger:has(.language, .code) .icon {
       display: none;
     }
   }
   @container (width < 19rem) {
+    .cabinet .root {
+      position: relative;
+    }
+    .cabinet .root .options:not([hidden]) {
+      width: max-content;
+    }
     .root {
       position: static;
     }

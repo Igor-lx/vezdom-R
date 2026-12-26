@@ -48,6 +48,25 @@ test("the footer reserves the requests row without exposing an unavailable link"
   }
 });
 
+test("the address starts on the last contact row even when it wraps", async ({ page }) => {
+  await page.goto("/montenegro/ru");
+  const contacts = page.locator("footer address");
+  await contacts.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 768, 1081, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const rows = await contacts.evaluate((node) =>
+      Array.from(node.children, (child) => {
+        const icon = child.querySelector("svg")!.getBoundingClientRect();
+        return { y: icon.y + icon.height / 2, height: child.getBoundingClientRect().height };
+      }),
+    );
+    expect(Math.abs(rows[2]!.y - rows[5]!.y)).toBeLessThan(2);
+    expect(rows[5]!.y - rows[4]!.y).toBeCloseTo(rows[4]!.y - rows[3]!.y, 0);
+    if (width >= 1081) expect(rows[5]!.height).toBe(rows[4]!.height);
+  }
+});
+
 test("both logos return to the localized customer showcase and its top", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 540 });
   await page.goto("/montenegro/en/partners");

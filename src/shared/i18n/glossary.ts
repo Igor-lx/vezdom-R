@@ -170,8 +170,8 @@ export function createGlossary(forms = words) {
     account: tr(`Личный ${ru.dashboard}`, `My ${en.account}`, `Moj ${me.account}`),
     "account.customer": tr(
       `${cap(ru.dashboard)} ${ru.customer.of}`,
-      `${cap(en.customer.one)} ${en.account}`,
-      `${cap(me.account)} ${me.customer.of}`,
+      `${cap(en.customer.one)} ${en.dashboard}`,
+      `${cap(me.dashboard)} ${me.customer.of}`,
     ),
     "account.provider": tr(
       `${cap(ru.dashboard)} ${ru.provider.of}`,

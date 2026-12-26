@@ -75,6 +75,8 @@ test("sign-in and registration use one dialog and keep the current page", async 
   await expect(dialog).toHaveAccessibleName("Вход");
   const bounds = await dialog.boundingBox();
   expect(Math.abs(bounds!.x * 2 + bounds!.width - page.viewportSize()!.width)).toBeLessThan(2);
+  expect(bounds!.y).toBeGreaterThan(0);
+  expect(bounds!.y * 2 + bounds!.height).toBeLessThan(page.viewportSize()!.height);
   await expect(dialog.getByRole("checkbox")).toHaveCount(0);
   await expect(dialog).toContainText("При первом входе");
   await expect(dialog.getByRole("button", { name: "Продолжить с Telegram" })).toBeVisible();
@@ -301,11 +303,22 @@ test("the session button precedes its label in a single row across languages", a
       await expect(exit).toBeVisible();
       expect(await exit.evaluate((node, initial) => node === initial, original)).toBe(true);
       const name = await header.getByText("Darth Vaider").boundingBox();
-      expect(await exit.boundingBox()).toEqual(before);
+      const exitBounds = await exit.boundingBox();
+      expect(exitBounds!.y).toBe(before!.y);
       const switcher = header.getByRole("button", { name: /Darth Vaider/ });
       expect(await switcher.evaluate((node, initial) => node === initial, secondary)).toBe(true);
-      expect((await switcher.boundingBox())!.x).toBe(label!.x);
-      expect(name!.x).toBeGreaterThan(label!.x);
+      const current = await switcher.boundingBox();
+      expect(exitBounds!.x + exitBounds!.width).toBeLessThan(current!.x);
+      expect(name!.x).toBeGreaterThan(current!.x);
+      if (width === 1280) {
+        expect(current!.x + current!.width).toBeCloseTo(label!.x + label!.width);
+      } else {
+        const cabinet = header.getByRole("link", {
+          name: glossary.terms.account[lang],
+          exact: true,
+        });
+        expect((await cabinet.boundingBox())!.x).toBe(language!.x);
+      }
       expect(name!.y).toBeLessThan(before!.y + before!.height);
       expect(name!.x + name!.width).toBeLessThanOrEqual(width);
       await exit.click();
@@ -313,6 +326,71 @@ test("the session button precedes its label in a single row across languages", a
       expect(await open.evaluate((node, initial) => node === initial, original)).toBe(true);
     }
   }
+});
+
+test("personal navigation separates customer history, both cabinets and account switching", async ({
+  page,
+}) => {
+  await page.goto("/serbia/ru");
+  const header = page.getByRole("banner");
+  const account = header.getByRole("link", { name: "Личный кабинет" });
+  const menu = header.getByRole("button", { name: "Личный кабинет" });
+  const signIn = header.getByRole("button", { name: "Войти", exact: true });
+  const signOut = header.getByRole("button", { name: "Выйти", exact: true });
+  const dialog = page.getByRole("dialog");
+  const telegram = dialog.getByRole("button", { name: /Telegram/ });
+  await expect(signIn).toBeVisible();
+  await expect(account.or(menu)).toHaveCount(0);
+  await signIn.click();
+  await telegram.click();
+  await account.click();
+  await expect(page).toHaveURL(/\/serbia\/ru\/account$/);
+  const current = page.locator('main nav [aria-current="page"]');
+  await expect(current).toHaveText("Личный кабинет");
+  await expect(page).toHaveTitle("Личный кабинет · VEZDOM");
+  const original = await current.elementHandle();
+  for (const [name, title] of [
+    ["Luke Skywalker", "Кабинет заказчика"],
+    ["Darth Vaider", "Личный кабинет"],
+  ] as const) {
+    await header.getByRole("button", { name: /Сменить аккаунт/ }).click();
+    await dialog.getByRole("button", { name: new RegExp(name) }).click();
+    await expect(page).toHaveURL(/\/serbia\/ru\/account$/);
+    await expect(current).toHaveText(title);
+    await expect(page.locator("main > h1")).toHaveText(title);
+    await expect(page).toHaveTitle(title + " · VEZDOM");
+    expect(await current.evaluate((node, initial) => node === initial, original)).toBe(true);
+  }
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("link", { name: "Мои заявки" })).toHaveAttribute(
+    "href",
+    "/serbia/ru/requests",
+  );
+  await signOut.click();
+  await expect(page).toHaveURL(/\/serbia\/ru$/);
+  await header.getByRole("button", { name: "Регистрация" }).click();
+  await dialog.getByRole("checkbox").check();
+  await telegram.click();
+  await expect(page).toHaveURL(/\/provider\/profile$/);
+  await menu.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await header.getByRole("link", { name: "Кабинет заказчика" }).click();
+  await expect(page).toHaveURL(/\/serbia\/ru\/account$/);
+  await expect(current).toHaveText("Кабинет заказчика");
+  await expect(page).toHaveTitle("Кабинет заказчика · VEZDOM");
+  await page.setViewportSize({ width: 320, height: 680 });
+  await menu.click();
+  const provider = header.getByRole("link", { name: "Кабинет исполнителя" });
+  await expect(provider).toBeInViewport({ ratio: 1 });
+  await provider.click();
+  await expect(page).toHaveURL(/\/serbia\/ru\/provider$/);
+  await expect(current).toHaveText("Кабинет исполнителя");
+  await expect(page).toHaveTitle("Кабинет исполнителя · VEZDOM");
+  await signOut.click();
+  await expect(page).toHaveURL(/\/serbia\/ru\/partners$/);
+  await expect(account.or(menu)).toHaveCount(0);
 });
 
 test("mobile email demo validates the code, allows editing and resets on close", async ({
@@ -585,7 +663,10 @@ test("the current section, primary action and anchors stay aligned in every lang
       await destination.click();
       await expect(trigger).toHaveText(providers);
       await expect(primary).toHaveText(glossary.terms["provider.become"][lang]);
-      expect(await positions()).toEqual(before);
+      const after = await positions();
+      expect(after[0]!.x).toBe(before[0]!.x);
+      expect(after[0]!.width).not.toBe(before[0]!.width);
+      expect(after.slice(1)).toEqual(before.slice(1));
       await chooseSection(page, customers, lang);
       await expect(trigger).toHaveText(customers);
       await expect(primary).toHaveText(glossary.terms["request.submit"][lang]);

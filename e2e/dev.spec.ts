@@ -441,6 +441,46 @@ test("creating a mock request unlocks history without signing the guest in", asy
   await expect(page.locator("main [role=status]")).toHaveCount(0);
 });
 
+test("a discarded mock worker recovers on tab return without losing the account", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Worker eviction uses Chromium DevTools");
+  await page.clock.install();
+  await page.goto("/montenegro/ru");
+  await clickButton(page, "Войти");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Telegram/ })
+    .click();
+  const header = page.getByRole("banner");
+  const account = header.getByRole("link", { name: "Личный кабинет" });
+  await account.click();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("ServiceWorker.enable");
+  await expect(page.locator("main > h1")).toHaveText("Личный кабинет");
+  await cdp.send("ServiceWorker.stopAllWorkers");
+  await page.clock.fastForward(31000);
+  const missed = page.waitForResponse(
+    (r) =>
+      r.url().includes("/api/cabinets?") &&
+      r.headers()["content-type"]?.startsWith("text/html") === true,
+  );
+  const resumed = page.waitForResponse(
+    (r) => r.url().includes("/api/cabinets?") && r.fromServiceWorker(),
+  );
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
+  );
+  await missed;
+  expect((await resumed).ok()).toBe(true);
+  await expect(account).toBeVisible();
+  await expect(header.getByRole("button", { name: /Darth Vaider/ })).toBeVisible();
+  await expect(page.locator("main > h1")).toHaveText("Личный кабинет");
+  await clickButton(page, "Выйти");
+  await expect(page).toHaveURL(/\/montenegro\/ru$/);
+});
+
 test("a session error never impersonates a guest and one retry recovers both consumers", async ({
   page,
 }) => {

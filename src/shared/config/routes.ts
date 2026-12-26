@@ -8,6 +8,7 @@ export const pages = {
   forProviders: "partners",
   privacy: "privacy",
   signin: "sign-in",
+  account: "account",
   customer: "requests",
   manager: "manager",
   provider: "provider",

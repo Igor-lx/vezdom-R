@@ -7,6 +7,7 @@ import { PageTitle } from "@/components/PageTitle/PageTitle";
 import { pages, href, type PageId } from "@/shared/config/routes";
 import { services } from "@/shared/config/services";
 import { primaryAction } from "@/components/Header/model/navigation";
+import { selectPersonalCabinets } from "@/features/session/model";
 import { useSession } from "@/entities/session";
 import { Button, Link } from "@/shared/ui";
 
@@ -16,6 +17,7 @@ export function RoutesPage({ classNames }: RoutesPageProps) {
   const { t } = useTranslation();
   const state = useSession();
   const session = state.status === "ready" ? state.session : undefined;
+  const cabinets = session && selectPersonalCabinets(session);
   const ids = Object.keys(pages) as PageId[];
   return (
     <>
@@ -35,7 +37,8 @@ export function RoutesPage({ classNames }: RoutesPageProps) {
             return (
               <li key={id}>
                 <Link to={url}>
-                  {t(id)} · {url}
+                  {id === "account" && cabinets ? t(cabinets.customer, { ns: "terms" }) : t(id)} ·{" "}
+                  {url}
                 </Link>
                 {action && <span> · {t(action.kind, { ns: "terms" })}</span>}
               </li>

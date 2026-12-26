@@ -5,6 +5,7 @@ import { resolvePageContext } from "@/shared/navigation/pageContext";
 import { pageAnchors, primaryAction } from "@/components/Header/model/navigation";
 import { profiles, sessionFor } from "@/mocks/data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
+import { selectPersonalCabinets } from "@/features/session/model";
 import { mapSession } from "@/entities/session";
 
 function page(path: string) {
@@ -20,6 +21,7 @@ it.each([
   ["/provider", "provider", "forProviders", "provider"],
   ["/provider/profile", "profile", "forProviders", "account"],
   ["/car-rental/company", "company", "forProviders", "company"],
+  ["/account", "account", "forCustomers", "account"],
   ["/requests", "customer", "forCustomers", "customer"],
   ["/_office", "office", "forCustomers", "manager"],
   ["/_office/customers", "customers", "forCustomers", "manager"],
@@ -42,6 +44,17 @@ it("chooses page anchors independently of the inherited section", () => {
   for (const path of ["/privacy", "/requests", "/provider", "/partners/example", "/missing"]) {
     expect(pageAnchors(page(path).id)).toEqual([]);
   }
+});
+
+it.each(profiles)("offers personal navigation according to the roles of %s", (profile) => {
+  const session = mapSession(sessionFor(profile, defaultLocale));
+  const both = ["incomplete", "pending", "provider", "suspended", "multi"].includes(profile);
+  const cabinets = selectPersonalCabinets(session);
+  if (both)
+    expect(cabinets).toEqual({ customer: "account.customer", provider: "account.provider" });
+  else if (profile === "customer")
+    expect(cabinets).toEqual({ customer: "account", provider: null });
+  else expect(cabinets).toBeNull();
 });
 
 it.each(profiles)("computes the primary action for %s without changing the showcase", (profile) => {

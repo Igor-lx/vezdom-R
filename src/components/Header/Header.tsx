@@ -3,6 +3,7 @@ import { BrandLink } from "@/components/BrandLink/BrandLink";
 import type { HeaderProps } from "./types";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Separator } from "@/shared/ui";
+import { CabinetMenu } from "./CabinetMenu";
 import { AudienceMenu } from "./AudienceMenu";
 import { HeaderNav } from "./HeaderNav";
 import { CountryMenu } from "./CountryMenu";
@@ -29,7 +30,10 @@ export function Header({ classNames, homeLinkRef, session }: HeaderProps) {
             <AudienceMenu />
           </div>
         </div>
-        <div className={s.actions}>{session}</div>
+        <div className={s.actions}>
+          <CabinetMenu />
+          {session}
+        </div>
       </div>
       <div className={s.inner}>
         <BrandLink ref={homeLinkRef} background="light" classNames={brandClasses} />

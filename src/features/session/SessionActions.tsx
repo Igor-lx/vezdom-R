@@ -17,8 +17,9 @@ export const SessionActions = memo(function SessionActions({
   const s = useStyleMap(styles, classNames);
   const action = sessionAction(props);
   const label = t(action.label);
-  const iconOnly = action.loading || action.retry;
   const signedIn = props.kind === "signedIn";
+  // Keep the current translation's natural width while logout is pending or retryable.
+  const caption = signedIn ? t("logout") : action.loading ? null : label;
   const switchLabel = t("auth.switch", { ns: "terms" });
   const secondary = props.kind === "guest" ? props.onRegister : signedIn && props.onSwitchAccount;
   const ActionIcon = signedIn ? LogOut : UserRound;
@@ -37,11 +38,11 @@ export const SessionActions = memo(function SessionActions({
         loading={action.loading}
         icon={action.retry ? <RotateCcw /> : <ActionIcon />}
         title={action.retry ? label : undefined}
-        aria-label={iconOnly ? label : undefined}
+        aria-label={action.loading || action.retry ? label : undefined}
         aria-haspopup={action.opensDialog ? "dialog" : undefined}
         onClick={action.onClick}
       >
-        {iconOnly ? null : label}
+        {caption}
       </Button>
       {(secondary || name) && <Separator variant="line" />}
       {secondary ? (
