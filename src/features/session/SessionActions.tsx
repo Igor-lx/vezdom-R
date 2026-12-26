@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { ArrowRightLeft, LogOut, RotateCcw, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
-import { Button, linkStyles } from "@/shared/ui";
+import { Button, Separator } from "@/shared/ui";
 import { sessionAction } from "./actions";
 import type { SessionActionsProps } from "./types";
 import styles from "./SessionControl.module.scss";
@@ -20,6 +20,7 @@ export const SessionActions = memo(function SessionActions({
   const iconOnly = action.loading || action.retry;
   const signedIn = props.kind === "signedIn";
   const switchLabel = t("auth.switch", { ns: "terms" });
+  const secondary = props.kind === "guest" ? props.onRegister : signedIn && props.onSwitchAccount;
   const ActionIcon = signedIn ? LogOut : UserRound;
   const name = signedIn && (
     <span className={s.name} title={props.name} dir="auto">
@@ -42,28 +43,20 @@ export const SessionActions = memo(function SessionActions({
       >
         {iconOnly ? null : label}
       </Button>
-      {props.kind === "guest" && (
+      {(secondary || name) && <Separator variant="line" />}
+      {secondary ? (
         <Button
-          className={s.register}
-          classNames={linkStyles}
+          variant="text"
+          size="small"
+          className={s.secondary}
+          aria-label={signedIn ? switchLabel + " · " + props.name : undefined}
+          title={signedIn ? switchLabel : undefined}
           aria-haspopup="dialog"
-          onClick={props.onRegister}
+          disabled={signedIn && props.pending}
+          onClick={secondary}
         >
-          {t("auth.register", { ns: "terms" })}
-        </Button>
-      )}
-      {signedIn && props.onSwitchAccount ? (
-        <Button
-          className={s.switchAccount}
-          classNames={linkStyles}
-          aria-label={switchLabel + " · " + props.name}
-          title={switchLabel}
-          aria-haspopup="dialog"
-          disabled={props.pending}
-          onClick={props.onSwitchAccount}
-        >
-          {name}
-          <ArrowRightLeft className={s.switchIcon} aria-hidden="true" />
+          {signedIn ? name : t("auth.register", { ns: "terms" })}
+          {signedIn && <ArrowRightLeft className={s.switchIcon} aria-hidden="true" />}
         </Button>
       ) : (
         name

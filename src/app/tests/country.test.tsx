@@ -2,31 +2,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import i18n from "i18next";
 import { useCountryPlaceholders } from "@/features/location/useCountryPlaceholders";
 import { initI18n } from "@/shared/i18n";
-import { isCountry, localize } from "@/shared/config/locale";
+import { localize } from "@/shared/config/locale";
 import { RootLayout } from "../layouts/RootLayout";
 import { appRoutes } from "../router/routes";
 import { Providers } from "../providers/Providers";
-
-vi.mock(import("@/shared/config/countries"), async (importOriginal) => {
-  const { countries } = await importOriginal();
-  return {
-    countries: {
-      ...countries,
-      serbia: {
-        region: "RS",
-        callingCode: "+381",
-        phoneLocal: "11 000 000",
-        email: "example@example.test",
-        address: "Test, Beograd",
-        timeZone: "Europe/Belgrade",
-        cityExamples: ["Belgrade", "NoviSad"],
-      },
-    },
-  };
-});
 
 beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
@@ -38,8 +19,6 @@ afterEach(() => {
 
 it("switches the country alone, including section links, translations and search URLs", async () => {
   await initI18n("ru");
-  i18n.addResource("ru", "countries", "serbia", "Сербия");
-  i18n.addResource("en", "countries", "serbia", "Serbia");
   const router = createMemoryRouter(appRoutes, {
     initialEntries: ["/montenegro/ru/partners?ref=test#top"],
   });
@@ -48,8 +27,6 @@ it("switches the country alone, including section links, translations and search
       <RouterProvider router={router} />
     </Providers>,
   );
-  const country: string = "serbia";
-  if (!isCountry(country)) throw new Error("Missing test country");
   const pageCountry = () => document.querySelector("[data-country]")?.textContent;
   const canonical = () =>
     document.head.querySelector('link[rel="canonical"]')?.getAttribute("href");
@@ -57,7 +34,7 @@ it("switches the country alone, including section links, translations and search
   const home = screen.getByRole("link", { name: "Главная" });
   home.focus();
   expect(canonical()).toBe("https://vezdom.com/montenegro/ru/partners");
-  const to = localize(router.state.location, { country });
+  const to = localize(router.state.location, { country: "serbia" });
   expect(to).toBe("/serbia/ru/partners?ref=test#top");
   const user = userEvent.setup();
   const header = within(screen.getByRole("banner"));
@@ -70,7 +47,7 @@ it("switches the country alone, including section links, translations and search
   expect(header.getByRole("button", { name: "Страна Сербия" })).toBe(countryButton);
   expect(countryButton.getAttribute("aria-expanded")).toBe("false");
   expect(document.activeElement).toBe(countryButton);
-  home.focus();
+  await user.click(header.getByRole("button", { name: "Раздел Исполнителям" }));
   expect(screen.getByRole("link", { name: "Главная" }).getAttribute("href")).toBe(
     "/serbia/ru/partners",
   );
@@ -79,13 +56,14 @@ it("switches the country alone, including section links, translations and search
       .getByRole("link", { name: "Заказчикам" })
       .getAttribute("href"),
   ).toBe("/serbia/ru");
+  home.focus();
   const footer = within(screen.getByRole("contentinfo"));
-  expect(footer.getByText("Test, Beograd")).toBeTruthy();
-  expect(footer.getByRole("link", { name: "+381 11 000 000" }).getAttribute("href")).toBe(
-    "tel:+38111000000",
+  expect(footer.getByText("4. Proleterske bb, Budva, Crna Gora")).toBeTruthy();
+  expect(footer.getByRole("link", { name: "+382 68 414 264" }).getAttribute("href")).toBe(
+    "tel:+38268414264",
   );
-  expect(footer.getByRole("link", { name: "example@example.test" }).getAttribute("href")).toBe(
-    "mailto:example@example.test",
+  expect(footer.getByRole("link", { name: "info@vezdom.com" }).getAttribute("href")).toBe(
+    "mailto:info@vezdom.com",
   );
   expect(footer.getByRole("link", { name: "English" }).getAttribute("href")).toBe(
     "/serbia/en/partners?ref=test#top",
@@ -120,8 +98,6 @@ function PlaceholderPreview() {
 
 it("gets city examples and the calling code from the country, wording from the language", async () => {
   await initI18n("ru");
-  i18n.addResourceBundle("ru", "cities", { Belgrade: "Белград", NoviSad: "Нови-Сад" });
-  i18n.addResourceBundle("en", "cities", { Belgrade: "Belgrade", NoviSad: "Novi Sad" });
   const router = createMemoryRouter(
     [
       {

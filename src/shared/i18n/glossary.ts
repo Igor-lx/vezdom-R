@@ -108,6 +108,8 @@ export const words = {
 
 const tr = (ru: string, en: string, me: string) => ({ ru, en, me });
 export const cityNames = {
+  Belgrade: tr("Белград", "Belgrade", "Beograd"),
+  NoviSad: tr("Нови-Сад", "Novi Sad", "Novi Sad"),
   Budva: tr("Будва", "Budva", "Budva"),
   Becici: tr("Бечичи", "Bečići", "Bečići"),
   Kotor: tr("Котор", "Kotor", "Kotor"),
@@ -297,6 +299,8 @@ export function createGlossary(forms = words) {
     home: tr("Главная", "Home", "Početna"),
     services: tr("Услуги", "Services", "Usluge"),
     how: tr("Как это работает", "How it works", "Kako funkcioniše"),
+    about: tr("О сервисе", "About the service", "O servisu"),
+    questions: tr("Вопросы", "Questions", "Pitanja"),
     privacy: tr("Конфиденциальность", "Privacy", "Privatnost"),
     "privacy.demo": tr(
       "В демоверсии тестовые " +
@@ -392,6 +396,7 @@ export function createGlossary(forms = words) {
     footerContacts: tr("Контакты", "Contacts", "Kontakti"),
     footerNavigation: tr("Навигация", "Navigation", "Navigacija"),
     footerInformation: tr("Информация", "Information", "Informacije"),
+    siteSection: tr("Раздел", "Section", "Odjeljak"),
     mainNavigation: tr("Основная навигация", "Main navigation", "Glavna navigacija"),
     country: tr("Страна", "Country", "Država"),
     language: tr("Язык", "Language", "Jezik"),
@@ -416,6 +421,7 @@ export function createGlossary(forms = words) {
   };
   const countryNames = {
     montenegro: tr("Черногория", "Montenegro", "Crna Gora"),
+    serbia: tr("Сербия", "Serbia", "Srbija"),
   } satisfies CountryNames;
   const serviceNames = {
     rentals: tr("Аренда жилья", "Home rentals", "Najam smještaja"),

@@ -3,9 +3,7 @@ import type { LogoutScope, SessionSelection } from "@/entities/session";
 import type { RegistrationIntent } from "@/services/types";
 import type { StyleProps } from "@/shared/styles";
 
-type SessionStyles = StyleProps<
-  "root" | "action" | "retry" | "register" | "name" | "switchAccount" | "switchIcon"
->;
+type SessionStyles = StyleProps<"root" | "action" | "retry" | "secondary" | "name" | "switchIcon">;
 
 export type GuestControls = { kind: "guest"; onSignIn: () => void; onRegister: () => void };
 export type SessionControls =

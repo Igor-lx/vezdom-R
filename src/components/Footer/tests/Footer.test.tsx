@@ -51,10 +51,10 @@ it("uses one list of translated destinations for the mobile disclosure and the d
 it("enables only the supplied contact action and updates it without changing the button", async () => {
   const user = userEvent.setup();
   const action = vi.fn();
-  const view = render(<ContactList country="montenegro" />);
+  const view = render(<ContactList />);
   const telegram = screen.getByRole("button", { name: "Telegram" });
   expect(telegram.hasAttribute("disabled")).toBe(true);
-  view.rerender(<ContactList country="montenegro" onSocialClick={{ telegram: action }} />);
+  view.rerender(<ContactList onSocialClick={{ telegram: action }} />);
   expect(screen.getByRole("button", { name: "Telegram" })).toBe(telegram);
   await user.click(telegram);
   expect(action).toHaveBeenCalledOnce();

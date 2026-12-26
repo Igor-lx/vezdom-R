@@ -96,7 +96,7 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
   expect(store.signIn(add)).toBe(false);
   expect(store.telegramAccounts().map((account) => account.name)).toEqual([
     "Darth Vaider",
-    "Marko Jović",
+    "Luke Skywalker",
   ]);
   store.signIn({ method: "telegram" }, "provider");
   const revision = store.get().revision;
@@ -112,6 +112,7 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
   expect(store.signIn(add, "customer", revision)).toBe(false);
   expect(store.requests().some((request) => request.id === id)).toBe(false);
   expect(store.signIn(add)).toBe(true);
+  expect(store.session(defaultLocale).display_name).toBe("Obi-Wan Kenobi");
   expect(store.get().profile).toBe("customer");
   expect(store.requests()).toEqual([]);
   expect(store.telegramAccounts().map((account) => account.id)).toEqual([
@@ -128,7 +129,7 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
   store.reset();
   expect(store.telegramAccounts().map((account) => account.name)).toEqual([
     "Darth Vaider",
-    "Marko Jović",
+    "Luke Skywalker",
   ]);
 });
 
@@ -146,6 +147,6 @@ it("keeps email identities separate from the last Telegram login", () => {
   expect(store.get().profile).toBe("incomplete");
   store.update({ profile: "guest" });
   store.signIn({ method: "telegram" });
-  expect(store.session(defaultLocale).display_name).toBe("Marko Jović");
+  expect(store.session(defaultLocale).display_name).toBe("Luke Skywalker");
   expect(store.telegramAccounts()).toHaveLength(2);
 });

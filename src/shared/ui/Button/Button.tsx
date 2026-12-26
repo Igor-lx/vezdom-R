@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { LoaderCircle } from "lucide-react";
-import { useActionStyles } from "../actionStyles/useActionStyles";
+import { pressClass, useActionStyles } from "../actionStyles/useActionStyles";
 import { buttonStyles } from "./styles";
 import styles from "./Button.module.scss";
 import type { ButtonProps } from "./types";
@@ -18,7 +18,8 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const classes = useActionStyles(buttonStyles[variant], classNames);
+  const preset = buttonStyles[variant];
+  const classes = useActionStyles(preset, classNames);
   return (
     <button
       {...rest}
@@ -26,6 +27,7 @@ export function Button({
       onClick={onClick}
       className={clsx(
         classes.appearance,
+        pressClass(classes, preset),
         classes.root,
         classes[variant],
         size === "small" && classes.small,

@@ -15,9 +15,9 @@ export function LanguageMenu({ lang, classNames }: LanguageMenuProps) {
       icon={<Globe2 />}
       classNames={s}
       aria-label={t("language") + " " + languages[lang]}
-      label={<span>{lang.toUpperCase()}</span>}
+      label={<span className={s.language}>{lang.toUpperCase()}</span>}
     >
-      <LanguageLinks classNames={classNames} lang={lang} />
+      <LanguageLinks classNames={s} lang={lang} />
     </Dropdown>
   );
 }

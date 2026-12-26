@@ -8,7 +8,7 @@ import {
   useResolvedPath,
 } from "react-router-dom";
 import clsx from "clsx";
-import { useActionStyles } from "../actionStyles/useActionStyles";
+import { pressClass, useActionStyles } from "../actionStyles/useActionStyles";
 import { linkStyles } from "./styles";
 
 export function Link({ end, preventScrollReset, ...props }: LinkProps) {
@@ -67,6 +67,7 @@ function Anchor({
       }
       className={clsx(
         classes.appearance,
+        pressClass(classes, linkStyles),
         classes.root,
         selected && classes.active,
         selected && activeClassName,

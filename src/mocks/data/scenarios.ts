@@ -25,12 +25,16 @@ export const names: ProfileNames = {
   customer: customerName,
   incomplete: customerName,
   pending: "Иван Петров",
-  provider: "Marko Jović",
+  provider: "Luke Skywalker",
   suspended: "Олег Смирнов",
   multi: "Александра Константинопольская",
   company: "Demo Rent",
   admin: "Елена Орлова",
 };
+export function newTelegramName(number: number) {
+  return number === 3 ? "Obi-Wan Kenobi" : `Alex #${number}`;
+}
+
 export const defaultEmail = "demo@example.com";
 
 function profileStatus(profile: Profile): SessionResponse["provider_state"] {

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
 import { usePageAccess } from "@/entities/session";
 import { CookieSettings } from "@/features/privacy/CookieSettings";
-import { countries } from "@/shared/config/countries";
+import { office } from "@/shared/config/office";
 import { href } from "@/shared/config/routes";
 import { brand } from "@/shared/i18n/glossary";
 import { pageRules } from "@/shared/navigation/pageContext";
@@ -45,13 +45,9 @@ export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef 
   const brandClasses = useRootClass(s.brand);
   const locale = useSiteLocale();
   const { t } = useTranslation();
-  const [openedAt] = useState(Date.now);
-  const timeZone = countries[locale.country].timeZone;
-  const year = useMemo(
-    () => new Intl.DateTimeFormat("en", { year: "numeric", timeZone }).format(openedAt),
-    [timeZone, openedAt],
+  const [year] = useState(() =>
+    new Intl.DateTimeFormat("en", { year: "numeric", timeZone: office.timeZone }).format(),
   );
-
   return (
     <footer className={s.footer}>
       <div className={s.inner}>
@@ -75,11 +71,7 @@ export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef 
           <FooterLanguages lang={lang} classNames={classNames} />
           <div className={clsx(s.column, s.contactColumn)}>
             <h2 className={s.title}>{t("footerContacts")}</h2>
-            <ContactList
-              country={locale.country}
-              onSocialClick={onSocialClick}
-              classNames={classNames}
-            />
+            <ContactList onSocialClick={onSocialClick} classNames={classNames} />
           </div>
         </div>
         <div className={s.meta}>

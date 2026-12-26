@@ -1,3 +1,4 @@
+import { BUTTON_PRESS_ENABLED } from "../config/interaction";
 import type { MissingStyleContract } from "./types";
 import { afterEach, expect, expectTypeOf, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -18,10 +19,23 @@ import {
   Radio,
   RadioGroup,
   Select,
+  Separator,
   Textarea,
 } from "..";
 
 afterEach(cleanup);
+
+it("switches decorative separators in place with custom styles", () => {
+  const { container, rerender } = render(<Separator classNames={{ dot: "marker" }} />);
+  const marker = container.firstElementChild!;
+  expect(marker.getAttribute("aria-hidden")).toBe("true");
+  expect(marker.classList.contains("marker")).toBe(true);
+  rerender(<Separator variant="line" classNames={{ root: "divider", line: "rule" }} />);
+  expect(container.firstElementChild).toBe(marker);
+  expect(marker.classList.contains("marker")).toBe(false);
+  expect(marker.classList.contains("divider")).toBe(true);
+  expect(marker.classList.contains("rule")).toBe(true);
+});
 
 it("requires classNames on every public UI component", () => {
   expectTypeOf<MissingStyleContract>().toBeNever();
@@ -215,6 +229,7 @@ it("keeps the native button and uses the latest handler when its appearance chan
   );
   expect(screen.getByRole("button")).toBe(button);
   expect(button.classList.contains(linkStyles.appearance)).toBe(true);
+  expect(button.classList.contains(buttonStyles.danger.press!)).toBe(BUTTON_PRESS_ENABLED);
   expect(button.classList.contains(buttonStyles.danger.root!)).toBe(false);
   await user.keyboard("{Enter}");
   expect(first).toHaveBeenCalledTimes(1);
@@ -251,6 +266,7 @@ it("preserves link targets, click cancellation and disabled behavior with a butt
   expect(link.getAttribute("href")).toBe("/next");
   expect(link.hasAttribute("aria-current")).toBe(false);
   expect(link.classList.contains(buttonStyles.outline.root!)).toBe(true);
+  expect(link.classList.contains(buttonStyles.outline.press!)).toBe(BUTTON_PRESS_ENABLED);
   rerender(
     <MemoryRouter>
       <Link to="/next" disabled classNames={buttonStyles.danger} onClick={click}>

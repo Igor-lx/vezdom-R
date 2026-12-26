@@ -1,7 +1,7 @@
 import { useCallback, useRef } from "react";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 
-// A disabled button loses focus, and registration disappears after sign-in.
+// A disabled button loses focus, and email sign-in replaces registration with static text.
 // Leave native dialog restoration and any new user-selected focus intact.
 export function useSessionFocus(waiting: boolean) {
   const actionRef = useRef<HTMLButtonElement>(null);

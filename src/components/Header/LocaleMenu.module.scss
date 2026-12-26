@@ -1,15 +1,8 @@
+@use "../../shared/styles/toolbar";
+
 @layer vezdom.site {
   .trigger {
-    min-height: var(--action-height, var(--control-sm));
-    padding: var(--space-1) var(--space-2);
-    font-size: var(--label-size);
-    gap: 6px;
-    border-color: transparent;
-    &:not(:disabled):hover,
-    &[aria-expanded="true"] {
-      background: var(--toolbar-hover);
-      border-color: transparent;
-    }
+    @include toolbar.control;
   }
   .icon svg {
     width: 17px;
@@ -17,7 +10,6 @@
   }
   .label {
     gap: var(--space-1);
-    white-space: nowrap;
   }
   .label .arrow {
     width: 14px;
@@ -25,6 +17,17 @@
   }
   .trigger[aria-expanded="true"] .arrow {
     transform: rotate(180deg);
+  }
+  .language, .code {
+    min-width: var(--code-min-width);
+  }
+  .name {
+    min-width: var(--country-min-width);
+    text-align: start;
+  }
+  .audience {
+    min-width: var(--audience-min-width);
+    text-align: start;
   }
   .code {
     display: none;
@@ -34,46 +37,57 @@
     right: auto;
     top: calc(100% + var(--space-1));
   }
+  .options:not([hidden]):has(.check) {
+    width: max-content;
+    min-width: max(100%, 11rem);
+  }
+  .link:has(.check) {
+    font-weight: var(--strong);
+    background-color: var(--wash);
+  }
   .link .check {
+    flex: none;
+    margin-inline-start: auto;
     width: 1em;
     height: 1em;
   }
-  @container (width < 36rem) {
-    .trigger {
-      font-size: var(--caption-size);
-      padding-inline: var(--space-1);
-      gap: var(--space-1);
-    }
+  @container (width <= 54rem) {
     .icon svg {
       width: 15px;
       height: 15px;
     }
   }
-  @container (width < 27rem) {
-    .label .arrow {
-      display: none;
-    }
-    .trigger {
-      padding-inline: 2px;
+  @container (19rem <= width <= 45rem) {
+    .root:has(.audience) .options:not([hidden]) {
+      left: auto;
+      right: 0;
     }
   }
-  @container (width < 22.5rem) {
+  @container (width < 29rem) {
     .name {
       display: none;
     }
     .code {
       display: inline;
     }
+    .trigger:has(.audience) .icon {
+      display: none;
+    }
   }
-  @container (width < 20rem) {
-    .trigger {
-      padding-inline: 0;
-      gap: 2px;
+  @container (width <= 23rem) {
+    .trigger .icon {
+      display: none;
     }
   }
   @container (width < 19rem) {
-    .options:not([hidden]) {
-      min-width: min(170px, 60vw);
+    .root {
+      position: static;
+    }
+    .root .options:not([hidden]) {
+      margin-inline: auto;
+      inset-inline: 0;
+      width: 100%;
+      min-width: 0;
     }
   }
 }

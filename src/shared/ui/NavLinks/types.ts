@@ -8,4 +8,5 @@ export type NavLinkItem = Omit<LinkProps, "children" | "ref"> & {
 };
 export type NavLinksProps = Omit<ComponentPropsWithRef<"ul">, "children"> & {
   items: readonly NavLinkItem[];
-} & StyleProps<"root" | "item" | "link">;
+  separator?: ReactNode;
+} & StyleProps<"root" | "item" | "link" | "separator">;

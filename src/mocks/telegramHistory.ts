@@ -1,4 +1,4 @@
-import { names } from "./data/scenarios";
+import { names, newTelegramName } from "./data/scenarios";
 import type {
   LastTelegram,
   PersonalProfile,
@@ -32,7 +32,7 @@ export function createTelegramHistory() {
   }
   function next(): TelegramIdentity {
     const number = known.size + 1;
-    return { id: `tg:${number}`, name: `Alex #${number}`, profile: "customer" };
+    return { id: `tg:${number}`, name: newTelegramName(number), profile: "customer" };
   }
   return {
     accounts: () =>

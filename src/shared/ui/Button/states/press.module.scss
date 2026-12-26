@@ -1,0 +1,7 @@
+@layer vezdom.states {
+  @media (prefers-reduced-motion: no-preference) {
+    .root:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active {
+      translate: 0 1px;
+    }
+  }
+}

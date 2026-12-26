@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer/Footer";
 import { FooterLanguages } from "@/components/Footer/FooterLanguages";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
 import { LanguageMenu } from "@/components/Header/LanguageMenu";
+import { AudienceMenu } from "@/components/Header/AudienceMenu";
 import { HeaderNav } from "@/components/Header/HeaderNav";
 import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { CookieSettings } from "@/features/privacy/CookieSettings";
@@ -26,6 +27,7 @@ vi.mock("@/features/session/SessionControl", { spy: true });
 vi.mock("@/components/Footer/FooterLanguages", { spy: true });
 vi.mock("@/components/BrandLink/BrandLink", { spy: true });
 vi.mock("@/components/Header/LanguageMenu", { spy: true });
+vi.mock("@/components/Header/AudienceMenu", { spy: true });
 vi.mock("@/components/Header/HeaderNav", { spy: true });
 vi.mock("@/components/PageCountry/PageCountry", { spy: true });
 vi.mock("@/features/privacy/CookieSettings", { spy: true });
@@ -62,6 +64,7 @@ it("updates the account and requests link without rendering the surrounding layo
     BrandLink,
     LanguageMenu,
     HeaderNav,
+    AudienceMenu,
     PageCountry,
     CookieSettings,
     ForCustomersPage,
@@ -94,11 +97,14 @@ it("switches audiences without rendering the header, footer or account again", a
   const unchanged = [Header, Footer, SessionControl];
   for (const component of unchanged) expect(component).toHaveBeenCalled();
   vi.clearAllMocks();
-  const link = within(screen.getByRole("banner")).getByRole("link", { name: "Исполнителям" });
+  const banner = within(screen.getByRole("banner"));
+  const trigger = banner.getByRole("button", { name: "Раздел Заказчикам" });
   for (const heading of ["Исполнителям", "Заказчикам"]) {
-    await user.click(link);
+    await user.click(trigger);
+    await user.click(banner.getByRole("link", { name: heading }));
+    expect(banner.getByRole("button", { name: "Раздел " + heading })).toBe(trigger);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(heading);
-    expect(document.activeElement).toBe(link);
+    expect(document.activeElement).toBe(trigger);
     for (const component of unchanged) expect(component).not.toHaveBeenCalled();
   }
 });

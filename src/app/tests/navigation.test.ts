@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { matchRoutes } from "react-router-dom";
 import { appRoutes } from "../router/routes";
 import { resolvePageContext } from "@/shared/navigation/pageContext";
-import { audienceTarget, pageAnchors, primaryAction } from "@/components/Header/model/navigation";
+import { pageAnchors, primaryAction } from "@/components/Header/model/navigation";
 import { profiles, sessionFor } from "@/mocks/data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
 import { mapSession } from "@/entities/session";
@@ -29,13 +29,15 @@ it.each([
 ])("resolves home and access from the real route tree for %s", (path, id, home, access) => {
   const current = page(path);
   expect(current).toMatchObject({ id, home, access });
-  expect(audienceTarget(current.home)).toBe(
-    home === "forProviders" ? "forCustomers" : "forProviders",
-  );
 });
 
 it("chooses page anchors independently of the inherited section", () => {
-  expect(pageAnchors("forCustomers").map(({ to }) => to)).toEqual(["#how", "#services"]);
+  expect(pageAnchors("forCustomers").map(({ to }) => to)).toEqual([
+    "#how",
+    "#services",
+    "#about",
+    "#questions",
+  ]);
   expect(pageAnchors("forProviders").map(({ to }) => to)).toEqual(["#how"]);
   for (const path of ["/privacy", "/requests", "/provider", "/partners/example", "/missing"]) {
     expect(pageAnchors(page(path).id)).toEqual([]);

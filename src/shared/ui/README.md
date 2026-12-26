@@ -21,10 +21,10 @@
 | Компоненты                    | Содержание и поведение извне                                                               | Общие части оформления                                 |
 | ----------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `Breadcrumbs`                 | `ancestors`, `current`, `aria-label`, необязательный `separator`                           | `root`, `list`, `item`, `link`, `separator`, `current` |
-| `NavLinks`                    | `items` с подписями и параметрами `Link`, атрибуты списка                                  | `root`, `item`, `link`                                 |
-| `DotSeparator`                | Декоративная точка цвета текста                                                            | `root`                                                 |
+| `NavLinks`                    | `items` с подписями и параметрами `Link`, необязательный `separator`, атрибуты списка      | `root`, `item`, `link`, `separator`                    |
+| `Separator`                   | `variant` со значением `dot` (по умолчанию) или `line`                                     | `root`, `dot`, `line`                                  |
 | `LabeledDivider`              | Текст между двумя линиями через `children`, атрибуты `span`                                | `root`                                                 |
-| `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`                       |
+| `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`, `press`              |
 | `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children` | `root`, `label`, `control`, `hint`, `error`            |
 | `Checkbox`, `Radio`           | `label`, `checked` или `defaultChecked`, события поля                                      | `root`, `label`, `control`                             |
 | `CheckboxGroup`, `RadioGroup` | `legend`, `options`, `value`, `onChange`                                                   | `root`, `legend`, `option`, `control`, `label`         |
@@ -74,7 +74,7 @@ export function RetryButton({ retry }: RetryButtonProps) {
 
 ### Список ссылок
 
-[NavLinks](NavLinks/NavLinks.tsx) принимает любое число пунктов в порядке отображения. Обёртку `nav` и её доступное имя задаёт родитель. Пример со страницами виден в [меню галереи](../../dev/DevLayout.tsx).
+[NavLinks](NavLinks/NavLinks.tsx) принимает любое число пунктов в порядке отображения. Декоративный `separator` ставится между пунктами и скрыт от скринридеров. Интервал между ссылками задаёт `--nav-links-gap`. Обёртку `nav` и её доступное имя задаёт родитель. Пример со страницами виден в [меню галереи](../../dev/DevLayout.tsx).
 
 ```tsx
 const links = [
@@ -84,7 +84,7 @@ const links = [
 ];
 
 <nav aria-label={navigationLabel}>
-  <NavLinks items={links} />
+  <NavLinks items={links} separator={<Separator />} />
 </nav>;
 ```
 
@@ -93,6 +93,8 @@ const links = [
 Блокировка `Link` снимает `href` и исключает переход, сохраняя элемент и его `ref`. Для смены языка с сохранением прокрутки у внутренней ссылки есть `preventScrollReset`. Видимая ошибка поля всегда задаёт `aria-invalid="true"`. Внешний `aria-describedby` дополняется идентификатором ошибки или подсказки.
 
 ### Общее оформление Button и Link
+
+[`BUTTON_PRESS_ENABLED`](config/interaction.ts) включает или отключает смещение при нажатии. [Стиль нажатия](Button/states/press.module.scss) общий для всех кнопок, включая `Button` со стилями ссылки, и ссылок с оформлением кнопки. Класс `press` можно передать в наборе стилей. Общий выключатель имеет приоритет. Смещение не применяется при блокировке, загрузке и системной настройке уменьшения движения.
 
 ```tsx
 import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
@@ -117,27 +119,27 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 
 ## Части для стилизации
 
-| Компонент                     | Ключи `classNames`                                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `Breadcrumbs`                 | `root`, `list`, `item`, `link`, `separator`, `current`                                                        |
-| `NavLinks`                    | `root`, `item`, `link`                                                                                        |
-| `DotSeparator`                | `root`                                                                                                        |
-| `LabeledDivider`              | `root`                                                                                                        |
-| `Button`                      | `appearance`, `root`, `disabled`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
-| `Link`                        | `appearance`, `root`, `active`, `disabled`                                                                    |
-| `Card`                        | `root`                                                                                                        |
-| `Input`                       | `root`, `label`, `control`, `hint`, `error`                                                                   |
-| `Textarea`                    | Те же части и `area`                                                                                          |
-| `Select`                      | Части `Input`, а также `wrapper` и `icon`                                                                     |
-| `Checkbox`, `Radio`           | `root`, `control`, `label`                                                                                    |
-| `CheckboxGroup`, `RadioGroup` | `root`, `legend`, `option`, `control`, `label`                                                                |
-| `Dropdown`                    | `root`, `trigger`, `icon`, `label`, `arrow`, `options`                                                        |
-| `Accordion`                   | `root`, `item`, `summary`, `icon`, `content`                                                                  |
-| `Dialog`                      | `root`, `content`, `header`, `title`, `close`, `icon`                                                         |
+| Компонент                     | Ключи `classNames`                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Breadcrumbs`                 | `root`, `list`, `item`, `link`, `separator`, `current`                                                                 |
+| `NavLinks`                    | `root`, `item`, `link`, `separator`                                                                                    |
+| `Separator`                   | `root`, `dot`, `line`                                                                                                  |
+| `LabeledDivider`              | `root`                                                                                                                 |
+| `Button`                      | `appearance`, `root`, `disabled`, `press`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
+| `Link`                        | `appearance`, `root`, `active`, `disabled`, `press`                                                                    |
+| `Card`                        | `root`                                                                                                                 |
+| `Input`                       | `root`, `label`, `control`, `hint`, `error`                                                                            |
+| `Textarea`                    | Те же части и `area`                                                                                                   |
+| `Select`                      | Части `Input`, а также `wrapper` и `icon`                                                                              |
+| `Checkbox`, `Radio`           | `root`, `control`, `label`                                                                                             |
+| `CheckboxGroup`, `RadioGroup` | `root`, `legend`, `option`, `control`, `label`                                                                         |
+| `Dropdown`                    | `root`, `trigger`, `icon`, `label`, `arrow`, `options`                                                                 |
+| `Accordion`                   | `root`, `item`, `summary`, `icon`, `content`                                                                           |
+| `Dialog`                      | `root`, `content`, `header`, `title`, `close`, `icon`                                                                  |
 
 ## Поведение
 
-- `DotSeparator` скрыт от скринридеров и наследует цвет текста. Родитель определяет видимость и отступы. Пример в галерее находится рядом с путём к файлу общих стилей.
+- [Separator](Separator/Separator.tsx) скрыт от скринридеров. Точка наследует цвет текста, вертикальная черта использует `--separator-color`. Можно передать свои классы через `classNames`. Родитель определяет видимость и отступы. Прежнее имя `DotSeparator` доступно как алиас. В галерее точка стоит рядом с путём к файлу стилей, черта разделяет кнопку и список разделов.
 
 - [LabeledDivider](LabeledDivider/LabeledDivider.tsx) принимает переведённый текст через `children`. Линии рисуются псевдоэлементами, подпись доступна скринридерам. Для другого оформления можно передать CSS-модуль с классом `root` через `classNames`. Внешние отступы задаёт родитель. Пример есть в карточке кнопок в галерее.
 

@@ -1,73 +1,48 @@
+@use "../../shared/styles/toolbar";
+
 @layer vezdom.site {
   .root {
-    --session-gap: var(--space-4);
-    --session-button-width: 5.25rem;
-    --session-label-width: 7.5rem;
-    &:lang(en) {
-      --session-button-width: 6rem;
-    }
-    &:lang(cnr) {
-      --session-button-width: 7.5rem;
-    }
+    --session-gap: 17px;
+    // Одинаковая ширина для входа и выхода во всех языках, включая иконку.
+    --session-button-width: 6.125rem;
+    --session-label-width: 8.5rem;
     display: flex;
     align-items: center;
     gap: calc((var(--session-gap) - 1px) / 2);
-    &:has(> :nth-child(2))::before {
-      content: "";
-      order: 1;
-      flex: none;
-      width: 1px;
-      height: 15px;
-      background: var(--toolbar-rule, var(--line));
-    }
-    > :nth-child(2) {
-      order: 2;
-    }
     min-width: 0;
     max-width: 100%;
-    width: calc(var(--session-button-width) + var(--session-gap) + var(--session-label-width));
+    width: calc(
+      var(--session-button-width) + var(--session-gap) + var(--session-label-width) + 4 *
+        var(--toolbar-inset, var(--space-3))
+    );
   }
   .action,
-  .register,
-  .switchAccount {
-    min-height: var(--action-height, var(--control-sm));
-    color: var(--primary);
-    font-size: var(--label-size);
-    font-weight: var(--strong);
-    border-radius: var(--radius-sm);
-    padding: var(--space-1);
-    &:not(:disabled):hover {
-      text-decoration: none;
-      background: var(--toolbar-hover, var(--wash));
-    }
+  .secondary {
+    @include toolbar.control;
   }
   .action {
     flex: none;
-    width: var(--session-button-width);
-    gap: 6px;
+    width: calc(var(--session-button-width) + 2 * var(--toolbar-inset, var(--space-3)));
     svg {
       width: 17px;
       height: 17px;
     }
   }
-  .register,
-  .switchAccount {
+  .secondary {
     flex: 1;
     min-width: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    padding-inline: 0;
-    transition: background var(--motion);
   }
-  .switchAccount > span {
+  .secondary > span {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     min-width: 0;
-    gap: var(--space-1);
+    gap: var(--toolbar-icon-gap, 6px);
   }
-  .switchAccount svg.switchIcon {
+  .secondary svg.switchIcon {
     flex: none;
     width: 1.15em;
     height: 1.15em;
@@ -79,7 +54,7 @@
   }
   .name {
     min-width: 0;
-    font-size: var(--label-size);
+    font-size: var(--toolbar-font, var(--label-size));
     font-weight: var(--strong);
     color: var(--primary);
     overflow: hidden;
@@ -111,46 +86,25 @@
       visibility: hidden;
     }
   }
+  @container (width <= 54rem) {
+    .root {
+      --session-button-width: 5.625rem;
+    }
+  }
   @container (width < 36rem) {
     .root {
-      --session-gap: 10px;
-      --session-button-width: 4rem;
-      --session-label-width: 6.25rem;
-      &:lang(en) {
-        --session-button-width: 4.75rem;
-      }
-      &:lang(cnr) {
-        --session-button-width: 5.25rem;
-      }
-    }
-    .action,
-    .register,
-    .switchAccount,
-    .name {
-      font-size: var(--caption-size);
-    }
-    .action {
-      padding-inline: 0;
-      gap: var(--space-1);
+      --session-gap: 9px;
+      --session-label-width: 5.875rem;
     }
     .action svg {
       width: 15px;
       height: 15px;
     }
-    .root:lang(cnr) .action:not(.retry):not([aria-busy="true"]) > span[aria-hidden="true"] {
-      display: none;
-    }
   }
   @container (width < 23rem) {
     .root {
-      --session-button-width: 3.125rem;
-      &:lang(en) {
-        --session-button-width: 3.75rem;
-      }
-      &:lang(cnr) {
-        --session-button-width: 4.75rem;
-        --session-label-width: 5.5rem;
-      }
+      --session-button-width: 4.375rem;
+      --session-label-width: 5.625rem;
     }
     .action:not(.retry):not([aria-busy="true"]) > span[aria-hidden="true"] {
       display: none;
@@ -171,11 +125,9 @@
       flex-wrap: wrap;
       max-width: 100%;
     }
-    .register,
-    .switchAccount {
+    .secondary {
       flex-basis: max-content;
       max-width: 100%;
-      padding-inline: var(--space-2);
     }
   }
 }

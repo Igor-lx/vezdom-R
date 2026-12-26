@@ -2,20 +2,24 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { NavLinks } from "..";
+import { NavLinks, Separator } from "..";
 
 afterEach(cleanup);
 
 it("omits an empty list and keeps the focused anchor when items, language and styles change", () => {
   const { rerender } = render(<NavLinks items={[]} />);
   expect(screen.queryByRole("list")).toBeNull();
-  rerender(<NavLinks items={[{ to: "#intro", label: "Introduction" }]} />);
+  rerender(
+    <NavLinks items={[{ to: "#intro", label: "Introduction" }]} separator={<Separator />} />,
+  );
+  expect(screen.getByRole("list").querySelector("[aria-hidden]")).toBeNull();
   const intro = screen.getByRole("link");
   intro.focus();
   rerender(
     <NavLinks
       aria-label="Contenu"
-      classNames={{ root: "links", item: "entry", link: "jump" }}
+      classNames={{ root: "links", item: "entry", link: "jump", separator: "divider" }}
+      separator={<Separator variant="line" />}
       items={[
         { to: "#new", label: "Nouveau" },
         { to: "#intro", label: "Début" },
@@ -26,6 +30,9 @@ it("omits an empty list and keeps the focused anchor when items, language and st
   const list = screen.getByRole("list", { name: "Contenu" });
   expect(list.matches(".links")).toBe(true);
   expect(list.querySelectorAll(".entry .jump")).toHaveLength(3);
+  expect(list.querySelectorAll(".divider[aria-hidden=true]")).toHaveLength(2);
+  expect(list.querySelector("li:first-child .divider")).toBeNull();
+  expect(list.querySelectorAll(".divider + .jump")).toHaveLength(2);
   expect(
     within(list)
       .getAllByRole("link")

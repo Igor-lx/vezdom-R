@@ -1,0 +1,17 @@
+// Одинаковая зона подсветки для меню и действий верхней строки.
+@mixin control {
+  min-height: var(--action-height, var(--control-sm));
+  padding: var(--space-1) var(--toolbar-inset, var(--space-3));
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--primary);
+  font-size: var(--toolbar-font, var(--label-size));
+  font-weight: var(--strong);
+  gap: var(--toolbar-icon-gap, 6px);
+  white-space: nowrap;
+  &:not(:disabled):hover,
+  &[aria-expanded="true"] {
+    text-decoration: none;
+    background-color: var(--toolbar-hover, var(--wash));
+  }
+}

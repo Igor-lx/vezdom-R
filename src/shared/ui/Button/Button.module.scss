@@ -18,9 +18,6 @@
     transition:
       background-color var(--motion),
       border-color var(--motion);
-    &:not(:disabled, [aria-disabled="true"]):active {
-      transform: translateY(1px);
-    }
   }
   .small {
     min-height: var(--control-sm);

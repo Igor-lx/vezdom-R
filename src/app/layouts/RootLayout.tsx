@@ -44,24 +44,20 @@ function HeaderSession() {
   const page = usePageContext();
   const locale = useSiteLocale();
   const navigate = useNavigate();
-  const destination = page.id === "customer" ? href(page.home, locale) : null;
   const onProfile = page.id === "profile";
   const { access } = page;
   const fallback = access === "public" ? null : href(page.home, locale);
   return useMemo(() => {
-    const onSignedOut = destination
-      ? () => void navigate(destination, { replace: true })
-      : undefined;
+    const returnHome = fallback ? () => void navigate(fallback, { replace: true }) : undefined;
     return (
-      <SessionControl onSignedOut={onSignedOut}>
+      <SessionControl onSignedOut={returnHome}>
         {DemoAccessDialog
           ? (frame) => (
               <DemoAccessDialog
                 {...frame}
                 onConfirmed={(intent, session) => {
                   if (frame.mode === "switchTelegram") {
-                    if (fallback && !canAccess(session, access))
-                      void navigate(fallback, { replace: true });
+                    if (!canAccess(session, access)) returnHome?.();
                     return;
                   }
                   const target = accessDestination(intent, session);
@@ -72,7 +68,7 @@ function HeaderSession() {
           : undefined}
       </SessionControl>
     );
-  }, [destination, navigate, locale, onProfile, access, fallback]);
+  }, [navigate, locale, onProfile, access, fallback]);
 }
 
 // The provider value only changes when the country or language changes.

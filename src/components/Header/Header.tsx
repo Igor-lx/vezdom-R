@@ -2,6 +2,8 @@ import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
 import type { HeaderProps } from "./types";
 import { useRootClass, useStyleMap } from "@/shared/styles";
+import { Separator } from "@/shared/ui";
+import { AudienceMenu } from "./AudienceMenu";
 import { HeaderNav } from "./HeaderNav";
 import { CountryMenu } from "./CountryMenu";
 import { HeaderAction } from "./HeaderAction";
@@ -12,21 +14,27 @@ export function Header({ classNames, homeLinkRef, session }: HeaderProps) {
   const locale = useSiteLocale();
   const s = useStyleMap(styles, classNames);
   const brandClasses = useRootClass(s.brand);
+  const separatorClasses = useRootClass(s.separator);
   return (
     <header className={s.bar}>
       <div className={s.utility}>
-        <div className={s.actions}>
-          <div className={s.locale}>
+        <div className={s.locale}>
+          <div className={s.region}>
             <LanguageMenu lang={locale.lang} />
+            <Separator variant="line" classNames={separatorClasses} />
             <CountryMenu country={locale.country} />
           </div>
-          {session}
+          <div className={s.section}>
+            <Separator variant="line" classNames={separatorClasses} />
+            <AudienceMenu />
+          </div>
         </div>
+        <div className={s.actions}>{session}</div>
       </div>
       <div className={s.inner}>
         <BrandLink ref={homeLinkRef} background="light" classNames={brandClasses} />
-        <HeaderNav classNames={classNames} />
         <HeaderAction classNames={classNames} />
+        <HeaderNav classNames={classNames} />
       </div>
     </header>
   );

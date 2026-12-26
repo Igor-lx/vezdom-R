@@ -4,7 +4,16 @@ import { useStyleMap } from "@/shared/styles";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { href } from "@/shared/config/routes";
-import { buttonStyles, Accordion, Card, Checkbox, Dropdown, Link, Radio } from "@/shared/ui";
+import {
+  buttonStyles,
+  Accordion,
+  Card,
+  Checkbox,
+  Dropdown,
+  Link,
+  Radio,
+  Separator,
+} from "@/shared/ui";
 import styles from "./UiPage.module.scss";
 
 export const NavigationExamples = memo(function NavigationExamples({
@@ -32,6 +41,7 @@ export const NavigationExamples = memo(function NavigationExamples({
         <Link classNames={buttonStyles.primary} to={href("forCustomers", locale)}>
           {t("backHome", { ns: "translation" })}
         </Link>
+        <Separator variant="line" />
         <Dropdown label={t("sections")}>
           <Link to={href("forProviders", locale)}>{t("forProviders", { ns: "translation" })}</Link>
           <Link to={href("rentals", locale)}>{t("rentals", { ns: "translation" })}</Link>

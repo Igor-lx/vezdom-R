@@ -110,7 +110,7 @@ test("contacts and language controls fit narrow screens, social actions are iner
     "href",
     "mailto:info@vezdom.com",
   );
-  await expect(footer.locator("address")).toContainText("4. Proleterske bb, Budva");
+  await expect(footer.locator("address")).toContainText("4. Proleterske bb, Budva, Crna Gora");
   await expect(footer).toContainText(/© VEZDOM, \d{4}/);
   for (const name of ["WhatsApp", "Telegram", "Instagram"]) {
     await expect(footer.getByRole("button", { name })).toBeDisabled();

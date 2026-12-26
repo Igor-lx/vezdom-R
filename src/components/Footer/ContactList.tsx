@@ -1,5 +1,5 @@
 import { Mail, MapPin, Phone } from "lucide-react";
-import { countries } from "@/shared/config/countries";
+import { office } from "@/shared/config/office";
 import { words } from "@/shared/i18n/glossary";
 import { memo } from "react";
 import { useStyleMap } from "@/shared/styles";
@@ -20,12 +20,10 @@ const icons = {
 };
 
 export const ContactList = memo(function ContactList({
-  country,
   onSocialClick,
   classNames,
 }: ContactListProps) {
-  const { callingCode, phoneLocal, email, address } = countries[country];
-  const phone = callingCode + " " + phoneLocal;
+  const { phone, email, address } = office;
   const s = useStyleMap(styles, classNames);
   function social(channel: SocialChannel) {
     const onClick = onSocialClick?.[channel];

@@ -5,10 +5,11 @@ export const countries = {
   montenegro: {
     region: "ME",
     callingCode: "+382",
-    phoneLocal: "68 414 264",
-    email: "info@vezdom.com",
-    address: "4. Proleterske bb, Budva",
-    timeZone: "Europe/Podgorica",
     cityExamples: ["Budva", "Becici"],
+  },
+  serbia: {
+    region: "RS",
+    callingCode: "+381",
+    cityExamples: ["Belgrade", "NoviSad"],
   },
 } as const satisfies CountryRegistry;

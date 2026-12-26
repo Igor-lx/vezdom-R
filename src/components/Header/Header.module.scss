@@ -1,108 +1,107 @@
 @layer vezdom.site {
   .bar {
     container-type: inline-size;
-    --action-height: 40px; // Страна, язык и аккаунт
-    --toolbar-rule: color-mix(in srgb, var(--rule) 46%, transparent);
-    --nav-item-height: 44px;
+    --action-height: 40px;
+    --toolbar-padding: 5px;
+    --toolbar-inset: var(--space-3);
+    --toolbar-gap: var(--space-2);
+    --separator-color: color-mix(in srgb, var(--rule) 46%, transparent);
     --toolbar-surface: color-mix(in srgb, var(--wash) 62%, var(--surface));
     --toolbar-hover: color-mix(in srgb, var(--primary) 7%, transparent);
 
-    // Ширина места под обе подписи. Текст начинается у левого края.
-    --audience-min-width: 8.25em; // RU и по умолчанию
+    // Минимум под самую длинную подпись среди всех языков и стран.
+    --code-min-width: 1.45em;
+    --country-min-width: 6em;
+    --audience-min-width: 9.875em;
 
-    // Отступы между соседними элементами, от края до края.
-    --gap-before-dot: 10px; // Переключатель → точка
-    --gap-after-dot: clamp(12px, 1.75vw, 24px); // Точка → первая ссылка
-    --page-links-gap: clamp(var(--space-3), 2.5vw, var(--space-6)); // Между ссылками
+    --primary-width: 14.25rem;
+    --navigation-gap: 40px; // От кнопки до первой ссылки. В компактной шапке — половина.
+    --page-links-gap: clamp(var(--space-3), 2.5vw, var(--space-6));
 
+    // Общая сетка. Разделитель и основное действие начинаются со второй колонки контента.
+    --edge: calc((100% - var(--container-width)) / 2);
+    display: grid;
+    grid-template-columns: var(--edge) max-content max-content minmax(0, 1fr) var(--edge);
     background: var(--surface);
     border-bottom: 1px solid var(--line);
-
-    &:lang(en) {
-      --audience-min-width: 10em;
-    }
-    &:lang(cnr) {
-      --audience-min-width: 6.6em;
-    }
   }
   .utility {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding-block: var(--toolbar-padding);
     background: var(--toolbar-surface);
     border-bottom: 1px solid var(--line);
   }
-  .inner,
-  .actions {
-    width: var(--container-width);
-    margin-inline: auto;
-    align-items: center;
-  }
-  .actions,
-  .locale {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-  .actions {
-    justify-content: space-between;
-    min-height: 46px;
-  }
-  .locale {
-    margin-inline-start: calc(-1 * var(--space-2));
-  }
-  .locale::before {
-    content: "";
-    width: 1px;
-    height: 15px;
-    background: var(--toolbar-rule);
-    order: 1;
-  }
-  .locale > :last-child {
-    order: 2;
-  }
+  .locale,
   .inner {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: clamp(var(--space-5), 4vw, 64px);
+    grid-template-columns: subgrid;
+    grid-column: 2 / -2;
+    align-items: center;
+  }
+  .locale {
+    grid-column: 2 / 4;
+    position: relative;
+  }
+  .region,
+  .section {
+    display: flex;
+    align-items: center;
+    gap: var(--toolbar-gap);
+  }
+  .region {
+    margin-inline-start: calc(-1 * var(--toolbar-inset));
+    padding-inline-end: var(--toolbar-gap);
+  }
+  .section {
+    justify-self: start;
+  }
+  .actions {
+    grid-column: 4;
+    max-width: 100%;
+    justify-self: end;
+    margin-inline-end: calc(-1 * var(--toolbar-inset));
+  }
+  .inner {
     min-height: 84px;
     padding-block: var(--space-3);
   }
   .brand {
-    width: 152px;
+    width: 164px;
   }
   .navigation {
-    display: flex;
-    align-items: flex-start;
-    font-size: var(--button-sm-size);
+    grid-column: 2 / -1;
     min-width: 0;
+    font-size: var(--button-sm-size);
   }
-  .separator {
-    align-self: flex-start;
-    margin-block-start: calc((var(--nav-item-height) - var(--space-1)) / 2);
-    margin-inline: var(--gap-before-dot) var(--gap-after-dot);
-    color: var(--muted);
-  }
-  .navLink,
-  .audience {
-    min-height: var(--nav-item-height);
-  }
-  .audience {
-    display: inline-flex;
-    align-items: center;
-    min-width: var(--audience-min-width);
-    font-weight: var(--strong);
-    overflow-wrap: anywhere;
+  @container (width > 62rem) {
+    .primary + .navigation {
+      grid-column: 3;
+      margin-inline-start: var(--navigation-gap);
+    }
   }
   .pageLinks {
-    column-gap: var(--page-links-gap);
+    --nav-links-gap: var(--page-links-gap);
   }
+  .navSeparator {
+    color: var(--rule);
+  }
+  // Ширина каждой ссылки не зависит от соседних переводов.
+  .how { min-width: 8.125em; }
+  .services { min-width: 4em; }
+  .about { min-width: 8.15em; }
+  .questions { min-width: 4.8em; }
   .navLink[aria-disabled="true"] {
     color: var(--link);
     cursor: default;
   }
   .primary {
-    justify-self: end;
+    justify-self: start;
+    width: var(--primary-width);
     min-height: 44px;
-    padding-inline: var(--space-5);
+    padding-inline: var(--space-4);
     font-size: var(--button-sm-size);
     &:disabled {
       background: var(--primary);
@@ -111,81 +110,95 @@
       cursor: default;
     }
   }
-  @container (61rem < width <= 72rem) {
+  @container (width <= 68rem) {
     .inner {
-      column-gap: var(--space-5);
-    }
-    .brand {
-      width: 132px;
-    }
-    .navigation {
-      font-size: var(--nav-size);
-      --gap-after-dot: var(--space-4);
-      --page-links-gap: var(--space-4);
-    }
-  }
-  @container (width <= 61rem) {
-    .inner {
-      grid-template-columns: auto minmax(0, 1fr);
+      --page-links-gap: 20px;
       min-height: 72px;
-      column-gap: var(--space-3);
-      row-gap: var(--space-1);
     }
     .brand {
-      width: 132px;
+      width: 142px;
     }
     .navigation {
-      grid-column: 1 / -1;
-      grid-row: 2;
       font-size: var(--nav-size);
-      --gap-before-dot: 4px;
     }
     .primary {
-      grid-column: 2;
-      grid-row: 1;
+      --primary-width: 13rem;
+      padding-inline: var(--space-2);
+    }
+  }
+  @container (62rem < width <= 68rem) {
+    .primary + .navigation {
+      margin-inline-start: calc(var(--navigation-gap) / 2);
+    }
+  }
+  @container (width <= 54rem) {
+    .utility {
+      --toolbar-inset: 6px;
+      --toolbar-gap: var(--space-1);
+      --toolbar-icon-gap: var(--space-1);
+      --toolbar-font: var(--caption-size);
+      --toolbar-padding: var(--space-1);
+    }
+  }
+  @container (width <= 62rem) {
+    .navigation {
+      grid-column: 1 / -1;
+    }
+    .inner {
+      row-gap: var(--space-1);
+      padding-bottom: var(--space-1);
+    }
+  }
+  @container (width <= 45rem) {
+    .locale,
+    .actions {
+      grid-column: 2 / -2;
+    }
+    .actions {
+      justify-self: start;
+      margin-inline: calc(-1 * var(--toolbar-inset)) 0;
+    }
+    .section,
+    .primary {
+      grid-column: 2 / -1;
+      max-width: 100%;
     }
   }
   @container (width <= 36rem) {
-    .actions,
-    .inner {
-      width: calc(100% - var(--space-6));
-    }
-    .actions {
-      min-height: 44px;
-    }
-    .locale {
-      gap: var(--space-1);
-      margin-inline-start: -4px;
-    }
-    .inner {
-      padding-bottom: var(--space-1);
-    }
     .brand {
-      width: 112px;
+      width: 120px;
     }
     .primary {
+      --primary-width: 12.5rem;
       font-size: var(--nav-sm-size);
       min-height: 40px;
-      padding-inline: var(--space-3);
     }
     .navigation {
       font-size: var(--nav-sm-size);
-      --gap-before-dot: 2px;
-      --gap-after-dot: 10px;
-      --page-links-gap: var(--space-2);
-      --nav-item-height: 40px;
+    }
+    .navLink {
+      min-height: 40px;
+    }
+  }
+  @container (width <= 28rem) {
+    .pageLinks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, max-content));
+      --nav-links-gap: var(--space-6);
+    }
+    .pageLinks > :nth-child(odd) .navSeparator {
+      display: none;
     }
   }
   @container (width <= 23rem) {
-    .inner,
-    .actions {
-      width: calc(100% - var(--space-5));
-    }
-    .inner {
-      column-gap: var(--space-2);
+    .utility {
+      --toolbar-inset: 4px;
+      --toolbar-gap: 2px;
+      --toolbar-icon-gap: 2px;
     }
     .brand {
-      width: 96px;
+      margin-inline-end: var(--space-1);
+      width: 100px;
     }
     .primary {
       padding-inline: 6px;
@@ -195,24 +208,49 @@
       font-size: var(--caption-size);
     }
   }
-  @container (width < 19rem) {
-    .actions {
-      flex-wrap: wrap;
-      row-gap: 0;
-    }
-    .inner {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  @container (19rem <= width < 20rem) {
     .primary {
-      grid-row: 3;
-      grid-column: 1;
-      justify-self: stretch;
+      font-size: var(--caption-sm-size);
     }
-    .navigation {
+  }
+  @container (width < 19rem) {
+    .locale,
+    .inner,
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
       flex-wrap: wrap;
+      justify-content: center;
+      width: calc(100% - var(--space-5));
+      margin-inline: auto;
+    }
+    .actions {
+      justify-content: flex-start;
+    }
+    .region {
+      margin: 0;
+      padding: 0;
     }
     .separator {
       display: none;
+    }
+
+    .primary {
+      width: 100%;
+    }
+  }
+  @container (width < 17rem) {
+    .navLink { min-width: 0; }
+    .pageLinks {
+      grid-template-columns: 1fr;
+    }
+    .navSeparator {
+      display: none;
+    }
+  }
+  @container (width < 12rem) {
+    .primary {
+      min-height: 3.75rem;
     }
   }
 }

@@ -1,5 +1,7 @@
 import { brand, glossary } from "../src/shared/i18n/glossary";
+import { BUTTON_PRESS_ENABLED } from "../src/shared/ui/config/interaction";
 import { test, expect } from "@playwright/test";
+import { chooseSection, sectionMenu } from "./section";
 
 test("the app opens the home page directly with no development UI", async ({ page }) => {
   const tools: string[] = [];
@@ -71,6 +73,8 @@ test("sign-in and registration use one dialog and keep the current page", async 
   const dialog = page.getByRole("dialog");
   await signIn.click();
   await expect(dialog).toHaveAccessibleName("Вход");
+  const bounds = await dialog.boundingBox();
+  expect(Math.abs(bounds!.x * 2 + bounds!.width - page.viewportSize()!.width)).toBeLessThan(2);
   await expect(dialog.getByRole("checkbox")).toHaveCount(0);
   await expect(dialog).toContainText("При первом входе");
   await expect(dialog.getByRole("button", { name: "Продолжить с Telegram" })).toBeVisible();
@@ -94,7 +98,7 @@ test("sign-in and registration use one dialog and keep the current page", async 
   await expect(register).toHaveCount(0);
   await expect(page).toHaveURL(url);
   const signOut = header.getByRole("button", { name: "Выйти" });
-  await expect(signOut).toBeFocused();
+  await expect(header.getByRole("button", { name: /Сменить аккаунт/ })).toBeFocused();
   expect(await signOut.evaluate((node, initial) => node === initial, original)).toBe(true);
   await expect(signOut).not.toHaveAttribute("aria-haspopup");
   await signOut.click();
@@ -216,6 +220,47 @@ test("leaving requests via logout replaces the page with the localized customer 
   await expect(page).toHaveURL("/montenegro/en/partners");
 });
 
+test("toolbar buttons share hover insets and press feedback across account states", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const header = page.getByRole("banner");
+  const expected = BUTTON_PRESS_ENABLED ? "0px 1px" : "none";
+  const controls = header.locator("button:enabled");
+  await expect(header.getByRole("button", { name: "Войти" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const inset = await controls.first().evaluate((node) => getComputedStyle(node).paddingLeft);
+  expect(parseFloat(inset)).toBeGreaterThan(0);
+  for (const signedIn of [false, true]) {
+    if (signedIn) {
+      await header.getByRole("button", { name: "Войти" }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /Telegram/ })
+        .click();
+      await expect(header.getByRole("button", { name: /Сменить аккаунт/ })).toBeVisible();
+    }
+    await expect(controls).toHaveCount(5);
+    for (const button of await controls.all()) {
+      await button.hover();
+      await expect(button).toHaveCSS("padding-left", inset);
+      await expect(button).toHaveCSS("padding-right", inset);
+      await expect(button).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await page.mouse.down();
+      await expect(button).toHaveCSS("translate", expected);
+      await page.mouse.move(1, 1);
+      await page.mouse.up();
+      await expect(button).toHaveCSS("translate", "none");
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await controls.last().hover();
+  await page.mouse.down();
+  await expect(controls.last()).toHaveCSS("translate", "none");
+  await page.mouse.up();
+});
+
 test("the session button precedes its label in a single row across languages", async ({ page }) => {
   const header = page.getByRole("banner");
   for (const lang of ["ru", "en", "me"] as const) {
@@ -234,7 +279,13 @@ test("the session button precedes its label in a single row across languages", a
       await page.setViewportSize({ width, height: 750 });
       const before = await open.boundingBox();
       const original = await open.elementHandle();
+      const language = await header.getByRole("button").first().boundingBox();
+      if (width === 320) {
+        expect(before!.y).toBeGreaterThan(language!.y);
+        expect(before!.x).toBe(language!.x);
+      }
       const label = await register.boundingBox();
+      const secondary = await register.elementHandle();
       expect(before!.x + before!.width).toBeLessThan(label!.x);
       expect(before!.y).toBe(label!.y);
       expect(label!.x + label!.width).toBeLessThanOrEqual(width);
@@ -251,7 +302,10 @@ test("the session button precedes its label in a single row across languages", a
       expect(await exit.evaluate((node, initial) => node === initial, original)).toBe(true);
       const name = await header.getByText("Darth Vaider").boundingBox();
       expect(await exit.boundingBox()).toEqual(before);
-      expect(name!.x).toBe(label!.x);
+      const switcher = header.getByRole("button", { name: /Darth Vaider/ });
+      expect(await switcher.evaluate((node, initial) => node === initial, secondary)).toBe(true);
+      expect((await switcher.boundingBox())!.x).toBe(label!.x);
+      expect(name!.x).toBeGreaterThan(label!.x);
       expect(name!.y).toBeLessThan(before!.y + before!.height);
       expect(name!.x + name!.width).toBeLessThanOrEqual(width);
       await exit.click();
@@ -336,55 +390,102 @@ test("a failed development worker does not leave a blank app or leak API calls",
   expect(requests).toEqual([]);
 });
 
-test("the header navigation link follows the audience, locale and browser history", async ({
+test("the section menu reflects the current route, locale and browser history", async ({
   page,
 }) => {
   await page.goto("/");
   const banner = page.getByRole("banner");
   const title = page.getByRole("heading", { level: 1 });
+  const trigger = sectionMenu(page);
   await expect(title).toHaveText("Заказчикам");
-  const toggle = banner.getByRole("link", { name: "Исполнителям" });
-  await expect(toggle).toHaveAttribute("href", "/montenegro/ru/partners");
-  await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(toggle).toHaveCSS("text-decoration-line", "none");
-  await toggle.hover();
-  await expect(toggle).toHaveCSS("text-decoration-line", "underline");
-  await toggle.press("Enter");
+  await expect(trigger).toHaveText("Заказчикам");
+  const original = await trigger.elementHandle();
+  await trigger.press("Enter");
+  const customers = banner.getByRole("link", { name: "Заказчикам" });
+  const providers = banner.getByRole("link", { name: "Исполнителям" });
+  await expect(customers).toHaveAttribute("aria-current", "page");
+  await expect(providers).toHaveAttribute("href", "/montenegro/ru/partners");
+  await page.keyboard.press("Tab");
+  await expect(customers).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(providers).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/montenegro\/ru\/partners$/);
   await expect(title).toHaveText("Исполнителям");
-  const back = banner.getByRole("link", { name: "Заказчикам" });
-  await expect(back).toBeFocused();
-  await expect(back).toHaveAttribute("href", "/montenegro/ru");
-  await expect(back).not.toHaveAttribute("aria-current", "page");
+  await expect(trigger).toHaveText("Исполнителям");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(await trigger.evaluate((node, initial) => node === initial, original)).toBe(true);
+  await trigger.click();
+  await expect(customers).toHaveAttribute("href", "/montenegro/ru");
+  await expect(providers).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
   await page.goBack();
-  await expect(title).toHaveText("Заказчикам");
+  await expect(trigger).toHaveText("Заказчикам");
   await page.goForward();
-  await expect(title).toHaveText("Исполнителям");
+  await expect(trigger).toHaveText("Исполнителям");
   await banner.getByRole("button", { name: /Русский/ }).click();
   await banner.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/montenegro\/en\/partners$/);
   await expect(page).toHaveTitle(glossary.translation.forProviders.en + " · " + brand);
-  await banner.getByRole("link", { name: "For customers" }).click();
+  await expect(sectionMenu(page, "en")).toHaveText(glossary.translation.forProviders.en);
+  await chooseSection(page, "For customers", "en");
   await expect(page).toHaveURL(/\/montenegro\/en$/);
   await expect(title).toHaveText("For customers");
-  await banner.getByRole("link", { name: glossary.translation.forProviders.en }).click();
+  await chooseSection(page, glossary.translation.forProviders.en, "en");
   await banner.getByRole("link", { name: "VEZDOM" }).click();
   await expect(page).toHaveURL(/\/montenegro\/en$/);
   await expect(title).toHaveText("For customers");
   await page.goto("/montenegro/me/partners");
   await expect(title).toHaveText("Za izvođače");
-  await banner.getByRole("link", { name: "Za naručioce" }).click();
+  await chooseSection(page, "Za naručioce", "me");
   await expect(page).toHaveURL(/\/montenegro\/me$/);
   await expect(title).toHaveText("Za naručioce");
-  await expect(banner.getByRole("link", { name: "Za izvođače" })).toBeVisible();
   await page.goto("/montenegro/me/unknown");
+  await expect(sectionMenu(page, "me")).toHaveText("Za naručioce");
+  await sectionMenu(page, "me").click();
   await expect(banner.getByRole("link", { name: "Za izvođače" })).toHaveAttribute(
     "href",
     "/montenegro/me/partners",
   );
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Na početnu" }).click();
   await expect(page).toHaveURL(/\/montenegro\/me$/);
   await expect(title).toHaveText("Za naručioce");
+});
+
+test("the country menu and the label above breadcrumbs follow the URL and history", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/montenegro/ru/partners?ref=menu#top");
+  const header = page.getByRole("banner");
+  const label = page.locator("header + [data-country]");
+  await expect(label).toHaveText("Черногория");
+  const contacts = page.getByRole("contentinfo").locator("address");
+  const original = await contacts.innerText();
+  await header.getByRole("button", { name: "Страна Черногория" }).click();
+  const serbia = header.getByRole("link", { name: "Сербия" });
+  await expect(serbia).toBeInViewport({ ratio: 1 });
+  await serbia.click();
+  await expect(page).toHaveURL("/serbia/ru/partners?ref=menu#top");
+  await expect(label).toHaveText("Сербия");
+  await expect(contacts).toHaveText(original, { useInnerText: true });
+  await expect(contacts.locator('a[href^="tel:"]')).toHaveAttribute("href", "tel:+38268414264");
+  await expect(sectionMenu(page)).toHaveText("Исполнителям");
+  await page.goBack();
+  await expect(label).toHaveText("Черногория");
+  await page.goForward();
+  await page.reload();
+  await expect(label).toHaveText("Сербия");
+  await header.getByRole("button", { name: "Страна Сербия" }).click();
+  await expect(header.getByRole("link", { name: "Сербия" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await header.getByRole("link", { name: "Черногория" }).click();
+  await expect(label).toHaveText("Черногория");
 });
 
 test("the header keeps locale menus and one primary preview across showcases", async ({ page }) => {
@@ -405,7 +506,7 @@ test("the header keeps locale menus and one primary preview across showcases", a
   const request = header.getByRole("button", { name: "Оформить заявку" });
   await expect(request).toBeDisabled();
   const original = await request.elementHandle();
-  await header.getByRole("link", { name: "Исполнителям" }).click();
+  await chooseSection(page, "Исполнителям");
   const become = header.getByRole("button", { name: "Стать исполнителем" });
   await expect(become).toBeDisabled();
   expect(await become.evaluate((node, initial) => node === initial, original)).toBe(true);
@@ -424,9 +525,11 @@ test("the header reserves only the current showcase's anchors without dummy navi
     await expect(page.locator("h1")).toHaveText(heading);
     const target = heading === "Заказчикам" ? "Исполнителям" : "Заказчикам";
     const anchors =
-      heading === "Заказчикам" ? ["Как это работает", "Услуги"] : ["Как это работает"];
-    await expect(nav.getByRole("link")).toHaveText([target, ...anchors]);
-    await expect(nav.locator(':scope > [aria-hidden="true"]')).toBeVisible();
+      heading === "Заказчикам"
+        ? ["Как это работает", "Услуги", "О сервисе", "Вопросы"]
+        : ["Как это работает"];
+    await expect(nav.getByRole("link")).toHaveText(anchors);
+    await expect(nav.locator("li > [aria-hidden=true]")).toHaveCount(anchors.length - 1);
     const url = page.url();
     for (const name of anchors) {
       const section = nav.getByRole("link", { name, exact: true });
@@ -436,100 +539,106 @@ test("the header reserves only the current showcase's anchors without dummy navi
       await section.dispatchEvent("click");
       expect(page.url()).toBe(url);
     }
-    await nav.getByRole("link", { name: target }).click();
+    await chooseSection(page, target);
   }
 });
 
-test("the audience switch, dot and shared link stay aligned within each language", async ({
+test("the current section, primary action and anchors stay aligned in every language", async ({
   page,
 }) => {
-  const nav = page.getByRole("banner").getByRole("navigation");
-  const switcher = nav.getByRole("link").first();
-  const positions = () =>
-    nav.evaluate((node) => {
-      const audience = node.querySelector("a")!.getBoundingClientRect();
-      const dot = node.querySelector('[aria-hidden="true"]')!.getBoundingClientRect();
-      const common = node.querySelector("li a")!.getBoundingClientRect();
-      return [
-        audience.left,
-        audience.width,
-        audience.top,
-        dot.left,
-        dot.top,
-        common.left,
-        common.top,
-      ];
-    });
+  const header = page.getByRole("banner");
+  const primary = header.locator("button:disabled");
+  const firstAnchor = header.getByRole("navigation").getByRole("link").first();
   for (const lang of ["ru", "en", "me"] as const) {
-    await page.goto(`/montenegro/${lang}`);
-    await expect(switcher).toHaveText(glossary.translation.forProviders[lang]);
+    await page.goto("/montenegro/" + lang);
+    const trigger = sectionMenu(page, lang);
+    const customers = glossary.translation.forCustomers[lang];
+    const providers = glossary.translation.forProviders[lang];
+    await expect(trigger).toHaveText(customers);
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [1280, 320]) {
+    for (const width of [1280, 1024, 768, 390, 320, 305]) {
       await page.setViewportSize({ width, height: 800 });
+      const positions = () =>
+        Promise.all([trigger.boundingBox(), primary.boundingBox(), firstAnchor.boundingBox()]);
       const before = await positions();
-      await switcher.click();
-      await expect(switcher).toHaveText(glossary.translation.forCustomers[lang]);
+      const anchors = header.getByRole("navigation");
+      const dots = anchors.locator("li > [aria-hidden=true]:visible");
+      await expect(dots).toHaveCount(width <= 390 ? 2 : 3);
+      const misplaced = await dots.evaluateAll((nodes) =>
+        nodes.some((node) => {
+          const previous = node.parentElement!.previousElementSibling!.getBoundingClientRect();
+          const current = node.parentElement!.getBoundingClientRect();
+          const dot = node.firstElementChild!.getBoundingClientRect();
+          return (
+            previous.top !== current.top || dot.left <= previous.right || dot.right >= current.left
+          );
+        }),
+      );
+      expect(misplaced).toBe(false);
+      const divider = await trigger.evaluate(
+        (node) => node.parentElement!.previousElementSibling!.getBoundingClientRect().x,
+      );
+      expect(before[1]!.x).toBe(divider);
+      await trigger.click();
+      const destination = header.getByRole("link", { name: providers });
+      await expect(destination).toBeInViewport({ ratio: 1 });
+      await destination.click();
+      await expect(trigger).toHaveText(providers);
+      await expect(primary).toHaveText(glossary.terms["provider.become"][lang]);
       expect(await positions()).toEqual(before);
-      await switcher.click();
-      await expect(switcher).toHaveText(glossary.translation.forProviders[lang]);
+      await chooseSection(page, customers, lang);
+      await expect(trigger).toHaveText(customers);
+      await expect(primary).toHaveText(glossary.terms["request.submit"][lang]);
       expect(await positions()).toEqual(before);
     }
   }
 });
 
-test("the header controls the audience width and each gap independently", async ({ page }) => {
+test("the primary action follows the section divider with independent menu and anchor gaps", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/montenegro/ru");
-  const nav = page.getByRole("navigation", { name: "Основная навигация" });
-  const links = nav.getByRole("link");
-  await expect(links).toHaveCount(3);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("navigation").getByRole("link")).toHaveCount(4);
   await page.evaluate(() => document.fonts.ready);
-  const dot = nav.locator(':scope > [aria-hidden="true"]');
-  const countryDot = page.locator('[data-country] > [aria-hidden="true"]');
-  for (const property of ["width", "height", "background-color", "border-radius"]) {
-    await expect(dot).toHaveCSS(
-      property,
-      await countryDot.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property),
-    );
-  }
   for (const sizes of [
-    [130, 12, 12, 16],
-    [150, 12, 12, 16],
-    [150, 0, 12, 16],
-    [150, 0, 18, 16],
-    [150, 0, 18, 24],
+    [8, 40, 28],
+    [12, 40, 28],
+    [12, 30, 28],
+    [12, 30, 18],
   ]) {
-    const measured = await nav.evaluate((node, values) => {
-      const variables = [
-        "--audience-min-width",
-        "--gap-before-dot",
-        "--gap-after-dot",
-        "--page-links-gap",
-      ];
-      variables.forEach((name, i) => node.style.setProperty(name, values[i] + "px"));
-      const audience = node.querySelector("a")!.getBoundingClientRect();
-      const marker = node.querySelector('[aria-hidden="true"]')!.getBoundingClientRect();
-      const first = node.querySelector("li:first-child a")!.getBoundingClientRect();
-      const last = node.querySelector("li:last-child a")!.getBoundingClientRect();
+    const measured = await header.evaluate((node, values) => {
+      ["--toolbar-gap", "--navigation-gap", "--page-links-gap"].forEach((key, i) =>
+        node.style.setProperty(key, values[i] + "px"),
+      );
+      const menus = Array.from(node.querySelectorAll("button[aria-controls]"));
+      const marker = menus[2]!.parentElement!.previousElementSibling!.getBoundingClientRect();
+      const country = menus[1]!.getBoundingClientRect();
+      const action = node.querySelector("button:disabled")!.getBoundingClientRect();
+      const [first, second] = Array.from(node.querySelectorAll("nav li a"), (el) =>
+        el.getBoundingClientRect(),
+      );
       return [
-        audience.width,
-        marker.left - audience.right,
-        first.left - marker.right,
-        last.left - first.right,
+        action.left - marker.left,
+        marker.left - country.right,
+        first!.left - action.right,
+        second!.left - first!.right,
       ];
     }, sizes);
-    expect(measured).toEqual(sizes);
+    expect(measured).toEqual([0, ...sizes]);
   }
-  for (const [path, target, url] of [
-    ["provider/profile", "Заказчикам", "/montenegro/ru"],
-    ["requests", "Исполнителям", "/montenegro/ru/partners"],
-    ["privacy", "Исполнителям", "/montenegro/ru/partners"],
+  for (const [path, current, target, url] of [
+    ["provider/profile", "Исполнителям", "Заказчикам", "/montenegro/ru"],
+    ["requests", "Заказчикам", "Исполнителям", "/montenegro/ru/partners"],
+    ["privacy", "Заказчикам", "Исполнителям", "/montenegro/ru/partners"],
   ] as const) {
     await page.goto("/montenegro/ru/" + path);
-    await expect(links).toHaveText([target]);
-    await expect(links).toHaveAttribute("href", url);
-    await expect(nav.getByRole("list")).toHaveCount(0);
-    await expect(dot).toHaveCount(0);
+    await expect(header.getByRole("navigation")).toHaveCount(0);
+    await expect(sectionMenu(page)).toHaveText(current);
+    await sectionMenu(page).click();
+    await expect(header.getByRole("link", { name: target })).toHaveAttribute("href", url);
+    await expect(header.getByRole("link", { name: current }).locator("svg")).toBeVisible();
   }
 });
 
@@ -554,6 +663,7 @@ test("breadcrumbs identify every page and lead to the localized section home", a
   ] as const) {
     const homePath = "/montenegro/" + lang + (homePage === "forProviders" ? "/partners" : "");
     await page.goto(path);
+    await expect(sectionMenu(page, lang)).toHaveText(glossary.translation[homePage][lang]);
     const nav = page.getByRole("navigation", { name: glossary.translation.breadcrumbs[lang] });
     const country = page.locator("[data-country]");
     if (path.startsWith("/montenegro/")) {
@@ -605,10 +715,7 @@ test("the section home survives language changes, reload and browser history", a
   await page.reload();
   await home.click();
   await expect(page).toHaveURL(/\/montenegro\/en\/partners$/);
-  await page
-    .getByRole("banner")
-    .getByRole("link", { name: glossary.translation.forCustomers.en })
-    .click();
+  await chooseSection(page, glossary.translation.forCustomers.en, "en");
   await expect(home).toHaveAttribute("href", "/montenegro/en");
   await page.goBack();
   await expect(home).toHaveAttribute("href", "/montenegro/en/partners");
@@ -642,7 +749,11 @@ test("public pages have clean regional URLs, private pages and errors have none"
     "href",
     "https://vezdom.com/montenegro/ru/services/cleaning",
   );
-  await expect(alternatives).toHaveCount(2);
+  await expect(alternatives).toHaveCount(4);
+  await expect(page.locator('head link[hreflang="ru-RS"]')).toHaveAttribute(
+    "href",
+    "https://vezdom.com/serbia/ru/services/cleaning",
+  );
   await expect(page.locator('head link[hreflang="en-ME"]')).toHaveAttribute(
     "href",
     "https://vezdom.com/montenegro/en/services/cleaning",
@@ -673,7 +784,7 @@ test("leaving a page cancels pending and open access dialogs", async ({ page, co
   const loaded = context.waitForEvent("response", (res) => accessModule.test(res.url()));
   await page.getByRole("button", { name: "Регистрация" }).click();
   await requested;
-  await page.locator('header a[href$="/partners"]').click();
+  await chooseSection(page, "Исполнителям");
   await expect(page).toHaveURL("/montenegro/ru/partners");
 
   await loaded;
@@ -696,7 +807,7 @@ test("an unavailable lazy access module leaves the rest of the site usable", asy
   );
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await page.locator('header a[href$="/partners"]').click();
+  await chooseSection(page, "Исполнителям");
   await expect(page.locator("main h1")).toHaveText("Исполнителям");
 });
 
@@ -717,8 +828,15 @@ test("a footer transition starts at the top and Back restores scroll", async ({ 
 
 test("large Montenegrin text fits narrow headers", async ({ page }) => {
   await page.goto("/montenegro/me");
-  await page.getByRole("banner").getByRole("button").nth(2).waitFor();
+  await sectionMenu(page, "me").waitFor();
   await page.evaluate(() => document.documentElement.style.setProperty("--body-size", "200%"));
+  await page.setViewportSize({ width: 320, height: 820 });
+  for (const menu of await page.locator("header button[aria-controls]").all()) {
+    await menu.click();
+    const options = page.locator('[id="' + (await menu.getAttribute("aria-controls")) + '"]');
+    await expect(options).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+  }
   for (const width of [320, 371, 390, 421]) {
     await page.setViewportSize({ width, height: 820 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -741,7 +859,7 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await quick.click();
   await picker.click();
   await expect(dialog.getByRole("button", { name: /Darth Vaider Текущий/ })).toBeDisabled();
-  const second = dialog.getByRole("button", { name: "Marko Jović", exact: true });
+  const second = dialog.getByRole("button", { name: "Luke Skywalker", exact: true });
   await expect(second).toBeEnabled();
   const otherBox = await another.boundingBox();
   const secondBox = await second.boundingBox();
@@ -754,11 +872,18 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await expect(picker).toBeFocused();
   await picker.press("Enter");
   await another.click();
-  await expect(picker).toContainText("Alex #3");
+  await expect(picker).toContainText("Obi-Wan Kenobi");
   await picker.click();
-  await expect(dialog.getByRole("button", { name: /Alex #3 Текущий/ })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: /Obi-Wan Kenobi Текущий/ })).toBeDisabled();
+  const rows = dialog.getByRole("button").filter({ hasText: /Darth|Luke|Obi-Wan|Войти в другой/ });
+  await expect(rows).toHaveText([
+    /Obi-Wan Kenobi/,
+    /Darth Vaider/,
+    /Luke Skywalker/,
+    /Войти в другой/,
+  ]);
   await second.click();
-  await expect(picker).toContainText("Marko Jović");
+  await expect(picker).toContainText("Luke Skywalker");
   await exit.click();
   await header.getByRole("button", { name: "Регистрация" }).click();
   await expect(quick).toBeVisible();
@@ -780,10 +905,16 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await expect(quick).toBeVisible();
   await expect(another).toHaveCount(0);
   await quick.click();
-  await expect(picker).toContainText("Marko Jović");
+  await expect(picker).toContainText("Luke Skywalker");
   await picker.click();
   await expect(dialog.getByText("test@example.com")).toHaveCount(0);
-  await expect(dialog.getByRole("button", { name: /Marko Jović Текущий/ })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: /Luke Skywalker Текущий/ })).toBeDisabled();
+  await expect(rows).toHaveText([
+    /Luke Skywalker/,
+    /Darth Vaider/,
+    /Obi-Wan Kenobi/,
+    /Войти в другой/,
+  ]);
   await dialog.getByRole("button", { name: "Darth Vaider", exact: true }).click();
   await expect(picker).toContainText("Darth Vaider");
   await expect(page).toHaveURL(source);

@@ -8,7 +8,7 @@ import styles from "./TelegramPicker.module.scss";
 
 function initials(name: string) {
   return name
-    .match(/[\p{L}\p{N}]+/gu)
+    .match(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu)
     ?.slice(0, 2)
     .map((part) => part.charAt(0))
     .join("");
@@ -19,7 +19,11 @@ export function TelegramPicker({ accounts, onClose, onSelect, classNames }: Tele
   const s = useStyleMap(styles, classNames);
   const dialogClasses = useRootClass(s.root);
   const dividerClasses = useRootClass(s.divider);
-  const choices = [...accounts, { id: "new", name: t("auth.other"), current: false } as const];
+  const choices = [
+    ...accounts.filter((account) => account.current),
+    ...accounts.filter((account) => !account.current),
+    { id: "new", name: t("auth.other"), current: false } as const,
+  ];
   return (
     <Dialog
       open
