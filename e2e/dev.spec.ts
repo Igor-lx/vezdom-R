@@ -721,10 +721,14 @@ test("the provider showcase updates the primary action after switching Telegram 
   await chooseSection(page, "Исполнителям");
   const become = header.getByRole("button", { name: "Стать исполнителем" });
   await expect(become).toBeDisabled();
+  const anchor = header.getByRole("navigation").getByRole("link");
+  await page.evaluate(() => document.fonts.ready);
+  const before = await anchor.boundingBox();
   await clickButton(page, "Сменить аккаунт · Darth Vaider");
   await clickButton(page, "Luke Skywalker");
   await expect(header.getByText("Luke Skywalker")).toBeVisible();
   await expect(become).toHaveCount(0);
+  expect(await anchor.boundingBox()).toEqual(before);
   await expect(page).toHaveURL("/montenegro/ru/partners");
   await chooseSection(page, "Заказчикам");
   await expect(header.getByRole("button", { name: "Оформить заявку" })).toBeDisabled();

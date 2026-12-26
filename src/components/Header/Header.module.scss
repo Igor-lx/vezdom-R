@@ -5,6 +5,7 @@
     --toolbar-padding: 5px;
     --toolbar-inset: var(--space-3);
     --toolbar-gap: var(--space-2);
+    --separator-width: 1px;
     --separator-color: color-mix(in srgb, var(--rule) 46%, transparent);
     --toolbar-surface: color-mix(in srgb, var(--wash) 62%, var(--surface));
     --toolbar-hover: color-mix(in srgb, var(--primary) 7%, transparent);
@@ -14,10 +15,10 @@
     --country-min-width: 6em;
 
     --primary-width: 14.25rem;
-    --navigation-gap: 40px; // От кнопки до первой ссылки. В компактной шапке — половина.
+    --navigation-gap: 40px; // Минимум между кнопкой и ссылками. В компактной шапке — половина.
     --page-links-gap: clamp(var(--space-3), 2.5vw, var(--space-6));
 
-    // Общая сетка. Разделитель и основное действие начинаются со второй колонки контента.
+    // Вторая колонка контента начинается с разделителя перед выбором раздела.
     --edge: calc((100% - var(--container-width)) / 2);
     display: grid;
     grid-template-columns: var(--edge) max-content max-content minmax(0, 1fr) var(--edge);
@@ -57,6 +58,9 @@
   .section {
     justify-self: start;
   }
+  .separator {
+    width: var(--separator-width);
+  }
   .actions {
     grid-column: 4;
     display: flex;
@@ -80,6 +84,9 @@
     font-size: var(--button-sm-size);
   }
   @container (width > 62rem) {
+    .navigation {
+      justify-self: end;
+    }
     .primary + .navigation {
       grid-column: 3;
       margin-inline-start: var(--navigation-gap);
@@ -96,7 +103,10 @@
     cursor: default;
   }
   .primary {
+    // Левый край совпадает с кнопкой выбора раздела в верхнем ряду.
+    --section-inset: calc(var(--separator-width) + var(--toolbar-gap));
     justify-self: start;
+    margin-inline-start: var(--section-inset);
     width: var(--primary-width);
     min-height: 44px;
     padding-inline: var(--space-4);
@@ -133,9 +143,12 @@
     }
   }
   @container (width <= 56rem) {
+    .utility,
+    .inner {
+      --toolbar-gap: var(--space-1);
+    }
     .utility {
       --toolbar-inset: 6px;
-      --toolbar-gap: var(--space-1);
       --toolbar-icon-gap: var(--space-1);
       --toolbar-font: var(--caption-size);
       --toolbar-padding: var(--space-1);
@@ -159,10 +172,13 @@
       justify-self: start;
       margin-inline: calc(-1 * var(--toolbar-inset)) 0;
     }
-    .section,
-    .primary {
+    .section {
       grid-column: 2 / -1;
       max-width: 100%;
+    }
+    .primary {
+      grid-column: 2 / -1;
+      max-width: calc(100% - var(--section-inset));
     }
   }
   @container (width <= 36rem) {
@@ -171,6 +187,7 @@
     }
     .primary {
       --primary-width: 12.5rem;
+      padding-inline: 6px;
       font-size: var(--nav-sm-size);
       min-height: 40px;
     }
@@ -192,9 +209,12 @@
     }
   }
   @container (width <= 23rem) {
+    .utility,
+    .inner {
+      --toolbar-gap: 2px;
+    }
     .utility {
       --toolbar-inset: 4px;
-      --toolbar-gap: 2px;
       --toolbar-icon-gap: 2px;
     }
     .brand {
@@ -202,7 +222,6 @@
       width: 100px;
     }
     .primary {
-      padding-inline: 6px;
       font-size: var(--caption-size);
     }
     .navigation {
@@ -237,6 +256,7 @@
     }
 
     .primary {
+      --section-inset: 0px;
       width: 100%;
     }
   }

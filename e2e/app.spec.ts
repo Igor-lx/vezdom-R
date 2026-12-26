@@ -626,7 +626,7 @@ test("the current section, primary action and anchors stay aligned in every lang
 }) => {
   const header = page.getByRole("banner");
   const primary = header.locator("button:disabled");
-  const firstAnchor = header.getByRole("navigation").getByRole("link").first();
+  const links = header.getByRole("navigation").getByRole("link");
   for (const lang of ["ru", "en", "me"] as const) {
     await page.goto("/montenegro/" + lang);
     const trigger = sectionMenu(page, lang);
@@ -634,10 +634,14 @@ test("the current section, primary action and anchors stay aligned in every lang
     const providers = glossary.translation.forProviders[lang];
     await expect(trigger).toHaveText(customers);
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [1280, 1024, 768, 390, 320, 305]) {
+    for (const width of [1280, 1024, 993, 992, 768, 390, 369, 320, 305]) {
       await page.setViewportSize({ width, height: 800 });
+      const desktop = width > 992;
+      const anchor = desktop ? links.last() : links.first();
+      const content = await page.getByRole("main").boundingBox();
+      const edge = desktop ? content!.x + content!.width : content!.x;
       const positions = () =>
-        Promise.all([trigger.boundingBox(), primary.boundingBox(), firstAnchor.boundingBox()]);
+        Promise.all([trigger.boundingBox(), primary.boundingBox(), anchor.boundingBox()]);
       const before = await positions();
       const anchors = header.getByRole("navigation");
       const dots = anchors.locator("li > [aria-hidden=true]:visible");
@@ -653,10 +657,8 @@ test("the current section, primary action and anchors stay aligned in every lang
         }),
       );
       expect(misplaced).toBe(false);
-      const divider = await trigger.evaluate(
-        (node) => node.parentElement!.previousElementSibling!.getBoundingClientRect().x,
-      );
-      expect(before[1]!.x).toBe(divider);
+      expect(before[1]!.x).toBe(before[0]!.x);
+      expect(before[2]!.x + (desktop ? before[2]!.width : 0)).toBeCloseTo(edge, 1);
       await trigger.click();
       const destination = header.getByRole("link", { name: providers });
       await expect(destination).toBeInViewport({ ratio: 1 });
@@ -666,7 +668,9 @@ test("the current section, primary action and anchors stay aligned in every lang
       const after = await positions();
       expect(after[0]!.x).toBe(before[0]!.x);
       expect(after[0]!.width).not.toBe(before[0]!.width);
-      expect(after.slice(1)).toEqual(before.slice(1));
+      expect(after[1]).toEqual(before[1]);
+      expect(after[2]!.x + (desktop ? after[2]!.width : 0)).toBeCloseTo(edge, 1);
+      expect(after[2]!.y).toBe(before[2]!.y);
       await chooseSection(page, customers, lang);
       await expect(trigger).toHaveText(customers);
       await expect(primary).toHaveText(glossary.terms["request.submit"][lang]);
@@ -675,7 +679,7 @@ test("the current section, primary action and anchors stay aligned in every lang
   }
 });
 
-test("the primary action follows the section divider with independent menu and anchor gaps", async ({
+test("the primary action follows the section button with independent menu and anchor gaps", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -694,20 +698,24 @@ test("the primary action follows the section divider with independent menu and a
         node.style.setProperty(key, values[i] + "px"),
       );
       const menus = Array.from(node.querySelectorAll("button[aria-controls]"));
-      const marker = menus[2]!.parentElement!.previousElementSibling!.getBoundingClientRect();
+      const section = menus[2]!;
+      const marker = section.parentElement!.previousElementSibling!.getBoundingClientRect();
       const country = menus[1]!.getBoundingClientRect();
       const action = node.querySelector("button:disabled")!.getBoundingClientRect();
       const [first, second] = Array.from(node.querySelectorAll("nav li a"), (el) =>
         el.getBoundingClientRect(),
       );
       return [
-        action.left - marker.left,
+        action.left - section.getBoundingClientRect().left,
         marker.left - country.right,
         first!.left - action.right,
         second!.left - first!.right,
       ];
     }, sizes);
-    expect(measured).toEqual([0, ...sizes]);
+    expect(measured[0]).toBe(0);
+    expect(measured[1]).toBe(sizes[0]);
+    expect(measured[2]).toBeGreaterThanOrEqual(sizes[1]!);
+    expect(measured[3]).toBe(sizes[2]);
   }
   for (const [path, current, target, url] of [
     ["provider/profile", "Исполнителям", "Заказчикам", "/montenegro/ru"],
