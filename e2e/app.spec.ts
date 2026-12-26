@@ -54,7 +54,9 @@ test("the first access dialog waits for its whole form before opening", async ({
     release();
   }
   await expect(dialog.getByLabel("Email")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Продолжить с email" })).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Продолжить с Email", exact: true }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
 });
@@ -78,7 +80,7 @@ test("sign-in and registration use one dialog and keep the current page", async 
   await expect(dialog).toHaveAccessibleName("Регистрация");
   await expect(dialog).not.toContainText("Деморежим");
   const telegram = dialog.getByRole("button", { name: "Продолжить с Telegram" });
-  const email = dialog.getByRole("button", { name: "Продолжить с email" });
+  const email = dialog.getByRole("button", { name: "Продолжить с Email", exact: true });
   await expect(email).toHaveCSS(
     "background-color",
     await telegram.evaluate((node) => getComputedStyle(node).backgroundColor),
@@ -127,7 +129,7 @@ test("registration keeps the provider choice through email verification and upgr
   await expect(note).toHaveCSS("font", font);
   await expect(note).toHaveCSS("text-align", /^(start|left)$/);
   expect(await dialog.boundingBox()).toEqual(initialBounds);
-  const submit = dialog.getByRole("button", { name: "Продолжить с email" });
+  const submit = dialog.getByRole("button", { name: "Продолжить с Email", exact: true });
   const buttonBox = await submit.boundingBox();
   const noteBox = await note.boundingBox();
   const privacyBox = await dialog.getByRole("link").boundingBox();
@@ -144,7 +146,7 @@ test("registration keeps the provider choice through email verification and upgr
   await banner.getByRole("button", { name: "Выйти" }).click();
   await register.click();
   await option.check();
-  await dialog.getByRole("button", { name: "Продолжить с email" }).click();
+  await submit.click();
   const code = dialog.getByLabel("Код из письма");
   await expect(code).toBeVisible();
   await expect(dialog.getByRole("link")).toHaveCount(0);
@@ -270,7 +272,7 @@ test("mobile email demo validates the code, allows editing and resets on close",
   await dialog.getByLabel("Email").fill("check@example.com");
   const privacy = dialog.getByRole("link", { name: "Конфиденциальность" });
   await expect(privacy).toBeVisible();
-  const request = dialog.getByRole("button", { name: "Продолжить с email" });
+  const request = dialog.getByRole("button", { name: "Продолжить с Email", exact: true });
   await request.click();
   await expect(privacy).toHaveCount(0);
   await dialog.getByRole("button", { name: "Изменить email" }).click();
@@ -383,6 +385,34 @@ test("the header navigation link follows the audience, locale and browser histor
   await page.getByRole("link", { name: "Na početnu" }).click();
   await expect(page).toHaveURL(/\/montenegro\/me$/);
   await expect(title).toHaveText("Za naručioce");
+});
+
+test("the header keeps locale menus and one primary preview across showcases", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/montenegro/ru?ref=menu#top");
+  const header = page.getByRole("banner");
+  const country = header.getByRole("button", { name: "Страна Черногория" });
+  const language = header.getByRole("button", { name: "Язык Русский" });
+  await language.click();
+  await country.click();
+  await expect(language).toHaveAttribute("aria-expanded", "false");
+  const current = header.getByRole("link", { name: "Черногория" });
+  await expect(current).toHaveAttribute("href", "/montenegro/ru?ref=menu#top");
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(current).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(country).toBeFocused();
+  const request = header.getByRole("button", { name: "Оформить заявку" });
+  await expect(request).toBeDisabled();
+  const original = await request.elementHandle();
+  await header.getByRole("link", { name: "Исполнителям" }).click();
+  const become = header.getByRole("button", { name: "Стать исполнителем" });
+  await expect(become).toBeDisabled();
+  expect(await become.evaluate((node, initial) => node === initial, original)).toBe(true);
+  await language.click();
+  await header.getByRole("link", { name: "English" }).click();
+  await expect(header.getByRole("button", { name: "Country Montenegro" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Become a service provider" })).toBeDisabled();
 });
 
 test("the header reserves only the current showcase's anchors without dummy navigation", async ({
@@ -695,4 +725,66 @@ test("large Montenegrin text fits narrow headers", async ({ page }) => {
       width,
     );
   }
+});
+
+test("only the Telegram picker shows past accounts and offers another login", async ({ page }) => {
+  const source = "/montenegro/ru?ref=switch#top";
+  await page.goto(source);
+  const header = page.getByRole("banner");
+  const open = header.getByRole("button", { name: "Войти", exact: true });
+  const exit = header.getByRole("button", { name: "Выйти" });
+  const picker = header.getByRole("button", { name: /Сменить аккаунт/ });
+  const dialog = page.getByRole("dialog");
+  const another = dialog.getByRole("button", { name: "Войти в другой аккаунт" });
+  const quick = dialog.getByRole("button", { name: "Продолжить с Telegram" });
+  await open.click();
+  await quick.click();
+  await picker.click();
+  await expect(dialog.getByRole("button", { name: /Darth Vaider Текущий/ })).toBeDisabled();
+  const second = dialog.getByRole("button", { name: "Marko Jović", exact: true });
+  await expect(second).toBeEnabled();
+  const otherBox = await another.boundingBox();
+  const secondBox = await second.boundingBox();
+  expect(otherBox).toMatchObject({
+    x: secondBox!.x,
+    width: secondBox!.width,
+    height: secondBox!.height,
+  });
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeFocused();
+  await picker.press("Enter");
+  await another.click();
+  await expect(picker).toContainText("Alex #3");
+  await picker.click();
+  await expect(dialog.getByRole("button", { name: /Alex #3 Текущий/ })).toBeDisabled();
+  await second.click();
+  await expect(picker).toContainText("Marko Jović");
+  await exit.click();
+  await header.getByRole("button", { name: "Регистрация" }).click();
+  await expect(quick).toBeVisible();
+  await expect(another).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  for (let i = 0; i < 2; i++) {
+    await open.click();
+    await dialog.getByLabel("Email", { exact: true }).fill("test@example.com");
+    await dialog.getByRole("button", { name: "Продолжить с Email" }).click();
+    const code = dialog.getByLabel("Код из письма");
+    await expect(code).toHaveValue("");
+    await code.fill("123456");
+    await code.press("Enter");
+    await expect(header.getByText("test@example.com")).toBeVisible();
+    await expect(picker).toHaveCount(0);
+    await exit.click();
+  }
+  await open.click();
+  await expect(quick).toBeVisible();
+  await expect(another).toHaveCount(0);
+  await quick.click();
+  await expect(picker).toContainText("Marko Jović");
+  await picker.click();
+  await expect(dialog.getByText("test@example.com")).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: /Marko Jović Текущий/ })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Darth Vaider", exact: true }).click();
+  await expect(picker).toContainText("Darth Vaider");
+  await expect(page).toHaveURL(source);
 });

@@ -15,19 +15,23 @@ export function accessDestination(intent: RegistrationIntent, session: Session) 
   return intent === "provider" && session.providerStatus === "incomplete" ? "profile" : null;
 }
 
-// The header does not depend on profile status, the existence of guest requests or the login method.
+// A role or a display name cannot establish how the user signed in.
 export function selectActiveSession(session: Session): ActiveSession {
   const scope = selectLogoutScope(session);
-  return scope ? { scope, name: session.displayName, revision: session.revision } : null;
+  if (!scope) return null;
+  const canSwitchTelegram = session.identity === "account" && session.method === "telegram";
+  return { scope, name: session.displayName, revision: session.revision, canSwitchTelegram };
 }
 
-// Actions are passed as individual props. Only the guest controls outlive a dialog transition.
+// Pass handlers separately so opening a dialog keeps the controls stable.
 export function sessionControls(
   state: SelectedSession,
   guest: GuestControls,
   logout: LogoutAction,
+  onSignOut: VoidFunction,
   requestFocus: RequestFocus,
   fallbackName: string,
+  onSwitchAccount?: VoidFunction,
 ): SessionControls {
   if (state.status === "loading") return loadingControls;
   if (state.status === "error") {
@@ -39,15 +43,12 @@ export function sessionControls(
   }
   const user = state.value;
   if (!user) return guest;
-  const onSignOut = () => {
-    requestFocus();
-    logout.mutate(user);
-  };
   return {
     kind: "signedIn",
     name: user.name || fallbackName,
     pending: logout.isPending,
     failed: logout.isError,
     onSignOut,
+    onSwitchAccount: user.canSwitchTelegram ? onSwitchAccount : undefined,
   };
 }

@@ -119,12 +119,13 @@ const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export function createGlossary(forms = words) {
   const { ru, en, me, telegram, email } = forms;
+  const emailMethod = cap(email);
   const terms = {
     customer: tr(cap(ru.customer.one), cap(en.customer.one), cap(me.customer.one)),
     provider: tr(cap(ru.provider.one), cap(en.provider.one), cap(me.provider.one)),
     request: tr(cap(ru.request.one), cap(en.request.one), cap(me.request.one)),
     "request.submit": tr(
-      `Оставить ${ru.request.object}`,
+      `Оформить ${ru.request.object}`,
       `Submit a ${en.request.one}`,
       `Pošaljite ${me.request.one}`,
     ),
@@ -198,6 +199,18 @@ export function createGlossary(forms = words) {
       `After registration, you can complete your ${en.provider.short} ${en.profile}.`,
       `Nakon registracije možete popuniti ${me.profile} ${me.provider.of}.`,
     ),
+    "auth.switch": tr("Сменить аккаунт", `Switch ${en.account}`, `Promijeni ${me.account}`),
+    "auth.other": tr(
+      "Войти в другой аккаунт",
+      `Sign in with another ${en.account}`,
+      `Prijavite se na drugi ${me.account}`,
+    ),
+    "auth.choose_account": tr(
+      "Выберите аккаунт для входа",
+      `Choose an ${en.account} to sign in`,
+      `Izaberite ${me.account} za prijavu`,
+    ),
+    "auth.current_account": tr("Текущий", "Current", "Trenutni"),
     "auth.sign_in_title": tr("Вход", "Sign in", "Prijava"),
     "auth.unnamed": tr("Вы вошли", "Signed in", "Prijavljeni ste"),
     "auth.first_time": tr(
@@ -217,12 +230,12 @@ export function createGlossary(forms = words) {
       `Nastavite putem ${telegram}a`,
     ),
     "auth.email": tr(
-      `Продолжить с ${email}`,
-      `Continue with ${email}`,
-      `Nastavite putem ${email}a`,
+      `Продолжить с ${emailMethod}`,
+      `Continue with ${emailMethod}`,
+      `Nastavite putem ${emailMethod}a`,
     ),
     "auth.or": tr("или", "or", "ili"),
-    "auth.email_label": tr(cap(email), cap(email), "E-pošta"),
+    "auth.email_label": tr(emailMethod, emailMethod, "E-pošta"),
     "auth.email_code": tr("Код из письма", "Email code", "Kod iz poruke"),
     "auth.wrong_code": tr("Неверный код", "Incorrect code", "Pogrešan kod"),
     "auth.change_email": tr(`Изменить ${email}`, `Change ${email}`, "Promijenite adresu e-pošte"),
@@ -380,6 +393,7 @@ export function createGlossary(forms = words) {
     footerNavigation: tr("Навигация", "Navigation", "Navigacija"),
     footerInformation: tr("Информация", "Information", "Informacije"),
     mainNavigation: tr("Основная навигация", "Main navigation", "Glavna navigacija"),
+    country: tr("Страна", "Country", "Država"),
     language: tr("Язык", "Language", "Jezik"),
     services: terms.services,
     close: tr("Закрыть", "Close", "Zatvori"),
@@ -497,6 +511,7 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
     unavailableChoice: tr("Вариант недоступен", "Unavailable option", "Nedostupna opcija"),
     mocks: tr("Моки", "Mock data", "Testni podaci"),
     buttons: tr("Кнопки", "Buttons", "Dugmad"),
+    divider: tr("Разделитель", "Divider", "Razdjelnik"),
     openDialog: tr("Открыть окно", "Open dialog", "Otvori dijalog"),
     enable: tr("Включить поля", "Enable fields", "Omogući polja"),
     disable: tr("Отключить поля", "Disable fields", "Onemogući polja"),

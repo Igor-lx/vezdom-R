@@ -11,6 +11,7 @@ import {
   Card,
   CheckboxGroup,
   Dialog,
+  LabeledDivider,
   RadioGroup,
 } from "@/shared/ui";
 import styles from "./UiPage.module.scss";
@@ -66,6 +67,7 @@ export function ButtonExamples({
             {t("disabled")}
           </Button>
         </div>
+        <LabeledDivider>{t("divider")}</LabeledDivider>
         <RadioGroup
           legend={t("size")}
           name="size"

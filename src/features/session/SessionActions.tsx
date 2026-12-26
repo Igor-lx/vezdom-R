@@ -1,6 +1,6 @@
 import { memo } from "react";
 import clsx from "clsx";
-import { RotateCcw } from "lucide-react";
+import { ArrowRightLeft, LogOut, RotateCcw, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
 import { Button, linkStyles } from "@/shared/ui";
@@ -18,15 +18,23 @@ export const SessionActions = memo(function SessionActions({
   const action = sessionAction(props);
   const label = t(action.label);
   const iconOnly = action.loading || action.retry;
+  const signedIn = props.kind === "signedIn";
+  const switchLabel = t("auth.switch", { ns: "terms" });
+  const ActionIcon = signedIn ? LogOut : UserRound;
+  const name = signedIn && (
+    <span className={s.name} title={props.name} dir="auto">
+      {props.name}
+    </span>
+  );
   return (
-    <div className={s.root}>
+    <div className={s.root} data-session={props.kind}>
       <Button
         ref={actionRef}
         className={clsx(s.action, action.retry && s.retry)}
-        variant="outline"
+        variant="text"
         size="small"
         loading={action.loading}
-        icon={action.retry && <RotateCcw />}
+        icon={action.retry ? <RotateCcw /> : <ActionIcon />}
         title={action.retry ? label : undefined}
         aria-label={iconOnly ? label : undefined}
         aria-haspopup={action.opensDialog ? "dialog" : undefined}
@@ -44,10 +52,21 @@ export const SessionActions = memo(function SessionActions({
           {t("auth.register", { ns: "terms" })}
         </Button>
       )}
-      {props.kind === "signedIn" && (
-        <span className={s.name} title={props.name} dir="auto">
-          {props.name}
-        </span>
+      {signedIn && props.onSwitchAccount ? (
+        <Button
+          className={s.switchAccount}
+          classNames={linkStyles}
+          aria-label={switchLabel + " · " + props.name}
+          title={switchLabel}
+          aria-haspopup="dialog"
+          disabled={props.pending}
+          onClick={props.onSwitchAccount}
+        >
+          {name}
+          <ArrowRightLeft className={s.switchIcon} aria-hidden="true" />
+        </Button>
+      ) : (
+        name
       )}
     </div>
   );

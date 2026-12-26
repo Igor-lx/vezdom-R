@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const sessionRoles = ["client", "provider", "company", "admin"] as const;
+
 export const sessionRevisionSchema = z.object({ session_revision: z.int().nonnegative() });
 export const sessionSchema = z
   .object({
@@ -13,7 +15,7 @@ export const sessionSchema = z
     provider: z.boolean(),
     company: z.boolean(),
     admin: z.boolean(),
-    roles: z.array(z.enum(["client", "provider", "company", "admin"])),
+    roles: z.array(z.enum(sessionRoles)),
     destinations: z.record(z.string(), z.string().regex(/^\/(?![\\/])[^\\\s]*$/)),
   })
   .refine(
@@ -27,9 +29,7 @@ export const sessionSchema = z
   .refine(
     (data) =>
       new Set(data.roles).size === data.roles.length &&
-      (["client", "provider", "company", "admin"] as const).every(
-        (role) => data[role] === data.roles.includes(role),
-      ),
+      sessionRoles.every((role) => data[role] === data.roles.includes(role)),
     {
       message: "Session roles disagree with permissions",
     },

@@ -55,7 +55,7 @@ export function SessionControl({ classNames, children, onSignedOut }: SessionCon
   const guest = useMemo<GuestControls>(() => {
     function open(next: AccessMode) {
       requestFocus();
-      setMode(next);
+      setMode({ kind: next });
     }
     return {
       kind: "guest",
@@ -64,14 +64,34 @@ export function SessionControl({ classNames, children, onSignedOut }: SessionCon
     };
   }, [requestFocus]);
 
-  const actions = sessionControls(state, guest, logout, requestFocus, t("auth.unnamed"));
-  if (mode && actions.kind !== "guest") setMode(null);
+  const { mutate } = logout;
+  const onSignOut = useCallback(() => {
+    if (!active) return;
+    requestFocus();
+    mutate(active);
+  }, [active, mutate, requestFocus]);
+  const revision = active?.revision;
+  const openSwitch = useCallback(() => {
+    if (revision !== undefined) setMode({ kind: "switchTelegram", revision });
+  }, [revision]);
+  const actions = sessionControls(
+    state,
+    guest,
+    logout,
+    onSignOut,
+    requestFocus,
+    t("auth.unnamed"),
+    children && revision !== undefined ? openSwitch : undefined,
+  );
+  if (mode?.kind === "switchTelegram") {
+    if (mode.revision !== revision || !active?.canSwitchTelegram) setMode(null);
+  } else if (mode && actions.kind !== "guest") setMode(null);
 
   return (
     <>
       <SessionActions {...actions} actionRef={actionRef} classNames={classNames} />
       {mode && (
-        <PageAccessDialog mode={mode} onClose={close} classNames={classNames}>
+        <PageAccessDialog mode={mode.kind} onClose={close} classNames={classNames}>
           {children}
         </PageAccessDialog>
       )}

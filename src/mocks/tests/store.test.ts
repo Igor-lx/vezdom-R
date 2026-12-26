@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createMockStore } from "../store";
-import { sessionFor } from "../data/scenarios";
+import { defaultEmail, sessionFor } from "../data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
 
 it("upgrades the same account, retains requests and roles across logout and clears them on reset", () => {
@@ -12,10 +12,10 @@ it("upgrades the same account, retains requests and roles across logout and clea
     category: "home",
   };
   const guestId = store.create(draft);
-  store.signIn("email", "customer");
+  store.signIn({ method: "email", email: defaultEmail }, "customer");
   const customerId = store.create({ ...draft, request_key: crypto.randomUUID() });
   store.update({ profile: "guest" });
-  store.signIn("telegram", "provider");
+  store.signIn({ method: "telegram" }, "provider");
   expect(store.create(draft)).toBe(guestId);
   expect(
     store
@@ -24,14 +24,14 @@ it("upgrades the same account, retains requests and roles across logout and clea
       .map((request) => request.id),
   ).toEqual([customerId, guestId]);
   store.update({ profile: "guest" });
-  store.signIn("email", "customer");
+  store.signIn({ method: "email", email: defaultEmail }, "customer");
   expect(store.session(defaultLocale)).toMatchObject({
     roles: ["client", "provider"],
     provider_state: null,
     auth_method: "email",
   });
   store.reset();
-  store.signIn("email", "customer");
+  store.signIn({ method: "email", email: defaultEmail }, "customer");
   expect(store.session(defaultLocale).roles).toEqual(["client"]);
 });
 
@@ -65,7 +65,7 @@ it("claims local guest requests only on explicit sign-in and clears the method o
   store.update({ profile: "customer" });
   expect(store.requests().some((request) => request.id === id)).toBe(false);
   store.update({ profile: "guest" });
-  store.signIn("telegram");
+  store.signIn({ method: "telegram" });
   expect(store.get()).toMatchObject({ profile: "customer", method: "telegram" });
   expect(store.requests()[0]?.id).toBe(id);
   store.update({ profile: "guest" });
@@ -88,4 +88,64 @@ it("distinguishes browser access from signed-in roles", () => {
   expect(sessionFor("admin", { country: "montenegro", lang: "en" }).destinations.admin).toBe(
     "/montenegro/en/_office",
   );
+});
+
+it("remembers seeded and new Telegram identities and keeps their requests and roles separate", () => {
+  const store = createMockStore();
+  const add = { method: "telegram", account: "new" } as const;
+  expect(store.signIn(add)).toBe(false);
+  expect(store.telegramAccounts().map((account) => account.name)).toEqual([
+    "Darth Vaider",
+    "Marko Jović",
+  ]);
+  store.signIn({ method: "telegram" }, "provider");
+  const revision = store.get().revision;
+  const id = store.create({
+    request_key: crypto.randomUUID(),
+    message: "Тест",
+    city: "Bar",
+    category: "home",
+  });
+  expect(store.signIn({ method: "telegram", account: "customer" })).toBe(false);
+  expect(store.signIn({ method: "telegram", account: "multi" })).toBe(false);
+  expect(store.signIn({ method: "telegram", account: "provider" })).toBe(true);
+  expect(store.signIn(add, "customer", revision)).toBe(false);
+  expect(store.requests().some((request) => request.id === id)).toBe(false);
+  expect(store.signIn(add)).toBe(true);
+  expect(store.get().profile).toBe("customer");
+  expect(store.requests()).toEqual([]);
+  expect(store.telegramAccounts().map((account) => account.id)).toEqual([
+    "customer",
+    "provider",
+    "tg:3",
+  ]);
+  expect(store.signIn({ method: "telegram", account: "customer" })).toBe(true);
+  expect(store.get().profile).toBe("incomplete");
+  expect(store.requests()[0]?.id).toBe(id);
+  expect(store.telegramAccounts().filter((account) => account.current)).toEqual([
+    { id: "customer", name: "Darth Vaider", current: true },
+  ]);
+  store.reset();
+  expect(store.telegramAccounts().map((account) => account.name)).toEqual([
+    "Darth Vaider",
+    "Marko Jović",
+  ]);
+});
+
+it("keeps email identities separate from the last Telegram login", () => {
+  const store = createMockStore();
+  store.update({ profile: "provider" });
+  store.update({ profile: "guest" });
+  store.signIn({ method: "email", email: " A@example.com " }, "provider");
+  expect(store.signIn({ method: "telegram", account: "new" })).toBe(false);
+  store.update({ profile: "guest" });
+  store.signIn({ method: "email", email: "b@example.com" });
+  expect(store.get().profile).toBe("customer");
+  store.update({ profile: "guest" });
+  store.signIn({ method: "email", email: "a@example.com" });
+  expect(store.get().profile).toBe("incomplete");
+  store.update({ profile: "guest" });
+  store.signIn({ method: "telegram" });
+  expect(store.session(defaultLocale).display_name).toBe("Marko Jović");
+  expect(store.telegramAccounts()).toHaveLength(2);
 });

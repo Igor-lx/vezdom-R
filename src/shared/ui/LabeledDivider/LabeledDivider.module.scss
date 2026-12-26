@@ -1,0 +1,17 @@
+@layer vezdom.ui {
+  .root {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--muted);
+    font-size: var(--label-size);
+    text-align: center;
+    overflow-wrap: anywhere;
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--line);
+    }
+  }
+}

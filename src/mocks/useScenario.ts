@@ -5,7 +5,7 @@ import { store } from "./store";
 import { sessionSchema } from "@/services/contracts";
 import type { RegistrationIntent } from "@/services/types";
 import type { SiteLocale } from "@/shared/config/types";
-import type { AccessMethod, ScenarioPatch } from "./data/types";
+import type { DemoLogin, ScenarioPatch } from "./data/types";
 
 export function useScenario() {
   const scenario = useSyncExternalStore(store.subscribe, store.get);
@@ -25,8 +25,13 @@ export function useScenario() {
 
 export function useDemoSignIn() {
   const cache = useQueryClient();
-  return function signIn(method: AccessMethod, intent: RegistrationIntent, locale: SiteLocale) {
-    store.signIn(method, intent);
+  return function signIn(
+    login: DemoLogin,
+    intent: RegistrationIntent,
+    locale: SiteLocale,
+    revision: number,
+  ) {
+    if (!store.signIn(login, intent, revision)) return null;
     const market = identityLocale(locale);
     const confirmed = sessionSchema.parse(store.session(market));
     void changeIdentity(cache, { locale: market, session: confirmed });

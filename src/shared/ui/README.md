@@ -23,6 +23,7 @@
 | `Breadcrumbs`                 | `ancestors`, `current`, `aria-label`, необязательный `separator`                           | `root`, `list`, `item`, `link`, `separator`, `current` |
 | `NavLinks`                    | `items` с подписями и параметрами `Link`, атрибуты списка                                  | `root`, `item`, `link`                                 |
 | `DotSeparator`                | Декоративная точка цвета текста                                                            | `root`                                                 |
+| `LabeledDivider`              | Текст между двумя линиями через `children`, атрибуты `span`                                | `root`                                                 |
 | `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`                       |
 | `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children` | `root`, `label`, `control`, `hint`, `error`            |
 | `Checkbox`, `Radio`           | `label`, `checked` или `defaultChecked`, события поля                                      | `root`, `label`, `control`                             |
@@ -121,6 +122,7 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 | `Breadcrumbs`                 | `root`, `list`, `item`, `link`, `separator`, `current`                                                        |
 | `NavLinks`                    | `root`, `item`, `link`                                                                                        |
 | `DotSeparator`                | `root`                                                                                                        |
+| `LabeledDivider`              | `root`                                                                                                        |
 | `Button`                      | `appearance`, `root`, `disabled`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
 | `Link`                        | `appearance`, `root`, `active`, `disabled`                                                                    |
 | `Card`                        | `root`                                                                                                        |
@@ -136,6 +138,8 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 ## Поведение
 
 - `DotSeparator` скрыт от скринридеров и наследует цвет текста. Родитель определяет видимость и отступы. Пример в галерее находится рядом с путём к файлу общих стилей.
+
+- [LabeledDivider](LabeledDivider/LabeledDivider.tsx) принимает переведённый текст через `children`. Линии рисуются псевдоэлементами, подпись доступна скринридерам. Для другого оформления можно передать CSS-модуль с классом `root` через `classNames`. Внешние отступы задаёт родитель. Пример есть в карточке кнопок в галерее.
 
 - `Breadcrumbs` получает упорядоченный массив `ancestors` со ссылками `{ id?, to, label }` и отдельное название `current`. Для меняющихся адресов передайте стабильный `id`, чтобы сохранять фокус при смене страны или языка. По умолчанию ключом служит `to`. Разделитель по умолчанию — косая черта. Только текущая страница помечается `aria-current="page"`.
 

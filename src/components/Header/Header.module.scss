@@ -1,147 +1,218 @@
 @layer vezdom.site {
   .bar {
     container-type: inline-size;
-    --action-height: 36px; // Выбор языка и вход/выход
+    --action-height: 40px; // Страна, язык и аккаунт
+    --toolbar-rule: color-mix(in srgb, var(--rule) 46%, transparent);
+    --nav-item-height: 44px;
+    --toolbar-surface: color-mix(in srgb, var(--wash) 62%, var(--surface));
+    --toolbar-hover: color-mix(in srgb, var(--primary) 7%, transparent);
 
     // Ширина места под обе подписи. Текст начинается у левого края.
     --audience-min-width: 8.25em; // RU и по умолчанию
 
     // Отступы между соседними элементами, от края до края.
-    --gap-before-dot: 2px; // Переключатель → точка
-    --gap-after-dot: clamp(9px, 1.25vw, 63px); // Точка → первая ссылка
-    --page-links-gap: clamp(var(--space-2), 2.5vw, var(--space-4)); // Между ссылками
+    --gap-before-dot: 10px; // Переключатель → точка
+    --gap-after-dot: clamp(12px, 1.75vw, 24px); // Точка → первая ссылка
+    --page-links-gap: clamp(var(--space-3), 2.5vw, var(--space-6)); // Между ссылками
 
     background: var(--surface);
     border-bottom: 1px solid var(--line);
 
     &:lang(en) {
-      --audience-min-width: 9.5em;
+      --audience-min-width: 10em;
     }
     &:lang(cnr) {
-      --audience-min-width: 6.125em;
+      --audience-min-width: 6.6em;
     }
+  }
+  .utility {
+    background: var(--toolbar-surface);
+    border-bottom: 1px solid var(--line);
   }
   .inner,
   .actions {
-    display: flex;
+    width: var(--container-width);
+    margin-inline: auto;
     align-items: center;
   }
-  .inner {
-    width: var(--container-width);
-    margin: auto;
-    min-height: 100px;
-    gap: 20px;
+  .actions,
+  .locale {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
   }
   .actions {
-    margin-left: auto;
-    gap: 12px;
-    min-width: 0;
-    max-width: 100%;
+    justify-content: space-between;
+    min-height: 46px;
   }
-  .language {
-    flex: none;
+  .locale {
+    margin-inline-start: calc(-1 * var(--space-2));
   }
-  .languageTrigger {
-    min-height: var(--action-height);
-    padding-block: var(--space-1);
+  .locale::before {
+    content: "";
+    width: 1px;
+    height: 15px;
+    background: var(--toolbar-rule);
+    order: 1;
+  }
+  .locale > :last-child {
+    order: 2;
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: clamp(var(--space-5), 4vw, 64px);
+    min-height: 84px;
+    padding-block: var(--space-3);
+  }
+  .brand {
+    width: 152px;
   }
   .navigation {
     display: flex;
-    align-items: center;
-    font-size: var(--nav-size);
+    align-items: flex-start;
+    font-size: var(--button-sm-size);
     min-width: 0;
   }
   .separator {
+    align-self: flex-start;
+    margin-block-start: calc((var(--nav-item-height) - var(--space-1)) / 2);
     margin-inline: var(--gap-before-dot) var(--gap-after-dot);
     color: var(--muted);
+  }
+  .navLink,
+  .audience {
+    min-height: var(--nav-item-height);
   }
   .audience {
     display: inline-flex;
     align-items: center;
     min-width: var(--audience-min-width);
-    min-height: 44px;
+    font-weight: var(--strong);
     overflow-wrap: anywhere;
   }
   .pageLinks {
     column-gap: var(--page-links-gap);
   }
-  .navLink {
-    &[aria-disabled="true"] {
-      color: var(--link);
+  .navLink[aria-disabled="true"] {
+    color: var(--link);
+    cursor: default;
+  }
+  .primary {
+    justify-self: end;
+    min-height: 44px;
+    padding-inline: var(--space-5);
+    font-size: var(--button-sm-size);
+    &:disabled {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
       cursor: default;
     }
   }
-  .brand {
-    width: 128px;
-  }
-  @media (max-width: 650px), (881px <= width <= 1040px) {
-    .actions {
-      gap: 6px;
-      .languageTrigger {
-        font-size: var(--nav-sm-size);
-        padding-inline: var(--space-2);
-      }
-      .languageIcon {
-        display: none;
-      }
-    }
-  }
-  @media (max-width: 650px) {
+  @container (61rem < width <= 72rem) {
     .inner {
-      min-height: 68px;
-      gap: 8px;
+      column-gap: var(--space-5);
     }
     .brand {
-      width: 98px;
+      width: 132px;
     }
-    .languageOptions:not([hidden]) {
-      left: 0;
-      right: auto;
-    }
-  }
-  @media (max-width: 420px) {
-    .languageArrow {
-      display: none;
+    .navigation {
+      font-size: var(--nav-size);
+      --gap-after-dot: var(--space-4);
+      --page-links-gap: var(--space-4);
     }
   }
-  @media (max-width: 370px) {
-    .brand {
-      width: 80px;
-    }
-    .inner,
-    .actions {
-      gap: var(--space-1);
-    }
-    .actions .languageTrigger {
-      padding-inline: 6px;
-    }
-  }
-
-  @media (max-width: 880px) {
+  @container (width <= 61rem) {
     .inner {
-      display: grid;
       grid-template-columns: auto minmax(0, 1fr);
-      row-gap: var(--space-2);
-      padding-block: var(--space-3);
+      min-height: 72px;
+      column-gap: var(--space-3);
+      row-gap: var(--space-1);
+    }
+    .brand {
+      width: 132px;
     }
     .navigation {
       grid-column: 1 / -1;
       grid-row: 2;
-      font-size: var(--nav-sm-size);
+      font-size: var(--nav-size);
+      --gap-before-dot: 4px;
+    }
+    .primary {
+      grid-column: 2;
+      grid-row: 1;
     }
   }
-  // At large text sizes, give actions their own row before they overflow.
+  @container (width <= 36rem) {
+    .actions,
+    .inner {
+      width: calc(100% - var(--space-6));
+    }
+    .actions {
+      min-height: 44px;
+    }
+    .locale {
+      gap: var(--space-1);
+      margin-inline-start: -4px;
+    }
+    .inner {
+      padding-bottom: var(--space-1);
+    }
+    .brand {
+      width: 112px;
+    }
+    .primary {
+      font-size: var(--nav-sm-size);
+      min-height: 40px;
+      padding-inline: var(--space-3);
+    }
+    .navigation {
+      font-size: var(--nav-sm-size);
+      --gap-before-dot: 2px;
+      --gap-after-dot: 10px;
+      --page-links-gap: var(--space-2);
+      --nav-item-height: 40px;
+    }
+  }
+  @container (width <= 23rem) {
+    .inner,
+    .actions {
+      width: calc(100% - var(--space-5));
+    }
+    .inner {
+      column-gap: var(--space-2);
+    }
+    .brand {
+      width: 96px;
+    }
+    .primary {
+      padding-inline: 6px;
+      font-size: var(--caption-size);
+    }
+    .navigation {
+      font-size: var(--caption-size);
+    }
+  }
   @container (width < 19rem) {
+    .actions {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
     .inner {
       grid-template-columns: minmax(0, 1fr);
     }
-    .navigation {
+    .primary {
       grid-row: 3;
+      grid-column: 1;
+      justify-self: stretch;
     }
-    .actions {
-      margin: 0;
-      justify-content: space-between;
+    .navigation {
       flex-wrap: wrap;
+    }
+    .separator {
+      display: none;
     }
   }
 }

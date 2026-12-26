@@ -1,0 +1,79 @@
+@layer vezdom.site {
+  .trigger {
+    min-height: var(--action-height, var(--control-sm));
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--label-size);
+    gap: 6px;
+    border-color: transparent;
+    &:not(:disabled):hover,
+    &[aria-expanded="true"] {
+      background: var(--toolbar-hover);
+      border-color: transparent;
+    }
+  }
+  .icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .label {
+    gap: var(--space-1);
+    white-space: nowrap;
+  }
+  .label .arrow {
+    width: 14px;
+    height: 14px;
+  }
+  .trigger[aria-expanded="true"] .arrow {
+    transform: rotate(180deg);
+  }
+  .code {
+    display: none;
+  }
+  .options:not([hidden]) {
+    left: 0;
+    right: auto;
+    top: calc(100% + var(--space-1));
+  }
+  .link .check {
+    width: 1em;
+    height: 1em;
+  }
+  @container (width < 36rem) {
+    .trigger {
+      font-size: var(--caption-size);
+      padding-inline: var(--space-1);
+      gap: var(--space-1);
+    }
+    .icon svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+  @container (width < 27rem) {
+    .label .arrow {
+      display: none;
+    }
+    .trigger {
+      padding-inline: 2px;
+    }
+  }
+  @container (width < 22.5rem) {
+    .name {
+      display: none;
+    }
+    .code {
+      display: inline;
+    }
+  }
+  @container (width < 20rem) {
+    .trigger {
+      padding-inline: 0;
+      gap: 2px;
+    }
+  }
+  @container (width < 19rem) {
+    .options:not([hidden]) {
+      min-width: min(170px, 60vw);
+    }
+  }
+}

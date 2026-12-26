@@ -1,48 +1,94 @@
 @layer vezdom.site {
   .root {
-    --session-gap: var(--space-3);
-    --session-button-width: 5.5rem;
-    --session-label-width: 7.25rem;
-
+    --session-gap: var(--space-4);
+    --session-button-width: 5.25rem;
+    --session-label-width: 7.5rem;
+    &:lang(en) {
+      --session-button-width: 6rem;
+    }
+    &:lang(cnr) {
+      --session-button-width: 7.5rem;
+    }
     display: flex;
     align-items: center;
+    gap: calc((var(--session-gap) - 1px) / 2);
+    &:has(> :nth-child(2))::before {
+      content: "";
+      order: 1;
+      flex: none;
+      width: 1px;
+      height: 15px;
+      background: var(--toolbar-rule, var(--line));
+    }
+    > :nth-child(2) {
+      order: 2;
+    }
     min-width: 0;
     max-width: 100%;
-    gap: var(--session-gap);
     width: calc(var(--session-button-width) + var(--session-gap) + var(--session-label-width));
-    &:lang(cnr) {
-      --session-button-width: 7rem;
-    }
   }
   .action,
-  .register {
+  .register,
+  .switchAccount {
     min-height: var(--action-height, var(--control-sm));
-  }
-  @container (width < 19rem) {
-    .root {
-      width: auto;
-      flex-wrap: wrap;
+    color: var(--primary);
+    font-size: var(--label-size);
+    font-weight: var(--strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-1);
+    &:not(:disabled):hover {
+      text-decoration: none;
+      background: var(--toolbar-hover, var(--wash));
     }
   }
   .action {
     flex: none;
     width: var(--session-button-width);
-    padding: var(--space-1) var(--space-2);
-  }
-  .retry {
-    color: var(--error);
-    border-color: currentColor;
+    gap: 6px;
+    svg {
+      width: 17px;
+      height: 17px;
+    }
   }
   .register,
-  .name {
-    font-size: var(--nav-size);
+  .switchAccount {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    padding-inline: 0;
+    transition: background var(--motion);
+  }
+  .switchAccount > span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    gap: var(--space-1);
+  }
+  .switchAccount svg.switchIcon {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+  }
+  .root .action.retry {
+    color: var(--error);
+    background: var(--error-bg);
+    border-color: currentColor;
   }
   .name {
     min-width: 0;
+    font-size: var(--label-size);
     font-weight: var(--strong);
+    color: var(--primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .root > .name {
+    flex: 1;
+    text-align: center;
   }
   .waiting {
     position: absolute;
@@ -65,23 +111,52 @@
       visibility: hidden;
     }
   }
-  @media (max-width: 650px) {
+  @container (width < 36rem) {
     .root {
-      --session-gap: var(--space-2);
-      --session-button-width: 4.5rem;
-      --session-label-width: 6.75rem;
+      --session-gap: 10px;
+      --session-button-width: 4rem;
+      --session-label-width: 6.25rem;
+      &:lang(en) {
+        --session-button-width: 4.75rem;
+      }
       &:lang(cnr) {
-        --session-button-width: 6rem;
+        --session-button-width: 5.25rem;
       }
     }
     .action,
     .register,
+    .switchAccount,
     .name {
-      font-size: var(--nav-sm-size);
+      font-size: var(--caption-size);
     }
     .action {
-      padding-inline: var(--space-1);
+      padding-inline: 0;
+      gap: var(--space-1);
     }
+    .action svg {
+      width: 15px;
+      height: 15px;
+    }
+    .root:lang(cnr) .action:not(.retry):not([aria-busy="true"]) > span[aria-hidden="true"] {
+      display: none;
+    }
+  }
+  @container (width < 23rem) {
+    .root {
+      --session-button-width: 3.125rem;
+      &:lang(en) {
+        --session-button-width: 3.75rem;
+      }
+      &:lang(cnr) {
+        --session-button-width: 4.75rem;
+        --session-label-width: 5.5rem;
+      }
+    }
+    .action:not(.retry):not([aria-busy="true"]) > span[aria-hidden="true"] {
+      display: none;
+    }
+  }
+  @media (max-width: 650px) {
     .dialog {
       margin: auto auto 0;
       width: 100%;
@@ -90,18 +165,17 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
   }
-  @media (max-width: 370px) {
+  @container (width < 15rem) {
     .root {
-      --session-button-width: 3.875rem;
-      --session-gap: 6px;
-      &:lang(cnr) {
-        --session-button-width: 5.5rem;
-      }
+      width: auto;
+      flex-wrap: wrap;
+      max-width: 100%;
     }
-    .action,
     .register,
-    .name {
-      font-size: var(--caption-size);
+    .switchAccount {
+      flex-basis: max-content;
+      max-width: 100%;
+      padding-inline: var(--space-2);
     }
   }
 }

@@ -3,7 +3,13 @@ import type { SessionResponse } from "@/services/types";
 export type AccessMethod = NonNullable<SessionResponse["auth_method"]>;
 export type Profile = (typeof profiles)[number];
 export type PersonalProfile = (typeof personalProfiles)[number];
-export type RememberedAccount = PersonalProfile | undefined;
+export type TelegramId = Exclude<PersonalProfile, "incomplete"> | `tg:${number}`;
+export type TelegramChoice = TelegramId | "new";
+export type TelegramIdentity = { id: TelegramId; name: string; profile: PersonalProfile };
+export type LastTelegram = TelegramIdentity | undefined;
+export type TelegramAccount = Pick<TelegramIdentity, "id" | "name"> & { current: boolean };
+export type DemoLogin =
+  { method: "telegram"; account?: TelegramChoice } | { method: "email"; email: string };
 export type Scenario = {
   revision: number;
   profile: Profile;

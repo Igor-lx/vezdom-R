@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
+import { canAccess } from "@/entities/session";
 import { AccessDialog } from "@/features/session/AccessDialog";
 import type { DialogFrame } from "@/features/session/types";
 import { SessionControl } from "@/features/session/SessionControl";
@@ -45,6 +46,8 @@ function HeaderSession() {
   const navigate = useNavigate();
   const destination = page.id === "customer" ? href(page.home, locale) : null;
   const onProfile = page.id === "profile";
+  const { access } = page;
+  const fallback = access === "public" ? null : href(page.home, locale);
   return useMemo(() => {
     const onSignedOut = destination
       ? () => void navigate(destination, { replace: true })
@@ -56,6 +59,11 @@ function HeaderSession() {
               <DemoAccessDialog
                 {...frame}
                 onConfirmed={(intent, session) => {
+                  if (frame.mode === "switchTelegram") {
+                    if (fallback && !canAccess(session, access))
+                      void navigate(fallback, { replace: true });
+                    return;
+                  }
                   const target = accessDestination(intent, session);
                   if (target && !onProfile) void navigate(href(target, locale));
                 }}
@@ -64,7 +72,7 @@ function HeaderSession() {
           : undefined}
       </SessionControl>
     );
-  }, [destination, navigate, locale, onProfile]);
+  }, [destination, navigate, locale, onProfile, access, fallback]);
 }
 
 // The provider value only changes when the country or language changes.

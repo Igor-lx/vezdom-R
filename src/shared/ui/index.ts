@@ -4,6 +4,7 @@ export * from "./Dropdown";
 export * from "./Link";
 export * from "./NavLinks";
 export * from "./DotSeparator";
+export * from "./LabeledDivider";
 export * from "./Accordion";
 export * from "./Card";
 export * from "./Dialog";

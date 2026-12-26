@@ -5,6 +5,12 @@ import { Checkbox, Dialog } from "@/shared/ui";
 import type { AccessDialogProps } from "./types";
 import styles from "./SessionControl.module.scss";
 
+const titles = {
+  signIn: "auth.sign_in_title",
+  register: "auth.register",
+  switchTelegram: "auth.switch",
+} as const;
+
 export function AccessDialog({
   mode,
   onClose,
@@ -26,7 +32,7 @@ export function AccessDialog({
   return (
     <Dialog
       open
-      title={t(registering ? "auth.register" : "auth.sign_in_title")}
+      title={t(titles[mode])}
       closeLabel={t("close", { ns: "translation" })}
       classNames={dialogClasses}
       onClose={onClose}

@@ -3,8 +3,8 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { href } from "@/shared/config/routes";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
-import { useStyleMap } from "@/shared/styles";
-import { Button, Input, Link, linkStyles } from "@/shared/ui";
+import { useRootClass, useStyleMap } from "@/shared/styles";
+import { Button, Input, LabeledDivider, Link, linkStyles } from "@/shared/ui";
 import type { AccessFields, AccessMethodsProps, AccessStep } from "./types";
 import styles from "./AccessMethods.module.scss";
 
@@ -18,6 +18,7 @@ export function AccessMethods({
 }: AccessMethodsProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
+  const dividerClasses = useRootClass(s.divider);
   const locale = useSiteLocale();
   const [step, setStep] = useState<AccessStep>("email");
   const enterCode = step === "code";
@@ -52,7 +53,7 @@ export function AccessMethods({
       ) : (
         <>
           <Button onClick={onTelegram}>{t("auth.telegram")}</Button>
-          <span className={s.divider}>{t("auth.or")}</span>
+          <LabeledDivider classNames={dividerClasses}>{t("auth.or")}</LabeledDivider>
           <Input
             key="email"
             autoFocus={step === "editEmail"}

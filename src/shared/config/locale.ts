@@ -15,6 +15,8 @@ export const isLanguage = (input: unknown): input is Language =>
 export const isCountry = (input: unknown): input is Country =>
   typeof input === "string" && Object.hasOwn(countries, input);
 
+export const countryKeys = Object.keys(countries).filter(isCountry);
+
 export function htmlLanguage(lang: Language) {
   return lang === "me" ? "cnr-Latn" : lang;
 }

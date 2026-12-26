@@ -20,23 +20,8 @@
       margin-block-start: var(--privacy-gap);
     }
   }
-  .divider,
   .link {
     font-size: var(--label-size);
-  }
-  .divider {
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    &::before,
-    &::after {
-      content: "";
-      flex: 1;
-      border-top: 1px solid var(--line);
-    }
-  }
-  .link {
     justify-self: center;
   }
 }

@@ -52,7 +52,9 @@ test("mock profile follows SPA links to a standalone page and back", async ({ pa
   await expect(page.getByRole("navigation", { name: "Разработка" })).toHaveCount(0);
   const header = page.getByRole("banner");
   await expect(header.getByText("Marko Jović")).toBeVisible();
-  await expect(header.getByRole("button", { name: "Marko Jović" })).toHaveCount(0);
+  await expect(
+    header.getByRole("button", { name: "Сменить аккаунт · Marko Jović" }),
+  ).toHaveAttribute("aria-haspopup", "dialog");
   await expect(header.getByRole("link", { name: /Marko Jović|Кабинет/ })).toHaveCount(0);
   await expect(page).toHaveURL(/\/montenegro\/ru\/provider$/);
   await expect(page.locator("h1")).toHaveText("Кабинет исполнителя");
@@ -662,4 +664,36 @@ test("keyboard language switch keeps the trigger focused and the development lin
   await expect(page).toHaveURL("/montenegro/en/dev/mocks");
   await expect(trigger).toBeFocused();
   for (const node of original) expect(await node.evaluate((link) => link.isConnected)).toBe(true);
+});
+
+test("the provider showcase updates the primary action after switching Telegram accounts", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru");
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: "Войти", exact: true }).click();
+  await clickButton(page, "Продолжить с Telegram");
+  await header.getByRole("link", { name: "Исполнителям" }).click();
+  const become = header.getByRole("button", { name: "Стать исполнителем" });
+  await expect(become).toBeDisabled();
+  await clickButton(page, "Сменить аккаунт · Darth Vaider");
+  await clickButton(page, "Marko Jović");
+  await expect(header.getByText("Marko Jović")).toBeVisible();
+  await expect(become).toHaveCount(0);
+  await expect(page).toHaveURL("/montenegro/ru/partners");
+  await header.getByRole("link", { name: "Заказчикам" }).click();
+  await expect(header.getByRole("button", { name: "Оформить заявку" })).toBeDisabled();
+});
+
+test("switching to a customer leaves the restricted provider page for its showcase", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru/dev/mocks");
+  await scenario(page, "Пользователь", "provider");
+  await openDemoPage(page, "provider");
+  await expect(page).toHaveURL("/montenegro/ru/provider");
+  await clickButton(page, "Сменить аккаунт · Marko Jović");
+  await clickButton(page, "Darth Vaider");
+  await expect(page.getByRole("banner").getByText("Darth Vaider")).toBeVisible();
+  await expect(page).toHaveURL("/montenegro/ru/partners");
 });

@@ -12,15 +12,17 @@ import type { CreateRequest } from "./types";
 
 export { ApiError } from "./http";
 
+function logoutAt(path: string) {
+  return (revision?: number) =>
+    request(path, logoutSchema, undefined, { session_revision: revision });
+}
+
 export const api = {
   session: ({ lang, country }: SiteLocale, signal?: AbortSignal) =>
     request("cabinets?version=2&lang=" + lang + "&country=" + country, sessionSchema, signal),
-  logout: (revision?: number) =>
-    request("portal/logout", logoutSchema, undefined, { session_revision: revision }),
-  logoutCompany: (revision?: number) =>
-    request("rentals/logout", logoutSchema, undefined, { session_revision: revision }),
-  logoutManager: (revision?: number) =>
-    request("workflow/admin/logout", logoutSchema, undefined, { session_revision: revision }),
+  logout: logoutAt("portal/logout"),
+  logoutCompany: logoutAt("rentals/logout"),
+  logoutManager: logoutAt("workflow/admin/logout"),
   requests: (signal?: AbortSignal) => request("portal/requests", requestsSchema, signal),
   createRequest: (body: CreateRequest) =>
     request("service-requests", createdRequestSchema, undefined, body),

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import i18n from "i18next";
@@ -49,17 +50,27 @@ it("switches the country alone, including section links, translations and search
   );
   const country: string = "serbia";
   if (!isCountry(country)) throw new Error("Missing test country");
+  const pageCountry = () => document.querySelector("[data-country]")?.textContent;
   const canonical = () =>
     document.head.querySelector('link[rel="canonical"]')?.getAttribute("href");
-  expect(screen.getByText("Черногория")).toBeTruthy();
+  expect(pageCountry()).toBe("Черногория");
   const home = screen.getByRole("link", { name: "Главная" });
   home.focus();
   expect(canonical()).toBe("https://vezdom.com/montenegro/ru/partners");
   const to = localize(router.state.location, { country });
   expect(to).toBe("/serbia/ru/partners?ref=test#top");
-  await act(() => router.navigate(to));
-  expect(screen.getByText("Сербия")).toBeTruthy();
-  expect(document.activeElement).toBe(home);
+  const user = userEvent.setup();
+  const header = within(screen.getByRole("banner"));
+  const countryButton = header.getByRole("button", { name: "Страна Черногория" });
+  await user.click(countryButton);
+  const target = header.getByRole("link", { name: "Сербия" });
+  expect(target.getAttribute("href")).toBe(to);
+  await user.click(target);
+  expect(pageCountry()).toBe("Сербия");
+  expect(header.getByRole("button", { name: "Страна Сербия" })).toBe(countryButton);
+  expect(countryButton.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(countryButton);
+  home.focus();
   expect(screen.getByRole("link", { name: "Главная" }).getAttribute("href")).toBe(
     "/serbia/ru/partners",
   );
@@ -89,12 +100,12 @@ it("switches the country alone, including section links, translations and search
   await act(() => router.navigate(localize(router.state.location, { lang: "en" })));
   expect(document.activeElement).toBe(home);
   expect(home.getAttribute("href")).toBe("/serbia/en/partners");
-  expect(screen.getByText("Serbia")).toBeTruthy();
+  expect(pageCountry()).toBe("Serbia");
   expect(canonical()).toBe("https://vezdom.com/serbia/en/partners");
   await act(() => router.navigate(-1));
-  expect(screen.getByText("Сербия")).toBeTruthy();
+  expect(pageCountry()).toBe("Сербия");
   await act(() => router.navigate(-1));
-  expect(screen.getByText("Черногория")).toBeTruthy();
+  expect(pageCountry()).toBe("Черногория");
 });
 
 function PlaceholderPreview() {

@@ -5,18 +5,10 @@ import { LanguageLinks } from "@/features/location/LanguageLinks";
 import { useTranslation } from "react-i18next";
 import { languages } from "@/shared/i18n/glossary";
 import { Dropdown } from "@/shared/ui";
-import styles from "./Header.module.scss";
-
-const languageStyles = {
-  icon: styles.languageIcon,
-  trigger: styles.languageTrigger,
-  arrow: styles.languageArrow,
-  options: styles.languageOptions,
-  root: styles.language,
-};
+import styles from "./LocaleMenu.module.scss";
 
 export function LanguageMenu({ lang, classNames }: LanguageMenuProps) {
-  const s = useStyleMap(languageStyles, classNames);
+  const s = useStyleMap(styles, classNames);
   const { t } = useTranslation();
   return (
     <Dropdown

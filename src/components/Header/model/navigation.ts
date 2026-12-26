@@ -8,25 +8,35 @@ export function audienceTarget(home: PageContext["home"]) {
 }
 
 // Remove disabled on each page once the section with the matching id exists.
+const howItWorks = { to: "#how", label: "how", disabled: true } as const;
+const services = { to: "#services", label: "services", disabled: true } as const;
+const noAnchors = [] as const;
 const anchorsByPage: AnchorsByPage = {
-  forCustomers: [
-    { to: "#how", label: "how", disabled: true },
-    { to: "#services", label: "services", disabled: true },
-  ],
-  forProviders: [{ to: "#how", label: "how", disabled: true }],
+  forCustomers: [howItWorks, services],
+  forProviders: [howItWorks],
 };
 
 export function pageAnchors(id: PageContext["id"]) {
-  return (id && anchorsByPage[id]) ?? [];
+  return (id && anchorsByPage[id]) ?? noAnchors;
 }
+
+const submitRequest = { kind: "request.submit" } as const satisfies PrimaryAction;
+const providerSignIn = {
+  kind: "provider.become",
+  target: "signin",
+} as const satisfies PrimaryAction;
+const providerProfile = {
+  kind: "provider.become",
+  target: "profile",
+} as const satisfies PrimaryAction;
 
 export function primaryAction(
   id: PageContext["id"],
   session?: Session,
   service?: PageContext["service"],
 ): PrimaryAction {
-  if (id === "forCustomers") return { kind: "request.submit" };
-  if (id === "service" && service) return { kind: "request.submit", category: service.category };
+  if (id === "forCustomers") return submitRequest;
+  if (id === "service" && service) return { ...submitRequest, category: service.category };
   if (id !== "forProviders" || !session || hasProviderRole(session)) return null;
-  return { kind: "provider.become", target: session.identity === "account" ? "profile" : "signin" };
+  return session.identity === "account" ? providerProfile : providerSignIn;
 }

@@ -19,7 +19,7 @@ export const personalProfiles = [
 ] as const;
 export const profiles = ["guest", "history", ...personalProfiles, "company", "admin"] as const;
 const customerName = "Darth Vaider";
-const names: ProfileNames = {
+export const names: ProfileNames = {
   guest: "",
   history: "",
   customer: customerName,
@@ -31,6 +31,8 @@ const names: ProfileNames = {
   company: "Demo Rent",
   admin: "Елена Орлова",
 };
+export const defaultEmail = "demo@example.com";
+
 function profileStatus(profile: Profile): SessionResponse["provider_state"] {
   switch (profile) {
     case "pending":
@@ -43,11 +45,14 @@ function profileStatus(profile: Profile): SessionResponse["provider_state"] {
       return null;
   }
 }
+export function scenarioMethod(profile: Profile): AccessMethod {
+  return profile === "customer" ? "email" : "telegram";
+}
 export function sessionFor(
   profile: Profile,
   locale: SiteLocale,
   hasGuestHistory = profile === "history",
-  method: AccessMethod = profile === "customer" ? "email" : "telegram",
+  method: AccessMethod = scenarioMethod(profile),
 ): SessionResponse {
   const signedIn = isPersonal(profile);
   const provider = signedIn && profile !== "customer";

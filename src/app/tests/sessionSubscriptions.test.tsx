@@ -46,8 +46,10 @@ it("only updates consumers whose selected session facts changed", async () => {
   expect(screen.getByText("requests")).toBeTruthy();
   vi.clearAllMocks();
   const provider = {
+    // Only the role changes in this step.
     ...sessionFor("provider", defaultLocale),
     display_name: customer.display_name,
+    auth_method: customer.auth_method,
   };
   act(() => {
     client.setQueryData(key, provider);
@@ -57,7 +59,14 @@ it("only updates consumers whose selected session facts changed", async () => {
   expect(requestsRender).not.toHaveBeenCalled();
   vi.clearAllMocks();
   act(() => {
-    client.setQueryData(key, { ...provider, display_name: "New name" });
+    client.setQueryData(key, { ...provider, auth_method: "telegram" });
+  });
+  await waitFor(() => expect(nameRender).toHaveBeenCalled());
+  expect(requestsRender).not.toHaveBeenCalled();
+  expect(providerRender).not.toHaveBeenCalled();
+  vi.clearAllMocks();
+  act(() => {
+    client.setQueryData(key, { ...provider, auth_method: "telegram", display_name: "New name" });
   });
   await screen.findByText("New name");
   expect(providerRender).not.toHaveBeenCalled();

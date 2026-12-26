@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { mapSession, selectCabinets } from "@/entities/session";
 import { accessDestination } from "@/features/session/model";
+import { defaultEmail } from "@/mocks/data/scenarios";
 import { createMockStore } from "@/mocks/store";
 import { sessionSchema } from "@/services/contracts";
 import { defaultLocale } from "@/shared/config/locale";
@@ -24,7 +25,7 @@ it.each([
     store.update({ profile });
     const original = store.session(defaultLocale);
     store.update({ profile: "guest" });
-    store.signIn("telegram", intent);
+    store.signIn({ method: "telegram" }, intent);
     const session = mapSession(sessionSchema.parse(store.session(defaultLocale)));
     expect(session.identity).toBe("account");
     if (original.authenticated) expect(session.displayName).toBe(original.display_name);
@@ -39,6 +40,6 @@ it.each([
 it("never opens the profile based solely on the checkbox", () => {
   const store = createMockStore();
   expect(accessDestination("provider", mapSession(store.session(defaultLocale)))).toBeNull();
-  store.signIn("email", "customer");
+  store.signIn({ method: "email", email: defaultEmail }, "customer");
   expect(accessDestination("provider", mapSession(store.session(defaultLocale)))).toBeNull();
 });
