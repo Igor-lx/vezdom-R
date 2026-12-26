@@ -1,13 +1,18 @@
+import { memo } from "react";
 import clsx from "clsx";
 import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
 import { Button, linkStyles } from "@/shared/ui";
-import { sessionAction } from "./model";
+import { sessionAction } from "./actions";
 import type { SessionActionsProps } from "./types";
 import styles from "./SessionControl.module.scss";
 
-export function SessionActions({ actionRef, classNames, ...props }: SessionActionsProps) {
+export const SessionActions = memo(function SessionActions({
+  actionRef,
+  classNames,
+  ...props
+}: SessionActionsProps) {
   const { t } = useTranslation();
   const s = useStyleMap(styles, classNames);
   const action = sessionAction(props);
@@ -46,4 +51,4 @@ export function SessionActions({ actionRef, classNames, ...props }: SessionActio
       )}
     </div>
   );
-}
+});

@@ -1,6 +1,5 @@
 import type { ScenariosProps } from "./types";
-import { useStyleMap } from "@/shared/styles";
-import type { Scenario } from "@/mocks/data/types";
+import { useRootClass, useStyleMap } from "@/shared/styles";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
@@ -11,6 +10,7 @@ import styles from "./MocksPage.module.scss";
 
 export function Scenarios({ classNames }: ScenariosProps) {
   const s = useStyleMap(styles, classNames);
+  const delayClasses = useRootClass(s.delay);
   const { t } = useTranslation("dev");
   const [open, setOpen] = useState(false);
   const { scenario, change } = useScenario();
@@ -34,7 +34,10 @@ export function Scenarios({ classNames }: ScenariosProps) {
         <Select
           label={t("user")}
           value={scenario.profile}
-          onChange={(e) => change({ profile: e.target.value as Scenario["profile"] })}
+          onChange={(e) => {
+            const profile = profiles.find((key) => key === e.target.value);
+            if (profile) change({ profile });
+          }}
         >
           {profiles.map((key) => (
             <option key={key} value={key}>
@@ -45,7 +48,10 @@ export function Scenarios({ classNames }: ScenariosProps) {
         <Select
           label={t("response")}
           value={scenario.mode}
-          onChange={(e) => change({ mode: e.target.value as Scenario["mode"] })}
+          onChange={(e) => {
+            const mode = responseModes.find((key) => key === e.target.value);
+            if (mode) change({ mode });
+          }}
         >
           {responseModes.map((key) => (
             <option key={key} value={key}>
@@ -54,7 +60,7 @@ export function Scenarios({ classNames }: ScenariosProps) {
           ))}
         </Select>
         <Input
-          classNames={{ root: s.delay }}
+          classNames={delayClasses}
           label={t("delay") + " · " + t("duration", { ms: scenario.delay })}
           type="range"
           min="0"

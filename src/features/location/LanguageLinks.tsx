@@ -15,6 +15,7 @@ export function LanguageLinks({ lang, classNames }: LanguageLinksProps) {
       key={code}
       className={s.link}
       end
+      preventScrollReset
       to={localize(location, { lang: code })}
       lang={htmlLanguage(code)}
     >

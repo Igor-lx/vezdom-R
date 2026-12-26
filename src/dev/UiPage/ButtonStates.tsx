@@ -4,6 +4,7 @@ import { Button, buttonStyles, Card, type ButtonVariant } from "@/shared/ui";
 import type { ButtonStatesProps } from "./types";
 import styles from "./ButtonStates.module.scss";
 
+const states = ["defaultState", "hover", "compact", "disabled"] as const;
 const variants = Object.keys(buttonStyles) as ButtonVariant[];
 
 export function ButtonStates({ onExample, classNames }: ButtonStatesProps) {
@@ -13,7 +14,7 @@ export function ButtonStates({ onExample, classNames }: ButtonStatesProps) {
     <section id="states" className={s.root}>
       <h2>{t("states")}</h2>
       <Card className={s.matrix}>
-        {(["defaultState", "hover", "compact", "disabled"] as const).map((state) => (
+        {states.map((state) => (
           <div className={s.group} role="group" aria-label={t(state)} key={state}>
             <h3>{t(state)}</h3>
             {variants.map((variant) => (

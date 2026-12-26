@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { AriaAttributes, ReactNode } from "react";
 import type { ClassNames, StyleProps } from "@/shared/styles";
 type FieldPart = "root" | "label" | "control" | "error" | "hint";
 export type FieldProps<Extra extends string = never> = {
@@ -6,11 +6,16 @@ export type FieldProps<Extra extends string = never> = {
   hint?: ReactNode;
   error?: ReactNode;
 } & StyleProps<FieldPart | Extra>;
-type Attributes = { id: string; "aria-invalid": boolean; "aria-describedby": string | undefined };
+type Attributes = {
+  id: string;
+  "aria-invalid": AriaAttributes["aria-invalid"];
+  "aria-describedby": string | undefined;
+};
 
 export type FrameProps = FieldProps<"wrapper" | "icon" | "area"> & {
   id?: string;
   describedBy?: string;
+  invalid?: AriaAttributes["aria-invalid"];
   children: (
     attributes: Attributes,
     classes: ClassNames<FieldPart | "wrapper" | "icon" | "area">,

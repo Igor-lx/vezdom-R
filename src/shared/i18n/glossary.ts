@@ -217,17 +217,20 @@ export function createGlossary(forms = words) {
       `Nastavite putem ${telegram}a`,
     ),
     "auth.email": tr(
-      `Продолжить по ${email}`,
+      `Продолжить с ${email}`,
       `Continue with ${email}`,
       `Nastavite putem ${email}a`,
     ),
-    "auth.send_code": tr("Получить код", "Send code", "Pošaljite kod"),
     "auth.or": tr("или", "or", "ili"),
     "auth.email_label": tr(cap(email), cap(email), "E-pošta"),
     "auth.email_code": tr("Код из письма", "Email code", "Kod iz poruke"),
     "auth.wrong_code": tr("Неверный код", "Incorrect code", "Pogrešan kod"),
     "auth.change_email": tr(`Изменить ${email}`, `Change ${email}`, "Promijenite adresu e-pošte"),
-    "auth.continue": tr("Продолжить", "Continue", "Nastavite"),
+    "auth.load_failed": tr(
+      "Не удалось загрузить форму. Обновите страницу и повторите попытку.",
+      "Couldn’t load the form. Reload the page and try again.",
+      "Obrazac nije učitan. Osvježite stranicu i pokušajte ponovo.",
+    ),
     "auth.existing": tr(
       "Если аккаунт уже есть, вы просто войдёте",
       `If you already have an ${en.account}, you will sign in`,
@@ -443,11 +446,6 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
   const { ru, en, me, telegram } = forms;
   return {
     pages: tr("Страницы", "Pages", "Stranice"),
-    demoAccess: tr(
-      `Деморежим. Вход в тестовый аккаунт без отправки писем и подключения к ${telegram}.`,
-      `Demo sign-in uses a test ${en.account}. No emails are sent and ${telegram} is not connected.`,
-      `Demo prijava koristi probni ${me.account}. Ne šaljemo poruke i ne povezujemo se sa servisom ${telegram}.`,
-    ),
     demoCode: tr("Демо-код {{code}}", "Demo code {{code}}", "Demo kod {{code}}"),
     ui: tr("Компоненты", "Components", "Komponente"),
     palette: tr("Палитра", "Palette", "Paleta"),

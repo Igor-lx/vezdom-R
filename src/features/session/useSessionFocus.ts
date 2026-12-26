@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 
 // A disabled button loses focus, and registration disappears after sign-in.
@@ -11,8 +11,8 @@ export function useSessionFocus(waiting: boolean) {
     requested.current = false;
     if (document.activeElement === document.body) actionRef.current?.focus({ preventScroll: true });
   });
-  function requestFocus() {
+  const requestFocus = useCallback(() => {
     requested.current = true;
-  }
+  }, []);
   return { actionRef, requestFocus };
 }

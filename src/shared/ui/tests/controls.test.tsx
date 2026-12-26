@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button, Dropdown, Input, Select } from "../index";
 afterEach(cleanup);
@@ -45,7 +45,8 @@ it("returns focus to the dropdown trigger on Escape", async () => {
   await user.click(trigger);
   await user.tab();
   expect(document.activeElement).toBe(screen.getByText("Action"));
-  await user.keyboard("{Escape}");
+  // Cancel the native Escape action so a containing <dialog> stays open.
+  expect(fireEvent.keyDown(screen.getByText("Action"), { key: "Escape" })).toBe(false);
   expect(document.activeElement).toBe(trigger);
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
 });

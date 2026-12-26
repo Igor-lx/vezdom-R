@@ -259,8 +259,21 @@ it("preserves link targets, click cancellation and disabled behavior with a butt
     </MemoryRouter>,
   );
   const locked = screen.getByRole("link");
+  expect(locked).toBe(link);
   expect(locked.hasAttribute("href")).toBe(false);
   expect(locked.getAttribute("aria-disabled")).toBe("true");
   await user.click(locked);
   expect(click).toHaveBeenCalledTimes(1);
 });
+it.each([Input, Select, Textarea])(
+  "keeps a visible field error authoritative for %s",
+  (Control) => {
+    render(
+      <Control label="Field" error="Required" aria-invalid={false} aria-describedby="external" />,
+    );
+    const field = screen.getByLabelText("Field");
+    const alert = screen.getByRole("alert");
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(field.getAttribute("aria-describedby")).toBe("external " + alert.id);
+  },
+);

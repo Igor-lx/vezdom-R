@@ -32,6 +32,7 @@ export function useDropdown(disabled: boolean, onOpenChange?: OpenChangeHandler)
     },
     onKeyDown(event) {
       if (open && event.key === "Escape") {
+        event.preventDefault();
         event.stopPropagation();
         setOpen(false);
         trigger.current?.focus();
@@ -44,6 +45,10 @@ export function useDropdown(disabled: boolean, onOpenChange?: OpenChangeHandler)
     events,
     open,
     toggle: () => setOpen((previous) => !previous),
-    close: () => setOpen(false),
+    close: () => {
+      if (root.current?.contains(document.activeElement))
+        trigger.current?.focus({ preventScroll: true });
+      setOpen(false);
+    },
   };
 }

@@ -5,6 +5,12 @@ import type { TypographyProps } from "./types";
 import { formatTokens } from "./formatTokens";
 import styles from "./Foundations.module.scss";
 
+const sizeSample = (name: string) => ({ name, style: { fontSize: `var(--${name}-size)` } });
+const headings = ["h1", "h2", "h3"].map(sizeSample);
+const weights = ["regular", "medium", "strong"].map((name) => ({
+  name,
+  style: { fontWeight: `var(--${name})` },
+}));
 const sizes = [
   "country",
   "text",
@@ -16,7 +22,7 @@ const sizes = [
   "nav-sm",
   "caption",
   "caption-sm",
-];
+].map(sizeSample);
 
 export function Typography({ values, classNames }: TypographyProps) {
   const { t } = useTranslation("dev");
@@ -30,9 +36,9 @@ export function Typography({ values, classNames }: TypographyProps) {
             <h3>{t("typeHeadings")}</h3>
             <code>{formatTokens(values, "--font-heading")}</code>
           </div>
-          {["h1", "h2", "h3"].map((level) => (
+          {headings.map(({ name: level, style }) => (
             <div key={level}>
-              <p className={s.heading} style={{ fontSize: `var(--${level}-size)` }}>
+              <p className={s.heading} style={style}>
                 {t("typeSample")}
               </p>
               <code className={s.note}>{formatTokens(values, `--${level}-size`)}</code>
@@ -47,9 +53,9 @@ export function Typography({ values, classNames }: TypographyProps) {
             <h3>{t("typeBody")}</h3>
             <code>{formatTokens(values, "--font-body")}</code>
           </div>
-          {["regular", "medium", "strong"].map((weight) => (
+          {weights.map(({ name: weight, style }) => (
             <div key={weight}>
-              <p style={{ fontWeight: `var(--${weight})` }}>{t("bodySample")}</p>
+              <p style={style}>{t("bodySample")}</p>
               <code className={s.note}>{formatTokens(values, `--${weight}`)}</code>
             </div>
           ))}
@@ -61,9 +67,9 @@ export function Typography({ values, classNames }: TypographyProps) {
       <Card className={s.panel}>
         <h3>{t("typeScale")}</h3>
         <div className={s.scale}>
-          {sizes.map((size) => (
+          {sizes.map(({ name: size, style }) => (
             <div className={s.text} key={size}>
-              <span style={{ fontSize: `var(--${size}-size)` }}>{t("typeSample")}</span>
+              <span style={style}>{t("typeSample")}</span>
               <code className={s.note}>{formatTokens(values, `--${size}-size`)}</code>
             </div>
           ))}

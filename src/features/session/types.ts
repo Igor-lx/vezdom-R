@@ -1,12 +1,13 @@
 import type { ReactNode, Ref } from "react";
-import type { LogoutScope } from "@/entities/session";
+import type { LogoutScope, SessionSelection } from "@/entities/session";
 import type { RegistrationIntent } from "@/services/types";
 import type { StyleProps } from "@/shared/styles";
 
 type SessionStyles = StyleProps<"root" | "action" | "retry" | "register" | "name">;
 
+export type GuestControls = { kind: "guest"; onSignIn: () => void; onRegister: () => void };
 export type SessionControls =
-  | { kind: "guest"; onSignIn: () => void; onRegister: () => void }
+  | GuestControls
   | { kind: "loading" }
   | { kind: "error"; onRetry: () => void }
   | { kind: "signedIn"; name: string; onSignOut: () => void; pending: boolean; failed: boolean };
@@ -20,17 +21,33 @@ export type SessionAction = {
   retry?: boolean;
   opensDialog?: boolean;
 };
-export type ActiveSession = { scope: LogoutScope; name: string } | null;
+export type SignedInSession = { scope: LogoutScope; name: string; revision?: number };
+export type ActiveSession = SignedInSession | null;
+export type SelectedSession = SessionSelection<ActiveSession>;
+export type RequestFocus = () => void;
+export type LogoutAction = {
+  isPending: boolean;
+  isError: boolean;
+  mutate: (user: SignedInSession) => void;
+};
 export type AccessMode = "signIn" | "register";
 export type DialogMode = AccessMode | null;
-type AccessContent = StyleProps<"dialog" | "hint" | "option" | "description"> & {
-  children?: (intent: RegistrationIntent) => ReactNode;
+type DialogStyles = StyleProps<"dialog" | "hint" | "option" | "description">;
+export type DialogFrame = DialogStyles & { mode: AccessMode; onClose: () => void };
+export type AccessDialogProps = DialogFrame & {
+  loadFailed?: boolean;
+  children?: (intent: RegistrationIntent, afterSubmit: ReactNode) => ReactNode;
 };
-export type AccessDialogProps = AccessContent & { mode: AccessMode; onClose: () => void };
-export type SessionControlProps = SessionStyles & AccessContent & { onSignedOut?: () => void };
+type AccessRenderer = { children?: (props: DialogFrame) => ReactNode };
+export type PageAccessProps = DialogFrame & AccessRenderer;
+export type SessionControlProps = SessionStyles &
+  DialogStyles &
+  AccessRenderer & { onSignedOut?: () => void };
 
+export type AccessStep = "email" | "code" | "editEmail";
 export type AccessFields = { email: string; code: string };
-export type AccessMethodsProps = StyleProps<"form" | "divider" | "link"> & {
+export type AccessMethodsProps = StyleProps<"form" | "divider" | "afterSubmit" | "link"> & {
+  afterSubmit?: ReactNode;
   defaultEmail?: string;
   codeHint?: string;
   onTelegram: () => void;

@@ -21,21 +21,22 @@ test("the app opens the home page directly with no development UI", async ({ pag
   expect(tools).toEqual([]);
 });
 
+const accessModule = /\/DemoAccessForm\/DemoAccessForm\.tsx(?:\?|$)/;
+
 test("the first access dialog waits for its whole form before opening", async ({
   page,
   context,
 }) => {
-  const moduleUrl = /\/src\/dev\/DemoAccessForm\/DemoAccessForm\.tsx/;
   let release!: VoidFunction;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await context.route(moduleUrl, async (route) => {
+  await context.route(accessModule, async (route) => {
     await gate;
     await route.continue();
   });
   await page.goto("/montenegro/ru");
-  const request = context.waitForEvent("request", (req) => moduleUrl.test(req.url()));
+  const request = context.waitForEvent("request", (req) => accessModule.test(req.url()));
   const trigger = page.getByRole("button", { name: "Войти", exact: true });
   const dialog = page.getByRole("dialog");
   try {
@@ -53,7 +54,7 @@ test("the first access dialog waits for its whole form before opening", async ({
     release();
   }
   await expect(dialog.getByLabel("Email")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Получить код" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Продолжить с email" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
 });
@@ -75,6 +76,14 @@ test("sign-in and registration use one dialog and keep the current page", async 
   await expect(signIn).toBeFocused();
   await register.click();
   await expect(dialog).toHaveAccessibleName("Регистрация");
+  await expect(dialog).not.toContainText("Деморежим");
+  const telegram = dialog.getByRole("button", { name: "Продолжить с Telegram" });
+  const email = dialog.getByRole("button", { name: "Продолжить с email" });
+  await expect(email).toHaveCSS(
+    "background-color",
+    await telegram.evaluate((node) => getComputedStyle(node).backgroundColor),
+  );
+  await expect(email).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(dialog.getByRole("checkbox")).not.toBeChecked();
   await expect(dialog).toContainText("Если аккаунт уже есть");
   await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
@@ -106,10 +115,25 @@ test("registration keeps the provider choice through email verification and upgr
   const option = dialog.getByRole("checkbox", { name: "Зарегистрироваться как Исполнитель" });
   const hint = "После регистрации Вы сможете заполнить профиль Исполнителя.";
   await register.click();
-  await expect(dialog.getByText(hint)).toHaveCount(0);
+  const note = dialog.getByText(hint);
+  await expect(note).toBeHidden();
+  await expect(option).not.toHaveAttribute("aria-describedby");
+  const initialBounds = await dialog.boundingBox();
   await option.check();
   await expect(option).toHaveAccessibleDescription(hint);
-  await expect(dialog.getByText(hint)).toBeVisible();
+  await expect(note).toBeVisible();
+  const label = dialog.getByText("Зарегистрироваться как Исполнитель", { exact: true });
+  const font = await label.evaluate((node) => getComputedStyle(node).font);
+  await expect(note).toHaveCSS("font", font);
+  await expect(note).toHaveCSS("text-align", /^(start|left)$/);
+  expect(await dialog.boundingBox()).toEqual(initialBounds);
+  const submit = dialog.getByRole("button", { name: "Продолжить с email" });
+  const buttonBox = await submit.boundingBox();
+  const noteBox = await note.boundingBox();
+  const privacyBox = await dialog.getByRole("link").boundingBox();
+  if (!buttonBox || !noteBox || !privacyBox) throw new Error("Missing registration controls");
+  expect(noteBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
+  expect(privacyBox.y).toBeGreaterThanOrEqual(noteBox.y + noteBox.height);
   expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await page.keyboard.press("Escape");
   await register.click();
@@ -120,17 +144,21 @@ test("registration keeps the provider choice through email verification and upgr
   await banner.getByRole("button", { name: "Выйти" }).click();
   await register.click();
   await option.check();
-  await dialog.getByRole("button", { name: "Получить код" }).click();
+  await dialog.getByRole("button", { name: "Продолжить с email" }).click();
   const code = dialog.getByLabel("Код из письма");
+  await expect(code).toBeVisible();
+  await expect(dialog.getByRole("link")).toHaveCount(0);
   await code.fill("000000");
   await code.press("Enter");
   await expect(dialog.getByText("Неверный код")).toBeVisible();
   await expect(page).toHaveURL(source);
+  const codeBounds = await dialog.boundingBox();
   await option.uncheck();
-  await expect(dialog.getByText(hint)).toHaveCount(0);
+  await expect(note).toBeHidden();
+  expect(await dialog.boundingBox()).toEqual(codeBounds);
   await expect(code).toHaveValue("000000");
   await option.check();
-  await code.fill("123456");
+  await code.fill("  123456\u00a0 ");
   await code.press("Enter");
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
   await expect(page.locator("main > h1")).toHaveText("Профиль исполнителя");
@@ -240,13 +268,18 @@ test("mobile email demo validates the code, allows editing and resets on close",
   const dialog = page.getByRole("dialog");
   await open.click();
   await dialog.getByLabel("Email").fill("check@example.com");
-  const request = dialog.getByRole("button", { name: "Получить код" });
+  const privacy = dialog.getByRole("link", { name: "Конфиденциальность" });
+  await expect(privacy).toBeVisible();
+  const request = dialog.getByRole("button", { name: "Продолжить с email" });
   await request.click();
+  await expect(privacy).toHaveCount(0);
   await dialog.getByRole("button", { name: "Изменить email" }).click();
+  await expect(privacy).toBeVisible();
   await expect(dialog.getByLabel("Email")).toHaveValue("check@example.com");
+  await expect(dialog.getByLabel("Email")).toBeFocused();
   await request.click();
   const code = dialog.getByLabel("Код из письма");
-  await code.fill("000000");
+  await code.fill("123 456");
   await code.press("Enter");
   await expect(dialog.getByRole("alert")).toHaveText("Неверный код");
   await dialog.getByRole("button", { name: "Закрыть" }).click();
@@ -254,8 +287,8 @@ test("mobile email demo validates the code, allows editing and resets on close",
   await open.click();
   await expect(dialog.getByLabel("Email")).toHaveValue("demo@example.com");
   await request.click();
-  await code.fill("123456");
-  await dialog.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await code.fill("  123456\u00a0 ");
+  await dialog.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page.getByRole("banner").getByText("Darth Vaider")).toBeVisible();
   await expect(page).toHaveURL("/montenegro/ru");
 });
@@ -597,5 +630,69 @@ test("public pages have clean regional URLs, private pages and errors have none"
     await expect(page.locator("main h1").first()).toBeVisible();
     await expect(canonical).toHaveCount(0);
     await expect(alternatives).toHaveCount(0);
+  }
+});
+
+test("leaving a page cancels pending and open access dialogs", async ({ page, context }) => {
+  await context.route(accessModule, async (route) => {
+    await page.waitForURL("/montenegro/ru/partners");
+    await route.continue();
+  });
+  await page.goto("/montenegro/ru");
+  const requested = context.waitForEvent("request", (req) => accessModule.test(req.url()));
+  const loaded = context.waitForEvent("response", (res) => accessModule.test(res.url()));
+  await page.getByRole("button", { name: "Регистрация" }).click();
+  await requested;
+  await page.locator('header a[href$="/partners"]').click();
+  await expect(page).toHaveURL("/montenegro/ru/partners");
+
+  await loaded;
+  await expect(page.locator("header [role=status]")).toHaveCount(0);
+  await page.getByRole("banner").getByRole("button", { name: "Войти" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Продолжить с Telegram" })).toBeVisible();
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+});
+
+test("an unavailable lazy access module leaves the rest of the site usable", async ({ page }) => {
+  await page.context().route(accessModule, (route) => route.abort());
+  await page.goto("/montenegro/ru");
+  const trigger = page.getByRole("button", { name: "Регистрация" });
+  await trigger.click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+    "Не удалось загрузить форму",
+  );
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await page.locator('header a[href$="/partners"]').click();
+  await expect(page.locator("main h1")).toHaveText("Исполнителям");
+});
+
+test("a footer transition starts at the top and Back restores scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/montenegro/ru/privacy");
+  const link = page.locator('footer a[href$="/partners"]');
+  await link.scrollIntoViewIfNeeded();
+  const offset = await page.evaluate(() => scrollY);
+  expect(offset).toBeGreaterThan(0);
+  await link.click();
+  await expect(page.locator("main h1")).toHaveText("Исполнителям");
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(offset);
+});
+
+test("large Montenegrin text fits narrow headers", async ({ page }) => {
+  await page.goto("/montenegro/me");
+  await page.getByRole("banner").getByRole("button").nth(2).waitFor();
+  await page.evaluate(() => document.documentElement.style.setProperty("--body-size", "200%"));
+  for (const width of [320, 371, 390, 421]) {
+    await page.setViewportSize({ width, height: 820 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
   }
 });

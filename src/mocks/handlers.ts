@@ -3,7 +3,7 @@ import { http, HttpResponse, delay } from "msw";
 import { defaultLocale, parseLocale } from "@/shared/config/locale";
 import { companies, bookings, examples } from "./data/scenarios";
 import { store } from "./store";
-import { requestSchema } from "@/services/contracts";
+import { requestSchema, sessionRevisionSchema } from "@/services/contracts";
 
 async function simulate() {
   const { delay: ms, mode } = store.get();
@@ -30,7 +30,10 @@ export const handlers = [
     return HttpResponse.json(store.session(locale ?? defaultLocale));
   }),
   ...["/api/portal/logout", "/api/rentals/logout", "/api/workflow/admin/logout"].map((path) =>
-    http.post(path, () => {
+    http.post(path, async ({ request }) => {
+      const body = sessionRevisionSchema.safeParse(await request.json().catch(() => null));
+      if (!body.success || body.data.session_revision !== store.get().revision)
+        return HttpResponse.json({ error: "session_changed" }, { status: 409 });
       store.update({ profile: "guest" });
       return HttpResponse.json({ ok: true });
     }),
@@ -56,10 +59,16 @@ export const handlers = [
     const scenario = store.get();
     const error = await simulate();
     if (error) return error;
-    const body = requestSchema.safeParse(await request.json().catch(() => null));
+    const payload: unknown = await request.json().catch(() => null);
+    const owner = sessionRevisionSchema.safeParse(payload);
+    const body = requestSchema.safeParse(payload);
     if (!body.success) return HttpResponse.json({ error: "invalid_request" }, { status: 400 });
     // Never assign a delayed request to another user after a scenario change or reset.
-    if (scenario !== store.get())
+    if (
+      !owner.success ||
+      owner.data.session_revision !== scenario.revision ||
+      scenario !== store.get()
+    )
       return HttpResponse.json({ error: "scenario_changed" }, { status: 409 });
     const id = store.create(body.data);
     return id

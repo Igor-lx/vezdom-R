@@ -30,11 +30,17 @@ export function createMockStore() {
         profile === "history" ||
         (profile === "guest" &&
           [...additions.values()].some((request) => request.owner === "guest"));
-      return sessionFor(profile, locale, history, method);
+      return {
+        ...sessionFor(profile, locale, history, method),
+        session_revision: scenario.revision,
+      };
     },
     update(patch: ScenarioPatch) {
       scenario = { ...scenario, ...patch };
-      if (patch.profile) delete scenario.method;
+      if (patch.profile) {
+        scenario.revision++;
+        delete scenario.method;
+      }
       if (patch.profile && isPersonal(patch.profile)) account = patch.profile;
       notify();
     },
@@ -45,13 +51,13 @@ export function createMockStore() {
       for (const request of additions.values()) {
         if (request.owner === scenario.profile) request.owner = requestOwner(account);
       }
-      scenario = { ...scenario, profile: account, method };
+      scenario = { ...scenario, revision: scenario.revision + 1, profile: account, method };
       notify();
     },
     reset() {
       additions.clear();
       account = undefined;
-      scenario = { ...initial };
+      scenario = { ...initial, revision: scenario.revision + 1 };
       notify();
     },
     create(data: RequestDraft) {

@@ -2,19 +2,19 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { SessionResponse } from "@/services/types";
 import type { PageAccess } from "@/shared/navigation/types";
-import { defaultLocale } from "@/shared/config/locale";
+import { identityLocale, sessionQueryKey } from "@/services/sessionCache";
 import type { SiteLocale } from "@/shared/config/types";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { guestSession, mapSession } from "../api/mapSession";
 import { canAccess } from "./selectors";
 import type { Session, SessionSelection, SessionSelector, SessionState } from "./types";
 
-export const sessionKey = ["session"] as const;
+export { sessionKey } from "@/services/sessionCache";
 
 // The v2 response still contains localized URLs. Only the developer preview displays them.
 export function sessionOptions(locale: SiteLocale) {
   return queryOptions({
-    queryKey: [...sessionKey, locale] as const,
+    queryKey: sessionQueryKey(locale),
     queryFn: async ({ signal }) => {
       const { api } = await import("@/services/api");
       return api.session(locale, signal);
@@ -26,12 +26,12 @@ export function sessionOptions(locale: SiteLocale) {
 }
 
 export function useSessionSelection<T>(select: SessionSelector<T>): SessionSelection<T> {
-  const { country } = useSiteLocale();
+  const locale = useSiteLocale();
   const project = useCallback((data: SessionResponse) => select(mapSession(data)), [select]);
   // Identity and permissions belong to the market. Language only changes legacy destinations.
   // Share one cache entry across translations, even while the first request is pending.
   const query = useQuery({
-    ...sessionOptions({ country, lang: defaultLocale.lang }),
+    ...sessionOptions(identityLocale(locale)),
     select: project,
   });
   // Production has no authentication server yet. A failed request is never a guest session.

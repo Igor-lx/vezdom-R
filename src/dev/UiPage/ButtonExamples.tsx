@@ -15,6 +15,9 @@ import {
 } from "@/shared/ui";
 import styles from "./UiPage.module.scss";
 
+const selectedParts = { amount: <span /> };
+const allChannels = ["email", "telegram"];
+const noChannels: string[] = [];
 export function ButtonExamples({
   blocked,
   onToggleFields,
@@ -27,6 +30,14 @@ export function ButtonExamples({
   const [channels, setChannels] = useState<string[]>(["email"]);
   const [size, setSize] = useState<ButtonSize>("normal");
 
+  const sizeOptions = [
+    { value: "normal" as const, label: t("normal") },
+    { value: "small" as const, label: t("compact") },
+  ];
+  const channelOptions = [
+    { value: "email" as const, label: t("email") },
+    { value: "telegram" as const, label: t("telegram") },
+  ];
   return (
     <>
       <Card className={s.stack}>
@@ -42,10 +53,10 @@ export function ButtonExamples({
           >
             {t(blocked ? "enable" : "disable")}
           </Button>
-          <Button classNames={linkStyles} onClick={() => setChannels(["email", "telegram"])}>
+          <Button classNames={linkStyles} onClick={() => setChannels(allChannels)}>
             {t("all")}
           </Button>
-          <Button size={size} variant="danger" onClick={() => setChannels([])}>
+          <Button size={size} variant="danger" onClick={() => setChannels(noChannels)}>
             {t("none")}
           </Button>
           <Button size={size} loading>
@@ -59,10 +70,7 @@ export function ButtonExamples({
           legend={t("size")}
           name="size"
           value={size}
-          options={[
-            { value: "normal", label: t("normal") },
-            { value: "small", label: t("compact") },
-          ]}
+          options={sizeOptions}
           onChange={setSize}
         />
         <CheckboxGroup
@@ -70,10 +78,7 @@ export function ButtonExamples({
           legend={t("channels")}
           value={channels}
           onChange={setChannels}
-          options={[
-            { value: "email", label: t("email") },
-            { value: "telegram", label: t("telegram") },
-          ]}
+          options={channelOptions}
         />
       </Card>
       <Dialog
@@ -83,12 +88,7 @@ export function ButtonExamples({
         onClose={() => onDialogChange(false)}
       >
         <p>
-          <Trans
-            t={t}
-            i18nKey="selected"
-            count={channels.length}
-            components={{ amount: <span /> }}
-          />
+          <Trans t={t} i18nKey="selected" count={channels.length} components={selectedParts} />
         </p>
         <Button icon={<Check />} onClick={() => onDialogChange(false)}>
           {t("done")}

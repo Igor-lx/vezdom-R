@@ -31,3 +31,10 @@ it("validates the country and language independently", () => {
   expect(parseLocale("constructor", "ru")).toBeNull();
   expect(parseLocale("montenegro", "toString")).toBeNull();
 });
+
+it("decodes the two locale segments only, preserving the original slug and URL state", () => {
+  const encoded = new URL("https://vezdom.com/%6Dontenegro/%72u/services/a%2Fb?from=x#code");
+  expect(localeFromUrl(encoded.pathname)).toEqual(defaultLocale);
+  expect(localize(encoded, { lang: "en" })).toBe("/montenegro/en/services/a%2Fb?from=x#code");
+  expect(localeFromUrl("/montenegro/%zz/partners")).toBeNull();
+});

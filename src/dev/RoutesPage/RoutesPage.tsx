@@ -8,7 +8,7 @@ import { pages, href, type PageId } from "@/shared/config/routes";
 import { services } from "@/shared/config/services";
 import { primaryAction } from "@/components/Header/model/navigation";
 import { useSession } from "@/entities/session";
-import { Link } from "@/shared/ui";
+import { Button, Link } from "@/shared/ui";
 
 export function RoutesPage({ classNames }: RoutesPageProps) {
   const locale = useSiteLocale();
@@ -20,6 +20,12 @@ export function RoutesPage({ classNames }: RoutesPageProps) {
   return (
     <>
       <PageTitle>{t("pages", { ns: "dev" })}</PageTitle>
+      {state.status === "loading" && <p role="status">{t("loading")}</p>}
+      {state.status === "error" && (
+        <div role="alert">
+          {t("error")} <Button onClick={state.retry}>{t("retry")}</Button>
+        </div>
+      )}
       <ul className={s.list}>
         {ids
           .filter((id) => id !== "service")

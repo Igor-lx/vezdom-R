@@ -7,18 +7,28 @@ import styles from "./Foundations.module.scss";
 
 const spaces = Array.from({ length: 8 }, (_, i) => `--space-${i + 1}`);
 const measures = ["--icon-sm", "--icon", "--control-sm", "--control"];
-const shapes = ["--radius-sm", "--radius", "--round", "--shadow", "--shadow-raised"];
+const shapes = ["--radius-sm", "--radius", "--round", "--shadow", "--shadow-raised"].map(
+  (name) => ({
+    name,
+    style: name.startsWith("--shadow")
+      ? { boxShadow: `var(${name})`, backgroundColor: "var(--surface)" }
+      : { borderRadius: `var(${name})` },
+  }),
+);
 
 export function Metrics({ values, classNames }: MetricsProps) {
   const { t } = useTranslation("dev");
   const s = useStyleMap(styles, classNames);
-  const measure = (name: string) => (
-    <div key={name} className={s.measure}>
-      <code>{name}</code>
-      <span style={{ width: `var(${name})` }} />
-      <code className={s.note}>{values[name]}</code>
-    </div>
-  );
+  const measure = (name: string) => {
+    const style = { width: `var(${name})` };
+    return (
+      <div key={name} className={s.measure}>
+        <code>{name}</code>
+        <span style={style} />
+        <code className={s.note}>{values[name]}</code>
+      </div>
+    );
+  };
   return (
     <section id="dimensions" className={s.section}>
       <h2>{t("dimensions")}</h2>
@@ -35,16 +45,9 @@ export function Metrics({ values, classNames }: MetricsProps) {
         <Card className={s.panel}>
           <h3>{t("shapes")}</h3>
           <div className={s.shapes}>
-            {shapes.map((name) => (
+            {shapes.map(({ name, style }) => (
               <div key={name}>
-                <span
-                  className={s.block}
-                  style={
-                    name.startsWith("--shadow")
-                      ? { boxShadow: `var(${name})`, backgroundColor: "var(--surface)" }
-                      : { borderRadius: `var(${name})` }
-                  }
-                />
+                <span className={s.block} style={style} />
                 <code>{name}</code>
                 <code className={s.note}>{values[name]}</code>
               </div>

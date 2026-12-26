@@ -9,8 +9,8 @@ export function NavLinks({ items, classNames, className, ...props }: NavLinksPro
   if (!items.length) return null;
   return (
     <ul {...props} className={clsx(s.root, className)}>
-      {items.map(({ label, className: linkClass, ...link }) => (
-        <li key={link.id ?? link.to} className={s.item}>
+      {items.map(({ label, itemKey, className: linkClass, ...link }) => (
+        <li key={itemKey ?? link.id ?? link.to} className={s.item}>
           <Link {...link} className={clsx(s.link, linkClass)}>
             {label}
           </Link>

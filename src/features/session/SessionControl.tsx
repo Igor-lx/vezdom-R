@@ -1,12 +1,45 @@
-import { startTransition, Suspense, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import { useSessionSelection } from "@/entities/session";
+import { pageIdentity } from "@/shared/config/locale";
+import { useIsomorphicLayoutEffect } from "@/shared/hooks";
+import styles from "./SessionControl.module.scss";
 import { AccessDialog } from "./AccessDialog";
-import { selectActiveSession } from "./model";
+import { selectActiveSession, sessionControls } from "./model";
 import { SessionActions } from "./SessionActions";
-import type { AccessMode, DialogMode, SessionControls, SessionControlProps } from "./types";
+import type {
+  AccessMode,
+  PageAccessProps,
+  DialogMode,
+  GuestControls,
+  SessionControlProps,
+} from "./types";
 import { useLogout } from "./useLogout";
 import { useSessionFocus } from "./useSessionFocus";
+
+// This scope mounts before the lazy form. Only an open/pending dialog observes navigation.
+function PageAccessDialog({ children, ...props }: PageAccessProps) {
+  const { t } = useTranslation();
+  const current = pageIdentity(useLocation().pathname);
+  const [origin] = useState(current);
+  const { onClose } = props;
+  useIsomorphicLayoutEffect(() => {
+    if (origin !== current) onClose();
+  }, [origin, current, onClose]);
+  if (origin !== current) return null;
+  return (
+    <Suspense
+      fallback={
+        <span role="status" className={styles.waiting}>
+          {t("loading")}
+        </span>
+      }
+    >
+      {children ? children(props) : <AccessDialog {...props} />}
+    </Suspense>
+  );
+}
 
 export function SessionControl({ classNames, children, onSignedOut }: SessionControlProps) {
   const { t } = useTranslation("terms");
@@ -18,54 +51,30 @@ export function SessionControl({ classNames, children, onSignedOut }: SessionCon
     mode !== null || state.status === "loading" || logout.isPending,
   );
 
-  let actions: SessionControls;
-  if (state.status === "loading") {
-    actions = { kind: "loading" };
-  } else if (state.status === "error") {
-    actions = {
-      kind: "error",
-      onRetry: () => {
-        requestFocus();
-        state.retry();
-      },
-    };
-  } else if (active) {
-    actions = {
-      kind: "signedIn",
-      name: active.name || t("auth.unnamed"),
-      pending: logout.isPending,
-      failed: logout.isError,
-      onSignOut: () => {
-        requestFocus();
-        logout.mutate(active.scope);
-      },
-    };
-  } else {
-    function open(mode: AccessMode) {
+  const close = useCallback(() => setMode(null), []);
+  const guest = useMemo<GuestControls>(() => {
+    function open(next: AccessMode) {
       requestFocus();
-      startTransition(() => setMode(mode));
+      setMode(next);
     }
-    actions = {
+    return {
       kind: "guest",
       onSignIn: () => open("signIn"),
       onRegister: () => open("register"),
     };
-  }
+  }, [requestFocus]);
 
-  // An old dialog must never reopen after logout or a failed session refresh.
+  const actions = sessionControls(state, guest, logout, requestFocus, t("auth.unnamed"));
   if (mode && actions.kind !== "guest") setMode(null);
 
   return (
     <>
       <SessionActions {...actions} actionRef={actionRef} classNames={classNames} />
-      {/* Only mount the native modal when its lazy form is ready. */}
-      <Suspense fallback={null}>
-        {mode && (
-          <AccessDialog mode={mode} onClose={() => setMode(null)} classNames={classNames}>
-            {children}
-          </AccessDialog>
-        )}
-      </Suspense>
+      {mode && (
+        <PageAccessDialog mode={mode} onClose={close} classNames={classNames}>
+          {children}
+        </PageAccessDialog>
+      )}
     </>
   );
 }

@@ -1,12 +1,13 @@
 @layer vezdom.site {
   .bar {
+    container-type: inline-size;
     --action-height: 36px; // Выбор языка и вход/выход
 
     // Ширина места под обе подписи. Текст начинается у левого края.
     --audience-min-width: 8.25em; // RU и по умолчанию
 
     // Отступы между соседними элементами, от края до края.
-    --gap-before-dot: clamp(2px, 1.2vw, 2px); // Переключатель → точка
+    --gap-before-dot: 2px; // Переключатель → точка
     --gap-after-dot: clamp(9px, 1.25vw, 63px); // Точка → первая ссылка
     --page-links-gap: clamp(var(--space-2), 2.5vw, var(--space-4)); // Между ссылками
 
@@ -127,6 +128,20 @@
       grid-column: 1 / -1;
       grid-row: 2;
       font-size: var(--nav-sm-size);
+    }
+  }
+  // At large text sizes, give actions their own row before they overflow.
+  @container (width < 19rem) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .navigation {
+      grid-row: 3;
+    }
+    .actions {
+      margin: 0;
+      justify-content: space-between;
+      flex-wrap: wrap;
     }
   }
 }

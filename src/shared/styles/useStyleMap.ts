@@ -6,3 +6,8 @@ import type { ClassNames } from "./types";
 export function useStyleMap(base: ClassNames<string>, overrides?: ClassNames<string>) {
   return useMemo(() => (overrides ? mergeStyleMaps(base, overrides) : base), [base, overrides]);
 }
+
+// A stable part map prevents unnecessary merges when its owner renders for another reason.
+export function useRootClass(root?: string) {
+  return useMemo(() => ({ root }), [root]);
+}

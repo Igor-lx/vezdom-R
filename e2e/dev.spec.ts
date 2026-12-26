@@ -562,3 +562,104 @@ test("a rejected logout keeps the current cabinet open until retry succeeds", as
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/dev");
 });
+
+test("lost creation response retries once per draft, reset clears even the same guest's input", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const send = window.fetch.bind(window);
+    let loseResponse = true;
+    window.fetch = async (input, init) => {
+      const response = await send(input, init);
+      if (loseResponse && String(input) === "/api/service-requests" && response.status === 201) {
+        loseResponse = false;
+        throw new TypeError("Simulated lost response");
+      }
+      return response;
+    };
+  });
+  await page.goto("/montenegro/ru/dev/mocks");
+  const field = page.getByLabel("Тестовая заявка");
+  await field.fill("Повторить отправку");
+  await clickButton(page, "Добавить");
+  await expect(page.locator("main [role=alert]")).toBeVisible();
+  await clickButton(page, "Добавить");
+  await expect(field).toHaveValue("");
+  await expect(page.locator("pre")).toContainText("LOCAL-1");
+  await expect(page.locator("pre")).not.toContainText("LOCAL-2");
+  await field.fill("Повторить отправку");
+  await clickButton(page, "Добавить");
+  await expect(page.locator("pre")).toContainText("LOCAL-2");
+  await field.fill("Черновик");
+  await clickButton(page, "Сценарии");
+  await clickButton(page, "Сбросить");
+  await clickButton(page, "Готово");
+  await expect(field).toHaveValue("");
+});
+
+test("a delayed logout cannot end a newer session", async ({ page }) => {
+  await page.addInitScript(() => {
+    const send = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      if (String(input) === "/api/portal/logout") {
+        await new Promise<void>((resolve) => {
+          window.addEventListener("releaseLogout", () => resolve(), { once: true });
+          document.documentElement.dataset.waiting = "true";
+        });
+      }
+      return send(input, init);
+    };
+  });
+  await page.goto("/montenegro/ru/dev/mocks");
+  await scenario(page, "Пользователь", "customer");
+  await clickButton(page, "Выйти");
+  await page.locator("html[data-waiting=true]").waitFor();
+  await scenario(page, "Пользователь", "provider");
+  const banner = page.getByRole("banner");
+  await expect(banner.getByText("Marko Jović")).toBeVisible();
+  const response = page.waitForResponse("**/api/portal/logout");
+  await page.evaluate(() => window.dispatchEvent(new Event("releaseLogout")));
+  expect((await response).status()).toBe(409);
+  await expect(banner.getByRole("button", { name: "Выйти" })).toBeEnabled();
+  await page.getByLabel("Источник").selectOption("session");
+  await expect(page.locator("pre")).toContainText("Marko Jović");
+});
+
+test("session preview exposes failures and recovers via retry", async ({ page }) => {
+  await page.addInitScript(() => {
+    const send = window.fetch.bind(window);
+    let fail = true;
+    window.addEventListener("restoreSession", () => {
+      fail = false;
+    });
+    window.fetch = async (input, init) => {
+      if (fail && String(input).startsWith("/api/cabinets?")) {
+        return new Response(null, { status: 503 });
+      }
+      return send(input, init);
+    };
+  });
+  await page.goto("/montenegro/ru/dev/mocks");
+  await page.getByRole("banner").getByRole("button", { name: "Повторить" }).waitFor();
+  await page.getByLabel("Источник").selectOption("session");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("alert")).toContainText("503");
+  await page.evaluate(() => window.dispatchEvent(new Event("restoreSession")));
+  await main.getByRole("button", { name: "Повторить" }).click();
+  await expect(main.locator("pre")).toContainText("authenticated");
+});
+
+test("keyboard language switch keeps the trigger focused and the development links mounted", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru/dev/mocks");
+  const links = page.getByRole("navigation", { name: "Разработка" }).getByRole("link");
+  await expect(links).toHaveCount(3);
+  const original = await links.elementHandles();
+  const trigger = page.getByRole("banner").getByRole("button").first();
+  await trigger.press("Enter");
+  await page.getByRole("banner").getByRole("link", { name: "English" }).press("Enter");
+  await expect(page).toHaveURL("/montenegro/en/dev/mocks");
+  await expect(trigger).toBeFocused();
+  for (const node of original) expect(await node.evaluate((link) => link.isConnected)).toBe(true);
+});

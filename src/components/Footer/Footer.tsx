@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
@@ -8,7 +9,7 @@ import { href } from "@/shared/config/routes";
 import { brand } from "@/shared/i18n/glossary";
 import { pageRules } from "@/shared/navigation/pageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
-import { useStyleMap } from "@/shared/styles";
+import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Link } from "@/shared/ui";
 import { ContactList } from "./ContactList";
 import { FooterLanguages } from "./FooterLanguages";
@@ -36,14 +37,20 @@ function RequestsLink({ classNames }: RequestsLinkProps) {
   );
 }
 
+const destinations = ["forCustomers", "forProviders", "rentals"] as const;
+
 export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef }: FooterProps) {
   const s = useStyleMap(styles, classNames);
+  const cookieClasses = useMemo(() => ({ trigger: s.item }), [s.item]);
+  const brandClasses = useRootClass(s.brand);
   const locale = useSiteLocale();
   const { t } = useTranslation();
-  const year = new Intl.DateTimeFormat("en", {
-    year: "numeric",
-    timeZone: countries[locale.country].timeZone,
-  }).format(new Date());
+  const [openedAt] = useState(Date.now);
+  const timeZone = countries[locale.country].timeZone;
+  const year = useMemo(
+    () => new Intl.DateTimeFormat("en", { year: "numeric", timeZone }).format(openedAt),
+    [timeZone, openedAt],
+  );
 
   return (
     <footer className={s.footer}>
@@ -51,7 +58,7 @@ export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef 
         <div className={s.sections}>
           <nav className={clsx(s.column, s.navigation)} aria-label={t("footerNavigation")}>
             <h2 className={s.title}>{t("footerNavigation")}</h2>
-            {(["forCustomers", "forProviders", "rentals"] as const).map((id) => (
+            {destinations.map((id) => (
               <Link key={id} to={href(id, locale)} className={s.item} end>
                 {t(id)}
               </Link>
@@ -63,7 +70,7 @@ export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef 
             <Link to={href("privacy", locale)} className={s.item} end>
               {t("privacy")}
             </Link>
-            <CookieSettings classNames={{ trigger: s.item }} />
+            <CookieSettings classNames={cookieClasses} />
           </div>
           <FooterLanguages lang={lang} classNames={classNames} />
           <div className={clsx(s.column, s.contactColumn)}>
@@ -77,7 +84,7 @@ export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef 
         </div>
         <div className={s.meta}>
           <div className={s.identity}>
-            <BrandLink focusTarget={homeLinkRef} background="dark" classNames={{ root: s.brand }} />
+            <BrandLink focusTarget={homeLinkRef} background="dark" classNames={brandClasses} />
             <small className={s.copyright}>
               © {brand}, {year}
             </small>

@@ -64,3 +64,20 @@ it("uses native fragments, routing, supplied events and genuine disabled links",
   await user.click(next);
   expect(next.getAttribute("aria-current")).toBe("page");
 });
+
+it("separates local item identity from HTML id for repeated navigation", () => {
+  const view = (to: string) => (
+    <>
+      <NavLinks items={[{ itemKey: "one", label: "One", to }]} />
+      <NavLinks items={[{ itemKey: "one", label: "Two", to, id: "second-menu-link" }]} />
+    </>
+  );
+  const { rerender, container } = render(view("#ru"));
+  const first = screen.getByText("One");
+  first.focus();
+  rerender(view("#en"));
+  expect(document.activeElement).toBe(first);
+  expect(first.getAttribute("href")).toBe("#en");
+  expect(container.querySelectorAll("[id]")).toHaveLength(1);
+  expect(screen.getByText("Two").id).toBe("second-menu-link");
+});

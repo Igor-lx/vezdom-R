@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import i18n from "i18next";
@@ -27,7 +27,13 @@ vi.mock(import("@/shared/config/countries"), async (importOriginal) => {
   };
 });
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.stubGlobal("scrollTo", vi.fn());
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 it("switches the country alone, including section links, translations and search URLs", async () => {
   await initI18n("ru");

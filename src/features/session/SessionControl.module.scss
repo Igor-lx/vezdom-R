@@ -7,6 +7,7 @@
     display: flex;
     align-items: center;
     min-width: 0;
+    max-width: 100%;
     gap: var(--session-gap);
     width: calc(var(--session-button-width) + var(--session-gap) + var(--session-label-width));
     &:lang(cnr) {
@@ -16,6 +17,12 @@
   .action,
   .register {
     min-height: var(--action-height, var(--control-sm));
+  }
+  @container (width < 19rem) {
+    .root {
+      width: auto;
+      flex-wrap: wrap;
+    }
   }
   .action {
     flex: none;
@@ -37,18 +44,26 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .waiting {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .option {
     display: grid;
     justify-items: start;
   }
-  .hint,
-  .description {
-    margin: 0;
+  .hint {
     color: var(--muted);
   }
   .description {
-    padding-inline-start: calc(var(--icon-sm) + var(--space-2));
-    font-size: var(--label-size);
+    text-align: start;
+    // Резервируем ровно столько строк, сколько занимает текущий перевод.
+    &[aria-hidden="true"] {
+      visibility: hidden;
+    }
   }
   @media (max-width: 650px) {
     .root {

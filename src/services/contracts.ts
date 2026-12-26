@@ -1,8 +1,10 @@
 import { z } from "zod";
 
+export const sessionRevisionSchema = z.object({ session_revision: z.int().nonnegative() });
 export const sessionSchema = z
   .object({
     authenticated: z.boolean(),
+    ...sessionRevisionSchema.partial().shape,
     auth_method: z.enum(["email", "telegram"]).nullish(),
     has_guest_history: z.boolean().optional(),
     display_name: z.string(),

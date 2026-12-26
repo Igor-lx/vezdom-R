@@ -5,10 +5,11 @@ import { href } from "@/shared/config/routes";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
 import { Button, Input, Link, linkStyles } from "@/shared/ui";
-import type { AccessFields, AccessMethodsProps } from "./types";
+import type { AccessFields, AccessMethodsProps, AccessStep } from "./types";
 import styles from "./AccessMethods.module.scss";
 
 export function AccessMethods({
+  afterSubmit,
   defaultEmail = "",
   codeHint,
   onTelegram,
@@ -18,7 +19,8 @@ export function AccessMethods({
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
   const locale = useSiteLocale();
-  const [enterCode, setEnterCode] = useState(false);
+  const [step, setStep] = useState<AccessStep>("email");
+  const enterCode = step === "code";
   const {
     register,
     handleSubmit,
@@ -28,8 +30,9 @@ export function AccessMethods({
   } = useForm<AccessFields>({ defaultValues: { email: defaultEmail, code: "" } });
 
   const submit = handleSubmit((fields) => {
-    if (!enterCode) setEnterCode(true);
-    else if (!onEmail(fields)) setError("code", { type: "validate" }, { shouldFocus: true });
+    if (!enterCode) setStep("code");
+    else if (!onEmail({ ...fields, code: fields.code.trim() }))
+      setError("code", { type: "validate" }, { shouldFocus: true });
   });
 
   return (
@@ -52,6 +55,7 @@ export function AccessMethods({
           <span className={s.divider}>{t("auth.or")}</span>
           <Input
             key="email"
+            autoFocus={step === "editEmail"}
             label={t("auth.email_label")}
             type="email"
             required
@@ -59,23 +63,23 @@ export function AccessMethods({
           />
         </>
       )}
-      <Button type="submit" variant={enterCode ? "primary" : "outline"}>
-        {t(enterCode ? "auth.continue" : "auth.send_code")}
-      </Button>
-      {enterCode && (
+      <Button type="submit">{t(enterCode ? "auth.sign_in" : "auth.email")}</Button>
+      {afterSubmit && <div className={s.afterSubmit}>{afterSubmit}</div>}
+      {enterCode ? (
         <Button
           classNames={linkStyles}
           onClick={() => {
             resetField("code");
-            setEnterCode(false);
+            setStep("editEmail");
           }}
         >
           {t("auth.change_email")}
         </Button>
+      ) : (
+        <Link to={href("privacy", locale)} target="_blank" className={s.link}>
+          {t("privacy", { ns: "translation" })}
+        </Link>
       )}
-      <Link to={href("privacy", locale)} target="_blank" className={s.link}>
-        {t("privacy", { ns: "translation" })}
-      </Link>
     </form>
   );
 }

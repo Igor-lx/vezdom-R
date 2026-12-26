@@ -11,10 +11,12 @@ export function Select({
   className,
   classNames,
   "aria-describedby": describedBy,
+  "aria-invalid": invalid,
   ...props
 }: SelectProps) {
+  const field = { label, error, hint, id, classNames, invalid, describedBy };
   return (
-    <Field {...{ label, error, hint, id, classNames, describedBy }}>
+    <Field {...field}>
       {(attributes, classes) => (
         <div className={classes.wrapper}>
           <select {...attributes} {...props} className={clsx(classes.control, className)} />

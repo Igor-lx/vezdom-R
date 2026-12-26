@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
@@ -30,6 +30,11 @@ vi.mock("@/components/Header/HeaderNav", { spy: true });
 vi.mock("@/components/PageCountry/PageCountry", { spy: true });
 vi.mock("@/features/privacy/CookieSettings", { spy: true });
 vi.mock("@/pages/ForCustomersPage/ForCustomersPage", { spy: true });
+
+beforeEach(() => {
+  // JSDOM has no scroll implementation. History positions are checked by Playwright.
+  vi.stubGlobal("scrollTo", vi.fn());
+});
 
 afterEach(() => {
   cleanup();

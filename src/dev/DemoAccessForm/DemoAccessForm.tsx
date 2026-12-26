@@ -1,39 +1,49 @@
 import { useTranslation } from "react-i18next";
 import { mapSession } from "@/entities/session";
+import { AccessDialog } from "@/features/session/AccessDialog";
 import { AccessMethods } from "@/features/session/AccessMethods";
 import type { AccessMethod } from "@/mocks/data/types";
-import { useScenario } from "@/mocks/useScenario";
+import { useDemoSignIn } from "@/mocks/useScenario";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
-import { useStyleMap } from "@/shared/styles";
 import { registerDevTranslations } from "../i18n";
-import type { DemoAccessFormProps } from "./types";
-import styles from "./DemoAccessForm.module.scss";
+import type { DemoAccessDialogProps, DemoAccessFormProps } from "./types";
 
 registerDevTranslations();
 const demoCode = "123456";
 
-export default function DemoAccessForm({ intent, onConfirmed, classNames }: DemoAccessFormProps) {
+export default function DemoAccessDialog({ onConfirmed, ...frame }: DemoAccessDialogProps) {
+  return (
+    <AccessDialog {...frame}>
+      {(intent, afterSubmit) => (
+        <DemoAccessForm
+          intent={intent}
+          afterSubmit={afterSubmit}
+          onConfirmed={(session) => onConfirmed(intent, session)}
+        />
+      )}
+    </AccessDialog>
+  );
+}
+
+function DemoAccessForm({ intent, afterSubmit, onConfirmed, classNames }: DemoAccessFormProps) {
   const { t } = useTranslation("dev");
-  const s = useStyleMap(styles, classNames);
   const locale = useSiteLocale();
-  const { signIn } = useScenario();
+  const signIn = useDemoSignIn();
   function confirm(method: AccessMethod) {
     onConfirmed(mapSession(signIn(method, intent, locale)));
   }
   return (
-    <>
-      <p className={s.note}>{t("demoAccess")}</p>
-      <AccessMethods
-        classNames={classNames}
-        defaultEmail="demo@example.com"
-        codeHint={t("demoCode", { code: demoCode })}
-        onTelegram={() => confirm("telegram")}
-        onEmail={({ code }) => {
-          if (code !== demoCode) return false;
-          confirm("email");
-          return true;
-        }}
-      />
-    </>
+    <AccessMethods
+      afterSubmit={afterSubmit}
+      classNames={classNames}
+      defaultEmail="demo@example.com"
+      codeHint={t("demoCode", { code: demoCode })}
+      onTelegram={() => confirm("telegram")}
+      onEmail={({ code }) => {
+        if (code !== demoCode) return false;
+        confirm("email");
+        return true;
+      }}
+    />
   );
 }

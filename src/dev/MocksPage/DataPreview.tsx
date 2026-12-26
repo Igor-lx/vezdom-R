@@ -20,7 +20,10 @@ export function DataPreview({ classNames }: DataPreviewProps) {
       <Select
         label={t("source")}
         value={source}
-        onChange={(e) => setSource(e.target.value as Source)}
+        onChange={(e) => {
+          const selected = sources.find((key) => key === e.target.value);
+          if (selected) setSource(selected);
+        }}
       >
         {sources.map((k) => (
           <option key={k} value={k}>
@@ -30,7 +33,8 @@ export function DataPreview({ classNames }: DataPreviewProps) {
       </Select>
       {source === "requests" && (
         <AddRequest
-          key={scenario.profile}
+          key={scenario.revision}
+          revision={scenario.revision}
           disabled={scenario.mode === "empty" || scenario.mode === "many"}
         />
       )}

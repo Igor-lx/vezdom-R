@@ -1,5 +1,5 @@
 import type { AddRequestProps, RequestFields } from "./types";
-import { sessionKey } from "@/entities/session";
+import { refreshRequestHistory } from "@/services/sessionCache";
 import { useCountryPlaceholders } from "@/features/location/useCountryPlaceholders";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { demoCities } from "../cities";
@@ -11,7 +11,7 @@ import { Button, Input } from "@/shared/ui";
 import { api } from "@/services/api";
 import styles from "./MocksPage.module.scss";
 
-export function AddRequest({ disabled, classNames }: AddRequestProps) {
+export function AddRequest({ revision, disabled, classNames }: AddRequestProps) {
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const { country, lang } = useSiteLocale();
@@ -19,23 +19,34 @@ export function AddRequest({ disabled, classNames }: AddRequestProps) {
   const client = useQueryClient();
   const { register, handleSubmit, reset } = useForm<RequestFields>();
   const mutation = useMutation({
-    mutationFn: ({ message, city }: RequestFields) =>
-      api.createRequest({
-        message: message.trim(),
-        language: lang,
-        category: "home",
-        city: city.trim() || demoCities[country][0],
-        request_key: crypto.randomUUID(),
-      }),
+    mutationFn: api.createRequest,
     onSuccess: () => {
       reset();
-      client.removeQueries({ queryKey: sessionKey, type: "inactive" });
-      void client.invalidateQueries({ queryKey: sessionKey });
-      void client.invalidateQueries({ queryKey: ["data", "requests"] });
+      refreshRequestHistory(client);
     },
   });
+  const submit = handleSubmit((fields) => {
+    if (disabled || mutation.isPending) return;
+    const message = fields.message.trim();
+    const city = fields.city.trim() || demoCities[country][0];
+    const previous = mutation.isError && mutation.variables;
+    // Keep the entire normalized draft on an uncertain retry, even after a language switch.
+    if (previous && previous.message === message && previous.city === city) {
+      mutation.mutate(previous);
+      return;
+    }
+    const request = {
+      message,
+      city,
+      language: lang,
+      category: "home",
+      session_revision: revision,
+      request_key: crypto.randomUUID(),
+    };
+    mutation.mutate(request);
+  });
   return (
-    <form className={s.form} onSubmit={handleSubmit((fields) => mutation.mutate(fields))}>
+    <form className={s.form} onSubmit={submit}>
       <Input
         label={t("testRequest")}
         placeholder={t("sampleRequest")}

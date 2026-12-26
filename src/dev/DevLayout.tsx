@@ -15,16 +15,15 @@ export function DevLayout({ classNames }: DevLayoutProps) {
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
   const root = siteRoot(useSiteLocale());
+  const links = [
+    { itemKey: "pages", to: `${root}/dev`, label: t("pages"), end: true },
+    { itemKey: "ui", to: `${root}/dev/ui`, label: t("ui") },
+    { itemKey: "mocks", to: `${root}/dev/mocks`, label: t("mocks") },
+  ];
   return (
     <section className={s.tools}>
       <nav className={s.links} aria-label={t("development")}>
-        <NavLinks
-          items={[
-            { to: `${root}/dev`, label: t("pages"), end: true },
-            { to: `${root}/dev/ui`, label: t("ui") },
-            { to: `${root}/dev/mocks`, label: t("mocks") },
-          ]}
-        />
+        <NavLinks items={links} />
       </nav>
       <Outlet />
     </section>

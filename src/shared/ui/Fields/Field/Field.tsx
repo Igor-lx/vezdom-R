@@ -3,7 +3,16 @@ import { useStyleMap } from "@/shared/styles";
 import type { FrameProps } from "./types";
 import styles from "./Field.module.scss";
 
-export function Field({ id, label, error, hint, classNames, children, describedBy }: FrameProps) {
+export function Field({
+  id,
+  label,
+  error,
+  hint,
+  classNames,
+  children,
+  invalid,
+  describedBy,
+}: FrameProps) {
   const uid = useId();
   const controlId = id ?? uid;
   const classes = useStyleMap(styles, classNames);
@@ -16,7 +25,11 @@ export function Field({ id, label, error, hint, classNames, children, describedB
         {label}
       </label>
       {children(
-        { id: controlId, "aria-invalid": Boolean(error), "aria-describedby": description },
+        {
+          id: controlId,
+          "aria-invalid": Boolean(error) || (invalid ?? false),
+          "aria-describedby": description,
+        },
         classes,
       )}
       {Boolean(message) && (

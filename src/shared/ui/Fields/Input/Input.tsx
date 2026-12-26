@@ -10,10 +10,12 @@ export function Input({
   className,
   classNames,
   "aria-describedby": describedBy,
+  "aria-invalid": invalid,
   ...props
 }: InputProps) {
+  const field = { label, error, hint, id, classNames, invalid, describedBy };
   return (
-    <Field {...{ label, error, hint, id, classNames, describedBy }}>
+    <Field {...field}>
       {(attributes, classes) => (
         <input {...attributes} {...props} className={clsx(classes.control, className)} />
       )}

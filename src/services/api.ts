@@ -15,9 +15,12 @@ export { ApiError } from "./http";
 export const api = {
   session: ({ lang, country }: SiteLocale, signal?: AbortSignal) =>
     request("cabinets?version=2&lang=" + lang + "&country=" + country, sessionSchema, signal),
-  logout: () => request("portal/logout", logoutSchema, undefined, {}),
-  logoutCompany: () => request("rentals/logout", logoutSchema, undefined, {}),
-  logoutManager: () => request("workflow/admin/logout", logoutSchema, undefined, {}),
+  logout: (revision?: number) =>
+    request("portal/logout", logoutSchema, undefined, { session_revision: revision }),
+  logoutCompany: (revision?: number) =>
+    request("rentals/logout", logoutSchema, undefined, { session_revision: revision }),
+  logoutManager: (revision?: number) =>
+    request("workflow/admin/logout", logoutSchema, undefined, { session_revision: revision }),
   requests: (signal?: AbortSignal) => request("portal/requests", requestsSchema, signal),
   createRequest: (body: CreateRequest) =>
     request("service-requests", createdRequestSchema, undefined, body),

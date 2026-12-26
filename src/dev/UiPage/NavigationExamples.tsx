@@ -13,6 +13,18 @@ export const NavigationExamples = memo(function NavigationExamples({
   const locale = useSiteLocale();
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
+  const panels = [
+    {
+      id: "request",
+      label: t("how"),
+      content: t("instructions"),
+    },
+    {
+      id: "status",
+      label: t("status"),
+      content: <Link to={href("customer", locale)}>{t("openRequests")}</Link>,
+    },
+  ];
   return (
     <Card className={s.stack}>
       <h3>{t("links")}</h3>
@@ -41,20 +53,7 @@ export const NavigationExamples = memo(function NavigationExamples({
         <Radio name="date" label={t("unavailableChoice")} disabled />
       </div>
       <h3>{t("accordion")}</h3>
-      <Accordion
-        items={[
-          {
-            id: "request",
-            label: t("how"),
-            content: t("instructions"),
-          },
-          {
-            id: "status",
-            label: t("status"),
-            content: <Link to={href("customer", locale)}>{t("openRequests")}</Link>,
-          },
-        ]}
-      />
+      <Accordion items={panels} />
     </Card>
   );
 });

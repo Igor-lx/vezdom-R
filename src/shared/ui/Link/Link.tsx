@@ -1,12 +1,43 @@
-import type { LinkProps } from "./types";
-import { NavLink } from "react-router-dom";
+import type { MouseEvent } from "react";
+import type { AnchorProps, LinkProps } from "./types";
+import {
+  useHref,
+  useInRouterContext,
+  useLinkClickHandler,
+  useMatch,
+  useResolvedPath,
+} from "react-router-dom";
 import clsx from "clsx";
 import { useActionStyles } from "../actionStyles/useActionStyles";
 import { linkStyles } from "./styles";
 
-export function Link({
+export function Link({ end, preventScrollReset, ...props }: LinkProps) {
+  const inRouter = useInRouterContext();
+  const native =
+    /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(props.to) ||
+    (props.download != null && props.download !== false) ||
+    props.target === "_blank";
+  if (!inRouter || native) return <Anchor {...props} />;
+  return <RouterAnchor end={end} preventScrollReset={preventScrollReset} {...props} />;
+}
+
+// Keep the same anchor and ref when a routed link temporarily loses its destination.
+function RouterAnchor({ end = false, preventScrollReset, ...props }: LinkProps) {
+  const { to, target, onClick } = props;
+  const href = useHref(to);
+  const path = useResolvedPath(to).pathname;
+  const active = Boolean(useMatch({ path, end: end || path === "/" }));
+  const follow = useLinkClickHandler<HTMLAnchorElement>(to, { target, preventScrollReset });
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    onClick?.(event);
+    if (!event.defaultPrevented) follow(event);
+  }
+  return <Anchor {...props} to={href} active={active} onClick={handleClick} />;
+}
+
+function Anchor({
   to,
-  end,
+  active,
   activeClassName,
   disabled = false,
   className,
@@ -14,49 +45,39 @@ export function Link({
   target,
   rel,
   onClick,
+  role,
+  tabIndex,
+  "aria-current": current,
   ...props
-}: LinkProps) {
+}: AnchorProps) {
   const classes = useActionStyles(linkStyles, classNames);
-  const base = clsx(classes.appearance, classes.root, className);
-  if (disabled) {
-    return (
-      <a
-        {...props}
-        className={clsx(base, classes.disabled)}
-        role="link"
-        aria-disabled="true"
-        tabIndex={-1}
-        onClick={(event) => event.preventDefault()}
-      />
-    );
-  }
-  const native =
-    /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(to) ||
-    (props.download != null && props.download !== false) ||
-    target === "_blank";
-  if (native) {
-    return (
-      <a
-        {...props}
-        className={base}
-        href={to}
-        onClick={onClick}
-        target={target}
-        rel={rel ?? (target === "_blank" ? "noopener noreferrer" : undefined)}
-      />
-    );
-  }
+  const selected = active && !disabled;
+  const ariaCurrent = active ? (current ?? "page") : current;
   return (
-    <NavLink
+    <a
       {...props}
-      to={to}
-      onClick={onClick}
-      end={end}
-      target={target}
-      rel={rel}
-      className={({ isActive }) =>
-        clsx(base, isActive && classes.active, isActive && activeClassName)
+      href={disabled ? undefined : to}
+      role={disabled ? "link" : role}
+      aria-disabled={disabled || props["aria-disabled"]}
+      aria-current={active === false || disabled ? undefined : ariaCurrent}
+      tabIndex={disabled ? -1 : tabIndex}
+      target={disabled ? undefined : target}
+      rel={
+        disabled ? undefined : (rel ?? (target === "_blank" ? "noopener noreferrer" : undefined))
       }
+      className={clsx(
+        classes.appearance,
+        classes.root,
+        selected && classes.active,
+        selected && activeClassName,
+        disabled && classes.disabled,
+        className,
+      )}
+      onClick={disabled ? preventClick : onClick}
     />
   );
+}
+
+function preventClick(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault();
 }

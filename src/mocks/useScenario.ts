@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { changeIdentity, dataKey, dataKeys, identityLocale } from "@/services/sessionCache";
 import { store } from "./store";
 import { sessionSchema } from "@/services/contracts";
 import type { RegistrationIntent } from "@/services/types";
@@ -12,13 +13,23 @@ export function useScenario() {
   function change(patch?: ScenarioPatch) {
     if (patch) store.update(patch);
     else store.reset();
-    void cache.resetQueries(patch && !patch.profile ? { queryKey: ["data"] } : {});
+    if (patch && !patch.profile) {
+      void cache.resetQueries({ queryKey: dataKey });
+    } else {
+      void changeIdentity(cache);
+      if (!patch) void cache.resetQueries({ queryKey: dataKeys.companies });
+    }
   }
-  function signIn(method: AccessMethod, intent: RegistrationIntent, locale: SiteLocale) {
+  return { scenario, change };
+}
+
+export function useDemoSignIn() {
+  const cache = useQueryClient();
+  return function signIn(method: AccessMethod, intent: RegistrationIntent, locale: SiteLocale) {
     store.signIn(method, intent);
-    const confirmed = sessionSchema.parse(store.session(locale));
-    void cache.resetQueries();
+    const market = identityLocale(locale);
+    const confirmed = sessionSchema.parse(store.session(market));
+    void changeIdentity(cache, { locale: market, session: confirmed });
     return confirmed;
-  }
-  return { scenario, change, signIn };
+  };
 }

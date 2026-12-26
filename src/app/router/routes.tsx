@@ -29,7 +29,8 @@ import { devRoutes, createExampleRoute } from "@/dev/routes";
 
 function HomeRedirect() {
   const { search, hash } = useLocation();
-  return <Navigate to={{ pathname: href("forCustomers", defaultLocale), search, hash }} replace />;
+  const home = { pathname: href("forCustomers", defaultLocale), search, hash };
+  return <Navigate to={home} replace />;
 }
 
 function pageRoute(id: PageId, Component: ComponentType<PageProps>): RouteObject {

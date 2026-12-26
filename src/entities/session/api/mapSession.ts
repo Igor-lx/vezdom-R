@@ -14,6 +14,7 @@ export const guestSession: Session = {
 export function mapSession(data: SessionResponse): Session {
   const common = {
     displayName: data.display_name.trim(),
+    revision: data.session_revision,
     company: data.company,
     manager: data.admin,
   };

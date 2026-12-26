@@ -1,13 +1,19 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
-import { useStyleMap } from "@/shared/styles";
+import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Card, DotSeparator, linkStyles } from "@/shared/ui";
 import type { PaletteProps, SwatchProps } from "./types";
 import { formatTokens } from "./formatTokens";
 import styles from "./Foundations.module.scss";
 
 const tokenSource = "src/shared/styles/tokens.scss";
+const tones = ["light", "dark"] as const;
+const groups = ["backgrounds", "interactions"] as const;
+const feedback = (["success", "warning", "error"] as const).map((kind) => ({
+  kind,
+  style: { color: `var(--${kind})`, backgroundColor: `var(--${kind}-bg)` },
+}));
 const surfaces = [
   { role: "primaryColor", light: "--primary", dark: "--on-dark" },
   { role: "secondaryColor", light: "--secondary", dark: "--accent" },
@@ -42,9 +48,10 @@ const colours = {
 
 function Swatch({ name, values, classNames }: SwatchProps) {
   const s = useStyleMap(styles, classNames);
+  const swatch = { backgroundColor: `var(${name})` };
   return (
     <div className={s.swatch}>
-      <span className={s.colour} style={{ backgroundColor: `var(${name})` }} />
+      <span className={s.colour} style={swatch} />
       <div>
         <code>{name}</code>
         <code className={s.note}>{values[name]}</code>
@@ -56,6 +63,7 @@ function Swatch({ name, values, classNames }: SwatchProps) {
 export function Palette({ values, classNames }: PaletteProps) {
   const { t } = useTranslation("dev");
   const s = useStyleMap(styles, classNames);
+  const brandClasses = useRootClass(s.brand);
   return (
     <section id="palette" className={s.section}>
       <div className={s.row}>
@@ -65,11 +73,11 @@ export function Palette({ values, classNames }: PaletteProps) {
         </span>
       </div>
       <div className={s.pair}>
-        {(["light", "dark"] as const).map((tone) => (
+        {tones.map((tone) => (
           <Card key={tone} className={clsx(s.panel, tone === "dark" && s.dark)}>
             <div className={s.row}>
               <h3>{t(tone === "dark" ? "darkSurface" : "lightSurface")}</h3>
-              <BrandLink background={tone} classNames={{ root: s.brand }} />
+              <BrandLink background={tone} classNames={brandClasses} />
             </div>
             <div className={s.surface}>
               {surfaces.map(({ role, [tone]: name }) => (
@@ -100,7 +108,7 @@ export function ColourDetails({ values, classNames }: PaletteProps) {
     <section id="colours" className={s.section}>
       <h2>{t("colourDetails")}</h2>
       <Card className={s.panel}>
-        {(["backgrounds", "interactions"] as const).map((section) => (
+        {groups.map((section) => (
           <div className={s.sample} key={section}>
             <h3>{t(section)}</h3>
             <div className={s.tokens}>
@@ -113,11 +121,8 @@ export function ColourDetails({ values, classNames }: PaletteProps) {
         <div className={s.sample}>
           <h3>{t("feedback")}</h3>
           <div className={s.messages}>
-            {(["success", "warning", "error"] as const).map((kind) => (
-              <div
-                key={kind}
-                style={{ color: `var(--${kind})`, backgroundColor: `var(--${kind}-bg)` }}
-              >
+            {feedback.map(({ kind, style }) => (
+              <div key={kind} style={style}>
                 <strong>{t(`${kind}Sample`)}</strong>
                 <code>{formatTokens(values, `--${kind}`)}</code>
                 <code>{formatTokens(values, `--${kind}-bg`)}</code>

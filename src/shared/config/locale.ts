@@ -23,9 +23,26 @@ export function parseLocale(country: unknown, lang: unknown): ResolvedLocale {
   return isCountry(country) && isLanguage(lang) ? { country, lang } : null;
 }
 
+// Only decode the prefix. Keep the rest of the address (including %2F) intact.
+function splitAddress(pathname: string) {
+  const [, country, lang, ...rest] = pathname.split("/");
+  if (!country || !lang) return null;
+  try {
+    const locale = parseLocale(decodeURIComponent(country), decodeURIComponent(lang));
+    return locale && { locale, suffix: rest.length ? "/" + rest.join("/") : "" };
+  } catch (error) {
+    if (error instanceof URIError) return null;
+    throw error;
+  }
+}
+
 export function localeFromUrl(pathname: string) {
-  const [, country, lang] = pathname.split("/");
-  return parseLocale(country, lang);
+  return splitAddress(pathname)?.locale ?? null;
+}
+
+export function pageIdentity(pathname: string) {
+  const address = splitAddress(pathname);
+  return address ? address.locale.country + address.suffix : pathname;
 }
 
 export function siteRoot({ country, lang }: SiteLocale) {
@@ -34,7 +51,7 @@ export function siteRoot({ country, lang }: SiteLocale) {
 
 // Both menus change only the requested segment, keeping path parameters and URL state intact.
 export function localize(url: LocalizableLocation, change: LocaleChange) {
-  const current = localeFromUrl(url.pathname);
-  const suffix = current ? url.pathname.slice(siteRoot(current).length) : "";
-  return siteRoot({ ...(current ?? defaultLocale), ...change }) + suffix + url.search + url.hash;
+  const address = splitAddress(url.pathname);
+  const target = siteRoot({ ...(address?.locale ?? defaultLocale), ...change });
+  return target + (address?.suffix ?? "") + url.search + url.hash;
 }

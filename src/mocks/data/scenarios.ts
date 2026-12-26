@@ -31,6 +31,18 @@ const names: ProfileNames = {
   company: "Demo Rent",
   admin: "Елена Орлова",
 };
+function profileStatus(profile: Profile): SessionResponse["provider_state"] {
+  switch (profile) {
+    case "pending":
+    case "suspended":
+      return profile;
+    case "provider":
+    case "multi":
+      return "approved";
+    default:
+      return null;
+  }
+}
 export function sessionFor(
   profile: Profile,
   locale: SiteLocale,
@@ -54,12 +66,7 @@ export function sessionFor(
     auth_method: signedIn ? method : null,
     has_guest_history: hasGuestHistory,
     display_name: names[profile],
-    provider_state:
-      provider && profile !== "incomplete"
-        ? profile === "pending" || profile === "suspended"
-          ? profile
-          : "approved"
-        : null,
+    provider_state: profileStatus(profile),
     roles: Object.keys(destinations) as SessionResponse["roles"],
     destinations,
   };
@@ -68,7 +75,7 @@ export function isPersonal(profile: Profile): profile is PersonalProfile {
   return personalProfiles.some((personal) => personal === profile);
 }
 export const responseModes = ["normal", "empty", "many", "error", "forbidden", "offline"] as const;
-export const initial: Scenario = { profile: "guest", mode: "normal", delay: 150 };
+export const initial: Scenario = { revision: 0, profile: "guest", mode: "normal", delay: 150 };
 export const companies = [
   { id: "demo-rent", name: "Demo Rent", city: "Budva" },
   { id: "test-cars", name: "Test Cars", city: "Kotor" },

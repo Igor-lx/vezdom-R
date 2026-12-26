@@ -6,5 +6,5 @@ export {
   sessionKey,
 } from "./model/useSession";
 export { canAccess, hasProviderRole, selectCabinets, selectLogoutScope } from "./model/selectors";
-export type { Session, SessionState, Cabinet, LogoutScope } from "./model/types";
+export type { Session, SessionSelection, SessionState, Cabinet, LogoutScope } from "./model/types";
 export { mapSession } from "./api/mapSession";

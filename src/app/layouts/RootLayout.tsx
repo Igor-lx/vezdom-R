@@ -1,12 +1,15 @@
 import type { RootLayoutProps, SiteLayoutProps } from "./types";
-import { useStyleMap } from "@/shared/styles";
+import { useRootClass, useStyleMap } from "@/shared/styles";
 import { lazy, memo, useMemo, useRef } from "react";
+import { PageNavigation } from "./PageNavigation";
 import { PageOutlet } from "./PageOutlet";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
+import { AccessDialog } from "@/features/session/AccessDialog";
+import type { DialogFrame } from "@/features/session/types";
 import { SessionControl } from "@/features/session/SessionControl";
 import { accessDestination } from "@/features/session/model";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
@@ -19,8 +22,14 @@ import { Link } from "@/shared/ui";
 import { PublicPageLinks } from "./PublicPageLinks";
 import styles from "./RootLayout.module.scss";
 
-const DemoAccessForm = __DEV_TOOLS__
-  ? lazy(() => import("@/dev/DemoAccessForm/DemoAccessForm"))
+function AccessLoadError(frame: DialogFrame) {
+  return <AccessDialog {...frame} loadFailed />;
+}
+
+const DemoAccessDialog = __DEV_TOOLS__
+  ? lazy(() =>
+      import("@/dev/DemoAccessForm/DemoAccessForm").catch(() => ({ default: AccessLoadError })),
+    )
   : null;
 
 export function RootLayout({ classNames }: RootLayoutProps) {
@@ -42,11 +51,11 @@ function HeaderSession() {
       : undefined;
     return (
       <SessionControl onSignedOut={onSignedOut}>
-        {DemoAccessForm
-          ? (intent) => (
-              <DemoAccessForm
-                intent={intent}
-                onConfirmed={(session) => {
+        {DemoAccessDialog
+          ? (frame) => (
+              <DemoAccessDialog
+                {...frame}
+                onConfirmed={(intent, session) => {
                   const target = accessDestination(intent, session);
                   if (target && !onProfile) void navigate(href(target, locale));
                 }}
@@ -61,9 +70,11 @@ function HeaderSession() {
 // The provider value only changes when the country or language changes.
 const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutProps) {
   const current = locale ?? defaultLocale;
+  const main = useRef<HTMLElement>(null);
   const homeLinkRef = useRef<HTMLAnchorElement>(null);
   const { lang } = current;
   const s = useStyleMap(styles, classNames);
+  const countryClasses = useRootClass(s.country);
   const { i18n, t } = useTranslation();
 
   useIsomorphicLayoutEffect(() => {
@@ -77,9 +88,12 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
       <div className={s.layout}>
         <div>
           <Header homeLinkRef={homeLinkRef} session={<HeaderSession />} />
-          <PageCountry classNames={{ root: s.country }} />
+          <PageCountry classNames={countryClasses} />
         </div>
-        <main className={s.main}>{locale ? <PageOutlet /> : <NotFoundPage />}</main>
+        <PageNavigation main={main} />
+        <main ref={main} tabIndex={-1} className={s.main}>
+          {locale ? <PageOutlet /> : <NotFoundPage />}
+        </main>
         <Footer lang={lang} homeLinkRef={homeLinkRef}>
           {__DEV_TOOLS__ && <Link to={siteRoot(current) + "/dev/ui"}>{t("uiLink")}</Link>}
         </Footer>

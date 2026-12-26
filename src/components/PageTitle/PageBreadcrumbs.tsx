@@ -6,10 +6,11 @@ import type { PageBreadcrumbsProps } from "./types";
 export function PageBreadcrumbs({ current, classNames }: PageBreadcrumbsProps) {
   const { t } = useTranslation();
   const home = useSectionHome();
+  const ancestors = [{ id: "home", to: home, label: t("home", { ns: "terms" }) }];
   return (
     <Breadcrumbs
       aria-label={t("breadcrumbs")}
-      ancestors={[{ id: "home", to: home, label: t("home", { ns: "terms" }) }]}
+      ancestors={ancestors}
       current={current}
       classNames={classNames}
     />

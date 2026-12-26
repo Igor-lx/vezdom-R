@@ -1,8 +1,24 @@
 @layer vezdom.site {
   .form {
+    // Полные отступы сверху. Можно указать токен или своё значение в px.
+    --telegram-divider-gap: calc(var(--space-4) + var(--space-1)); // Telegram → ИЛИ
+    --after-submit-gap: var(--space-4); // Кнопка подтверждения → пояснение
+    --privacy-gap: var(--space-4); // Последняя строка формы → Конфиденциальность
+
     display: grid;
-    gap: var(--space-3);
     min-width: 0;
+    > * + * {
+      margin-block-start: var(--space-3);
+    }
+    > .divider {
+      margin-block-start: var(--telegram-divider-gap);
+    }
+    > .afterSubmit {
+      margin-block-start: var(--after-submit-gap);
+    }
+    > .link {
+      margin-block-start: var(--privacy-gap);
+    }
   }
   .divider,
   .link {

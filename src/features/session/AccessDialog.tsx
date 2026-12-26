@@ -1,22 +1,34 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useStyleMap } from "@/shared/styles";
+import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Checkbox, Dialog } from "@/shared/ui";
 import type { AccessDialogProps } from "./types";
 import styles from "./SessionControl.module.scss";
 
-export function AccessDialog({ mode, onClose, classNames, children }: AccessDialogProps) {
+export function AccessDialog({
+  mode,
+  onClose,
+  classNames,
+  children,
+  loadFailed,
+}: AccessDialogProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
+  const dialogClasses = useRootClass(s.dialog);
   const registering = mode === "register";
   const [asProvider, setAsProvider] = useState(false);
   const descriptionId = useId();
+  const providerHint = registering && (
+    <p id={descriptionId} className={s.description} aria-hidden={!asProvider}>
+      {t("auth.provider_next")}
+    </p>
+  );
   return (
     <Dialog
       open
       title={t(registering ? "auth.register" : "auth.sign_in_title")}
       closeLabel={t("close", { ns: "translation" })}
-      classNames={{ root: s.dialog }}
+      classNames={dialogClasses}
       onClose={onClose}
     >
       {children ? (
@@ -30,17 +42,14 @@ export function AccessDialog({ mode, onClose, classNames, children }: AccessDial
                 onChange={(event) => setAsProvider(event.currentTarget.checked)}
                 aria-describedby={asProvider ? descriptionId : undefined}
               />
-              {asProvider && (
-                <p id={descriptionId} className={s.description}>
-                  {t("auth.provider_next")}
-                </p>
-              )}
             </div>
           )}
-          {children(registering && asProvider ? "provider" : "customer")}
+          {children(registering && asProvider ? "provider" : "customer", providerHint)}
         </>
       ) : (
-        <p role="status">{t("auth.unavailable")}</p>
+        <p role={loadFailed ? "alert" : "status"}>
+          {t(loadFailed ? "auth.load_failed" : "auth.unavailable")}
+        </p>
       )}
     </Dialog>
   );
