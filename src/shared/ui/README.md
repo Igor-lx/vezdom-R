@@ -23,6 +23,7 @@
 | `Breadcrumbs`                 | `ancestors`, `current`, `aria-label`, необязательный `separator`                           | `root`, `list`, `item`, `link`, `separator`, `current` |
 | `NavLinks`                    | `items` с подписями и параметрами `Link`, необязательный `separator`, атрибуты списка      | `root`, `item`, `link`, `separator`                    |
 | `Separator`                   | `variant` со значением `dot` (по умолчанию) или `line`                                     | `root`, `dot`, `line`                                  |
+| `StatusIndicator`             | Текст статуса через `children` и цвет через `tone`                                         | `root`, `light`, `success`, `warning`, `error`         |
 | `LabeledDivider`              | Текст между двумя линиями через `children`, атрибуты `span`                                | `root`                                                 |
 | `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`, `press`              |
 | `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children` | `root`, `label`, `control`, `hint`, `error`            |
@@ -31,7 +32,7 @@
 | `Card`                        | `children`, атрибуты и события контейнера                                                  | `root`                                                 |
 | `Dropdown`                    | `label`, `children`, `onOpenChange(open)`, действия дочерних элементов                     | `classNames` и `triggerClassNames` для кнопки          |
 | `Accordion`                   | `items`, `multiple`, `onItemToggle(id, open)`                                              | `classNames` для разделов и содержимого                |
-| `Dialog`                      | `title`, `children`, `closeLabel`, `open`, `onClose`                                       | `classNames` и `closeClassNames` для кнопки            |
+| `Dialog`                      | `title`, необязательные `children`, `closeLabel`, `open`, `onClose`                        | `classNames` и `closeClassNames` для кнопки            |
 
 ## Подключение
 

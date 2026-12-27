@@ -54,9 +54,7 @@ export type AccessDialogProps = DialogFrame & {
 };
 type AccessRenderer = { children?: (props: DialogFrame) => ReactNode };
 export type PageAccessProps = DialogFrame & AccessRenderer;
-export type SessionControlProps = SessionStyles &
-  DialogStyles &
-  AccessRenderer & { onSignedOut?: () => void };
+export type SessionControlProps = SessionStyles & DialogStyles & AccessRenderer;
 
 export type AccessStep = "email" | "code" | "editEmail";
 export type AccessFields = { email: string; code: string };

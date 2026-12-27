@@ -41,11 +41,11 @@ function PageAccessDialog({ children, ...props }: PageAccessProps) {
   );
 }
 
-export function SessionControl({ classNames, children, onSignedOut }: SessionControlProps) {
+export function SessionControl({ classNames, children }: SessionControlProps) {
   const { t } = useTranslation("terms");
   const state = useSessionSelection(selectActiveSession);
   const active = state.status === "ready" ? state.value : null;
-  const logout = useLogout(active, onSignedOut);
+  const logout = useLogout(active);
   const [mode, setMode] = useState<DialogMode>(null);
   const { actionRef, requestFocus } = useSessionFocus(
     mode !== null || state.status === "loading" || logout.isPending,

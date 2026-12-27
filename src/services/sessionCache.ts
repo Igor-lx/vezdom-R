@@ -10,9 +10,16 @@ export const identityLocale = (locale: SiteLocale): SiteLocale => ({
   lang: defaultLocale.lang,
 });
 
-export function isCurrentSession(client: QueryClient, locale: SiteLocale, revision?: number) {
-  const current = client.getQueryData<SessionResponse>(sessionQueryKey(identityLocale(locale)));
-  return current !== undefined && current.session_revision === revision;
+export function completeLogout(client: QueryClient, locale: SiteLocale, revision?: number) {
+  const market = identityLocale(locale);
+  const current = client.getQueryData<SessionResponse>(sessionQueryKey(market));
+  if (!current) return;
+  if (current.session_revision === revision) return changeIdentity(client);
+  // A refresh may have observed the logout before the POST completed. Keep
+  // that guest response and clear other markets, but never reset a new login.
+  if (!current.authenticated && !current.company && !current.admin) {
+    return changeIdentity(client, { locale: market, session: current });
+  }
 }
 
 export const dataKey = ["data"] as const;

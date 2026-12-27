@@ -1,17 +1,20 @@
-import { useContext, useMemo } from "react";
-import { Outlet, useMatches } from "react-router-dom";
+import { useContext, useMemo, useState } from "react";
+import { Navigate, Outlet, useLocation, useMatches, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageAccess } from "@/entities/session";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
 import { resolvePageContext } from "@/shared/navigation/pageContext";
-import { SiteLocaleContext } from "@/shared/navigation/useSiteLocale";
+import { href } from "@/shared/config/routes";
+import { useIsomorphicLayoutEffect } from "@/shared/hooks";
+import { SiteLocaleContext, useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import {
   missingPage,
   usePageContext,
   VisiblePageContext,
 } from "@/shared/navigation/usePageContext";
 import { Button } from "@/shared/ui";
-import type { PageBoundaryProps } from "./types";
+import { rememberOpened, wasOpened } from "../router/privateEntry";
+import type { DeniedEntryProps, PageBoundaryProps } from "./types";
 
 // Until authorized, expose no route-specific metadata to the shell or the page.
 export function PageBoundary({ children }: PageBoundaryProps) {
@@ -34,14 +37,39 @@ export function PageBoundary({ children }: PageBoundaryProps) {
   return <VisiblePageContext value={visible}>{children}</VisiblePageContext>;
 }
 
+// Read the marker once for this denied entry, including on Back, Forward and
+// reload. A fresh URL has no such marker and uses the ordinary 404 page.
+function DeniedEntry({ fromPrivatePage }: DeniedEntryProps) {
+  const { key } = useLocation();
+  const [returning] = useState(() => wasOpened(key));
+  const matches = useMatches();
+  const locale = useSiteLocale();
+  if (!returning && !fromPrivatePage) return <NotFoundPage />;
+  const { home } = resolvePageContext(matches);
+  return <Navigate to={href(home, locale)} replace />;
+}
+
 export function PageOutlet() {
   const page = usePageContext();
+  const { key } = useLocation();
   const { t } = useTranslation();
+  const action = useNavigationType();
+  const admitted = page.status === "ready" && page.access !== "public";
+  // Changing locale can start a new entry before logout finishes. Keep the
+  // origin through loading, but never inherit it on a history traversal.
+  const [fromPrivatePage, setFromPrivatePage] = useState(admitted);
+  const inside = page.status === "ready" ? admitted : action !== "POP" && fromPrivatePage;
+  if (inside !== fromPrivatePage) setFromPrivatePage(inside);
+
+  useIsomorphicLayoutEffect(() => {
+    if (admitted) rememberOpened(key);
+  }, [admitted, key]);
+
   switch (page.status) {
     case "ready":
       return <Outlet />;
     case "missing":
-      return <NotFoundPage />;
+      return <DeniedEntry key={key} fromPrivatePage={inside} />;
     case "loading":
       return <p role="status">{t("loading")}</p>;
     case "error":

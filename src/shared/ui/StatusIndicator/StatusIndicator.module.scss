@@ -1,0 +1,34 @@
+@layer vezdom.ui {
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .light {
+    flex: none;
+    width: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 52% 38% at 45% 21%, #fffa, transparent 95%),
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, currentColor, white 16%),
+        currentColor 58%,
+        color-mix(in srgb, currentColor, black 14%)
+      );
+    box-shadow:
+      inset 0 0 0 0.5px #0001,
+      0 0 4px color-mix(in srgb, currentColor 55%, transparent),
+      0 0 10px color-mix(in srgb, currentColor 36%, transparent);
+  }
+  .success {
+    color: var(--success-light);
+  }
+  .warning {
+    color: var(--warning-light);
+  }
+  .error {
+    color: var(--error-light);
+  }
+}

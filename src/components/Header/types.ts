@@ -20,7 +20,10 @@ export type HeaderProps = HeaderNavProps &
     homeLinkRef?: HomeLinkRef;
     session: ReactNode;
   };
-export type HeaderActionProps = StyleProps<"primary" | "profileLink">;
+type ProfileControlProps = StyleProps<"profileLink" | "profileActionLabel">;
+export type ManagerContactProps = ProfileControlProps & { label: string };
+export type HeaderActionProps = ProfileControlProps &
+  StyleProps<"primary" | "profileGroup" | "profileStatus" | "profileLabel">;
 type LocaleMenuStyles = StyleProps<
   "icon" | "root" | "label" | "trigger" | "arrow" | "options" | "link" | "check"
 >;

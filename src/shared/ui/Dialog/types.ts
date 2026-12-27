@@ -6,7 +6,7 @@ export type DialogProps = {
   title: ReactNode;
   closeLabel: string;
   closeClassNames?: ButtonProps["classNames"];
-  children: ReactNode;
+  children?: ReactNode;
   open: boolean;
   onClose: () => void;
 } & StyleProps<"root" | "content" | "header" | "title" | "close" | "icon">;

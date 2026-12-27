@@ -77,12 +77,27 @@ it.each(profiles)("computes the primary action for %s without changing the showc
   );
 });
 
-it("uses the visible cabinet's action and hides it on the profile and missing pages", () => {
+it.each([
+  ["provider", "profile.approved", "success"],
+  ["pending", "profile.pending", "warning"],
+  ["suspended", "profile.suspended", "error"],
+] as const)("shows the profile status corresponding to %s", (profile, label, tone) => {
+  const session = mapSession(sessionFor(profile, defaultLocale));
+  const action = primaryAction(page("/provider").id, session);
+  const control =
+    profile === "suspended"
+      ? { kind: "manager.contact" }
+      : { kind: "provider.profile.edit", target: "profile" };
+  expect(action).toEqual({ ...control, label, tone });
+  expect(primaryAction("provider", { ...session, displayName: "Updated" })).toBe(action);
+});
+
+it("keeps the profile action hidden without a submitted profile or outside its cabinet", () => {
   expect(primaryAction(page("/account").id)).toBe(primaryAction(page("").id));
-  expect(primaryAction(page("/provider").id)).toEqual({
-    kind: "provider.profile.edit",
-    target: "profile",
-  });
+  expect(primaryAction("provider")).toBeNull();
+  for (const profile of ["guest", "incomplete", "customer"] as const) {
+    expect(primaryAction("provider", mapSession(sessionFor(profile, defaultLocale)))).toBeNull();
+  }
   expect(primaryAction(page("/provider/profile").id)).toBeNull();
   expect(primaryAction(null)).toBeNull();
 });

@@ -38,7 +38,7 @@ export const words = {
     manager: {
       one: "менеджер",
       of: "менеджера",
-      to: "менеджеру",
+      with: "менеджером",
     },
     profile: "профиль",
     dashboard: "кабинет",
@@ -121,6 +121,7 @@ const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 export function createGlossary(forms = words) {
   const { ru, en, me, telegram, email } = forms;
   const emailMethod = cap(email);
+  const edit = tr("Редактировать", "Edit", "Uredite");
   const terms = {
     customer: tr(cap(ru.customer.one), cap(en.customer.one), cap(me.customer.one)),
     provider: tr(cap(ru.provider.one), cap(en.provider.one), cap(me.provider.one)),
@@ -146,26 +147,16 @@ export function createGlossary(forms = words) {
       `${cap(en.provider.short)} ${en.profile}`,
       `${cap(me.profile)} ${me.provider.of}`,
     ),
+    edit,
     "provider.profile.edit": tr(
-      `Редактировать ${ru.profile}`,
-      `Edit ${en.profile}`,
-      `Uredite ${me.profile}`,
+      `${edit.ru} ${ru.profile}`,
+      `${edit.en} ${en.profile}`,
+      `${edit.me} ${me.profile}`,
     ),
-    "profile.pending": tr(
-      `${cap(ru.profile)} на проверке`,
-      `${cap(en.profile)} under review`,
-      `${cap(me.profile)} je na provjeri`,
-    ),
-    "profile.approved": tr(
-      `${cap(ru.profile)} одобрен`,
-      `${cap(en.profile)} approved`,
-      `${cap(me.profile)} je odobren`,
-    ),
-    "profile.suspended": tr(
-      `Доступ ${ru.provider.of} приостановлен`,
-      `${cap(en.provider.short)} access suspended`,
-      `Pristup ${me.provider.of} je obustavljen`,
-    ),
+    "profile.label": tr(`${cap(ru.profile)}:`, `${cap(en.profile)}:`, `${cap(me.profile)}:`),
+    "profile.pending": tr("На проверке", "Under review", "Na provjeri"),
+    "profile.approved": tr("Подтверждён", "Verified", "Potvrđen"),
+    "profile.suspended": tr("Приостановлен", "Suspended", "Suspendovan"),
     account: tr(`Личный ${ru.dashboard}`, `My ${en.account}`, `Moj ${me.account}`),
     "account.customer": tr(
       `${cap(ru.dashboard)} ${ru.customer.of}`,
@@ -253,7 +244,7 @@ export function createGlossary(forms = words) {
     ),
     manager: tr(cap(ru.manager.one), cap(en.manager), cap(me.manager.one)),
     "manager.contact": tr(
-      `Написать ${ru.manager.to}`,
+      `Связаться с ${ru.manager.with}`,
       `Contact a ${en.manager}`,
       `Pišite ${me.manager.to}`,
     ),

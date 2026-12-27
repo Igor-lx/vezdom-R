@@ -1,6 +1,6 @@
 import { hasProviderRole, type Session } from "@/entities/session";
 import type { PageContext } from "@/shared/navigation/types";
-import type { AnchorsByPage, PrimaryAction } from "./types";
+import type { AnchorsByPage, PrimaryAction, ProfileActions } from "./types";
 
 // Remove disabled on each page once the section with the matching id exists.
 const howItWorks = { to: "#how", label: "how", disabled: true } as const;
@@ -18,10 +18,14 @@ export function pageAnchors(id: PageContext["id"]) {
 }
 
 const submitRequest = { kind: "request.submit" } as const satisfies PrimaryAction;
-const editProfile = {
-  kind: "provider.profile.edit",
-  target: "profile",
-} as const satisfies PrimaryAction;
+const editProfile = { kind: "provider.profile.edit", target: "profile" } as const;
+const profileActions = {
+  absent: null,
+  incomplete: null,
+  approved: { ...editProfile, label: "profile.approved", tone: "success" },
+  pending: { ...editProfile, label: "profile.pending", tone: "warning" },
+  suspended: { kind: "manager.contact", label: "profile.suspended", tone: "error" },
+} as const satisfies ProfileActions;
 const providerSignIn = {
   kind: "provider.become",
   target: "signin",
@@ -38,7 +42,7 @@ export function primaryAction(
 ): PrimaryAction {
   // The page boundary already masks inaccessible cabinets as a missing page.
   if (id === "forCustomers" || id === "account") return submitRequest;
-  if (id === "provider") return editProfile;
+  if (id === "provider") return session ? profileActions[session.providerStatus] : null;
   if (id === "service" && service) return { ...submitRequest, category: service.category };
   if (id !== "forProviders" || !session || hasProviderRole(session)) return null;
   return session.identity === "account" ? providerProfile : providerSignIn;

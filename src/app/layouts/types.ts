@@ -9,3 +9,4 @@ export type AppErrorProps = StyleProps<"main">;
 export type ExampleLinkProps = { to: string } & StyleProps<"root">;
 
 export type PageBoundaryProps = { children: ReactNode };
+export type DeniedEntryProps = { fromPrivatePage: boolean };

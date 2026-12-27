@@ -25,17 +25,21 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
   }
+  .root[data-session="signedIn"] .secondary,
+  .root > .name {
+    width: var(--account-column, auto);
+  }
   .secondary > span {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: var(--session-label-align, center);
     min-width: 0;
     gap: var(--toolbar-icon-gap, 6px);
   }
   .secondary svg.switchIcon {
     flex: none;
-    width: 1.15em;
-    height: 1.15em;
+    order: var(--session-icon-order, 0);
+    @include toolbar.icon;
   }
   .root .action.retry {
     color: var(--error);

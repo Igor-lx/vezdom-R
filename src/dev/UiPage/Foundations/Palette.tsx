@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
 import { useRootClass, useStyleMap } from "@/shared/styles";
-import { Card, Separator, linkStyles } from "@/shared/ui";
+import { Card, Separator, StatusIndicator, linkStyles } from "@/shared/ui";
 import type { PaletteProps, SwatchProps } from "./types";
 import { formatTokens } from "./formatTokens";
 import styles from "./Foundations.module.scss";
@@ -123,9 +123,12 @@ export function ColourDetails({ values, classNames }: PaletteProps) {
           <div className={s.messages}>
             {feedback.map(({ kind, style }) => (
               <div key={kind} style={style}>
-                <strong>{t(`${kind}Sample`)}</strong>
+                <strong>
+                  <StatusIndicator tone={kind}>{t(`${kind}Sample`)}</StatusIndicator>
+                </strong>
                 <code>{formatTokens(values, `--${kind}`)}</code>
                 <code>{formatTokens(values, `--${kind}-bg`)}</code>
+                <code>{formatTokens(values, `--${kind}-light`)}</code>
               </div>
             ))}
           </div>

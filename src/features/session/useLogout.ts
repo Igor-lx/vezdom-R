@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { changeIdentity, isCurrentSession } from "@/services/sessionCache";
+import { completeLogout } from "@/services/sessionCache";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
-import type { ActiveSession, SessionControlProps, SignedInSession } from "./types";
+import type { ActiveSession, SignedInSession } from "./types";
 
 const logoutMethod = {
   personal: "logout",
@@ -14,16 +14,12 @@ async function signOut({ scope, revision }: SignedInSession) {
   return api[logoutMethod[scope]](revision);
 }
 
-export function useLogout(active: ActiveSession, onSignedOut: SessionControlProps["onSignedOut"]) {
+export function useLogout(active: ActiveSession) {
   const client = useQueryClient();
   const locale = useSiteLocale();
   return useMutation({
     mutationKey: ["logout", active?.scope, active?.revision],
     mutationFn: signOut,
-    onSuccess: async (_, user) => {
-      if (!isCurrentSession(client, locale, user.revision)) return;
-      onSignedOut?.();
-      await changeIdentity(client);
-    },
+    onSuccess: (_, user) => completeLogout(client, locale, user.revision),
   });
 }

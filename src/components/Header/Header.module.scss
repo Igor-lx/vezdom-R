@@ -7,6 +7,8 @@
     --toolbar-padding: 5px;
     --toolbar-inset: var(--space-3);
     --toolbar-gap: var(--space-2);
+    // 0px — одинаковые отступы от разделителя. Плюс приближает статус к нему.
+    --profile-status-shift: 0px;
     --separator-width: 1px;
     --separator-color: color-mix(in srgb, var(--rule) 46%, transparent);
     --toolbar-surface: color-mix(in srgb, var(--wash) 62%, var(--surface));
@@ -70,9 +72,6 @@
     gap: var(--toolbar-gap);
     min-width: 0;
     max-width: 100%;
-  }
-  .actions,
-  .profileLink {
     justify-self: end;
     margin-inline-end: calc(-1 * var(--toolbar-inset));
   }
@@ -107,11 +106,43 @@
     color: var(--link);
     cursor: default;
   }
+  // Общая ширина имени и действия с профилем при любом статусе.
+  .bar:has(.profileGroup) {
+    --account-column: 14rem;
+    --session-label-align: flex-start;
+    --session-icon-order: -1;
+  }
+  .profileGroup {
+    grid-column: 2 / -1;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: var(--toolbar-gap);
+    margin-inline-end: calc(-1 * var(--toolbar-inset));
+  }
+  .profileStatus {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-inline-end: calc(var(--toolbar-inset) - var(--profile-status-shift));
+    font-size: var(--toolbar-font, var(--label-size));
+    font-weight: var(--strong);
+    line-height: var(--control-leading);
+    color: var(--primary);
+  }
+  .profileLabel {
+    font-weight: var(--regular);
+    color: var(--muted);
+  }
   .profileLink {
     @include toolbar.metrics;
-    grid-column: 2 / -1;
+    width: var(--account-column);
     display: inline-flex;
     align-items: center;
+    justify-content: flex-start;
+    text-align: start;
+    border: 0;
+    text-underline-offset: 0.2em;
     overflow-wrap: anywhere;
     svg {
       @include toolbar.icon;
@@ -134,6 +165,9 @@
     }
   }
   @container (width <= 68rem) {
+    .bar:has(.profileGroup) :is(.utility, .inner) {
+      --account-column: 9.5rem;
+    }
     .inner {
       --page-links-gap: 20px;
       min-height: 72px;
@@ -158,6 +192,9 @@
     }
   }
   @container (width <= 56rem) {
+    .bar:has(.profileGroup) :is(.utility, .inner) {
+      --account-column: 8.5rem;
+    }
     .utility,
     .inner {
       --toolbar-gap: var(--space-1);
@@ -167,6 +204,12 @@
     }
     .utility {
       --toolbar-padding: var(--space-1);
+    }
+  }
+  // В одной строке длинному «For service providers» нужно больше места.
+  @container (45rem < width <= 58rem) {
+    .bar:has(.profileGroup):lang(en) :is(.utility, .inner) {
+      --account-column: clamp(7rem, 90cqi - 33.5rem, 8.5rem);
     }
   }
   @container (width <= 62rem) {
@@ -194,6 +237,34 @@
     .primary {
       grid-column: 2 / -1;
       max-width: calc(100% - var(--section-inset));
+    }
+    .bar:has(.profileGroup) {
+      .locale {
+        display: flex;
+      }
+      .actions {
+        justify-self: end;
+        margin-inline: 0 calc(-1 * var(--toolbar-inset));
+      }
+    }
+  }
+  @container (width <= 38rem) {
+    .profileStatus {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+    }
+  }
+  @container (width <= 32rem) {
+    .bar:has(.profileGroup) :is(.utility, .inner) {
+      --account-column: clamp(4rem, 90cqi - 16rem, 8.5rem);
+    }
+    .profileLink {
+      width: var(--action-height);
+      margin-inline-end: calc(var(--account-column) - var(--action-height));
+    }
+    .profileActionLabel {
+      display: none;
     }
   }
   @container (width <= 36rem) {
@@ -241,6 +312,11 @@
       font-size: var(--caption-size);
     }
   }
+  @container (width < 22rem) {
+    .bar:has(.profileGroup) .brand {
+      width: 80px;
+    }
+  }
   @container (19rem <= width < 20rem) {
     .primary {
       font-size: var(--caption-sm-size);
@@ -268,8 +344,18 @@
       display: none;
     }
 
-    .profileLink {
-      margin-inline-start: auto;
+    .bar:has(.profileGroup) {
+      .actions,
+      .inner {
+        justify-content: flex-end;
+        margin-inline: auto;
+      }
+      .brand {
+        margin-inline: auto;
+      }
+      .profileGroup {
+        margin-inline-end: 0;
+      }
     }
     .primary {
       --section-inset: 0px;

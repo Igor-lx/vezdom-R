@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
-import { canAccess } from "@/entities/session";
 import { AccessDialog } from "@/features/session/AccessDialog";
 import type { DialogFrame } from "@/features/session/types";
 import { SessionControl } from "@/features/session/SessionControl";
@@ -39,27 +38,20 @@ export function RootLayout({ classNames }: RootLayoutProps) {
   return <SiteLayout classNames={classNames} locale={locale} />;
 }
 
-// Only the redirect depends on the route. Switching showcases keeps the same session element.
+// Only registration can request a destination. The outlet handles access loss.
 function HeaderSession() {
-  const page = usePageContext();
+  const onProfile = usePageContext().id === "profile";
   const locale = useSiteLocale();
   const navigate = useNavigate();
-  const onProfile = page.id === "profile";
-  const { access } = page;
-  const fallback = access === "public" ? null : href(page.home, locale);
   return useMemo(() => {
-    const returnHome = fallback ? () => void navigate(fallback, { replace: true }) : undefined;
     return (
-      <SessionControl onSignedOut={returnHome}>
+      <SessionControl>
         {DemoAccessDialog
           ? (frame) => (
               <DemoAccessDialog
                 {...frame}
                 onConfirmed={(intent, session) => {
-                  if (frame.mode === "switchTelegram") {
-                    if (!canAccess(session, access)) returnHome?.();
-                    return;
-                  }
+                  if (frame.mode === "switchTelegram") return;
                   const target = accessDestination(intent, session);
                   if (target && !onProfile) void navigate(href(target, locale));
                 }}
@@ -68,7 +60,7 @@ function HeaderSession() {
           : undefined}
       </SessionControl>
     );
-  }, [navigate, locale, onProfile, access, fallback]);
+  }, [navigate, locale, onProfile]);
 }
 
 // The provider value only changes when the country or language changes.
