@@ -1,15 +1,19 @@
 // Меню и текстовые действия в обоих рядах шапки.
-@mixin control {
+@mixin metrics {
   min-height: var(--action-height, var(--control-sm));
   padding: var(--space-1) var(--toolbar-inset, var(--space-3));
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--primary);
   font-size: var(--toolbar-font, var(--label-size));
   font-weight: var(--strong);
   line-height: var(--control-leading);
-  transition: background-color var(--motion);
   gap: var(--toolbar-icon-gap, 6px);
+}
+
+@mixin control {
+  @include metrics;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--primary);
+  transition: background-color var(--motion);
   white-space: nowrap;
   &:not(:disabled):hover,
   &[aria-expanded="true"] {

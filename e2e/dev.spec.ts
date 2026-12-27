@@ -120,19 +120,17 @@ test("the header keeps the request button for customers and links providers to t
       icon: node.querySelector("svg")?.getBoundingClientRect().width,
       padding: style.padding,
       gap: style.columnGap,
-      left: node.getBoundingClientRect().left,
     };
   };
   await page.evaluate(() => document.fonts.ready);
   expect(await edit.evaluate(controlStyle)).toEqual(await section.evaluate(controlStyle));
-  await section.hover();
-  await section.evaluate(async (node) => {
-    await Promise.all(node.getAnimations().map((animation) => animation.finished));
-  });
-  const hover = await section.evaluate((node) => getComputedStyle(node).backgroundColor);
-  await edit.hover();
-  await expect(edit).toHaveCSS("background-color", hover);
+  const accountSwitch = header.getByRole("button", { name: /^Сменить аккаунт/ });
+  const rightEdge = (node: Element) => node.getBoundingClientRect().right;
+  expect(await edit.evaluate(rightEdge)).toBeCloseTo(await accountSwitch.evaluate(rightEdge), 0);
   await expect(edit).toHaveCSS("text-decoration-line", "none");
+  await edit.hover();
+  await expect(edit).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(edit).toHaveCSS("text-decoration-line", "underline");
   await edit.focus();
   await expect(edit).toBeFocused();
   await page.keyboard.press("Enter");

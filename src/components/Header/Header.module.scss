@@ -70,6 +70,9 @@
     gap: var(--toolbar-gap);
     min-width: 0;
     max-width: 100%;
+  }
+  .actions,
+  .profileLink {
     justify-self: end;
     margin-inline-end: calc(-1 * var(--toolbar-inset));
   }
@@ -89,7 +92,7 @@
     .navigation {
       justify-self: end;
     }
-    :is(.primary, .profileLink) + .navigation {
+    .primary + .navigation {
       grid-column: 3;
       margin-inline-start: var(--navigation-gap);
     }
@@ -104,23 +107,21 @@
     color: var(--link);
     cursor: default;
   }
-  .primary,
   .profileLink {
-    // Левый край совпадает с кнопкой выбора раздела в верхнем ряду.
-    --section-inset: calc(var(--separator-width) + var(--toolbar-gap));
-    justify-self: start;
-    margin-inline-start: var(--section-inset);
-  }
-  .profileLink {
-    @include toolbar.control;
+    @include toolbar.metrics;
+    grid-column: 2 / -1;
     display: inline-flex;
     align-items: center;
-    white-space: normal;
+    overflow-wrap: anywhere;
     svg {
       @include toolbar.icon;
     }
   }
   .primary {
+    // Левый край совпадает с кнопкой выбора раздела в верхнем ряду.
+    --section-inset: calc(var(--separator-width) + var(--toolbar-gap));
+    justify-self: start;
+    margin-inline-start: var(--section-inset);
     width: var(--primary-width);
     min-height: 44px;
     font-size: var(--button-sm-size);
@@ -152,7 +153,7 @@
     .primary {
       --primary-width: 13.5rem;
     }
-    :is(.primary, .profileLink) + .navigation {
+    .primary + .navigation {
       margin-inline-start: calc(var(--navigation-gap) / 2);
     }
   }
@@ -190,8 +191,7 @@
       grid-column: 2 / -1;
       max-width: 100%;
     }
-    .primary,
-    .profileLink {
+    .primary {
       grid-column: 2 / -1;
       max-width: calc(100% - var(--section-inset));
     }
@@ -268,11 +268,11 @@
       display: none;
     }
 
-    .primary,
     .profileLink {
-      --section-inset: 0px;
+      margin-inline-start: auto;
     }
     .primary {
+      --section-inset: 0px;
       width: 100%;
     }
   }
