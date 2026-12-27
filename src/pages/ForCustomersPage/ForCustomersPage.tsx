@@ -13,6 +13,7 @@ export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
   const { t } = useTranslation();
   const s = useStyleMap(styles, classNames);
   const roadmapClasses = useRootClass(s.roadmap);
+  const aboutClasses = useRootClass(s.about);
   return (
     <>
       <PageTitle classNames={s} showHeading={false}>
@@ -22,7 +23,9 @@ export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
         <ServiceHero headingAs="h1" classNames={classNames} />
         <HowItWorks id={showcaseSections.how} classNames={roadmapClasses} />
         <ServiceCatalog id={showcaseSections.services} />
-        <AboutService id={showcaseSections.about} />
+        <div className={s.anchorSlot}>
+          <AboutService id={showcaseSections.about} classNames={aboutClasses} />
+        </div>
       </div>
     </>
   );

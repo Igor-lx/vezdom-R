@@ -6,7 +6,7 @@ import { services } from "../services";
 it("builds country-specific links and escapes dynamic parameters", () => {
   expect(
     new Set(services.map((service) => href("service", defaultLocale, service.slug))).size,
-  ).toBe(12);
+  ).toBe(services.length);
   expect(href("fleet", { country: "montenegro", lang: "en" }, "a/b")).toBe(
     "/montenegro/en/car-rental/providers/a%2Fb",
   );

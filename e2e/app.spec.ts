@@ -677,7 +677,7 @@ for (const [width, height] of [
   [768, 1024],
   [390, 844],
 ] as const) {
-  test(`showcase anchors meet the header and the roadmap spans the viewport at ${width}px`, async ({
+  test(`showcase anchors meet the header and both bands span the viewport at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -700,14 +700,90 @@ for (const [width, height] of [
         )
         .toBeLessThan(1);
     }
-    const edges = await page.locator("#how").evaluate((section) => {
-      const { left, right } = section.getBoundingClientRect();
-      const { clientWidth, scrollWidth } = document.documentElement;
-      return [left, right - clientWidth, scrollWidth - clientWidth];
+    for (const id of ["how", "about"]) {
+      const edges = await page.locator("#" + id).evaluate((section) => {
+        const { left, right } = section.getBoundingClientRect();
+        const { clientWidth, scrollWidth } = document.documentElement;
+        const heading = section.querySelector("h2")!.getBoundingClientRect();
+        const main = section.closest("main")!.getBoundingClientRect();
+        return [left, right - clientWidth, scrollWidth - clientWidth, heading.left - main.left];
+      });
+      expect(edges).toEqual([0, 0, 0, 0]);
+    }
+    const gapBeforeFooter = await page.locator("#about").evaluate((section) => {
+      const footer = document.querySelector("footer")!.getBoundingClientRect();
+      return footer.top - section.getBoundingClientRect().bottom;
     });
-    expect(edges).toEqual([0, 0, 0]);
+    expect(gapBeforeFooter).toBeGreaterThan(0);
   });
 }
+
+test("the catalog keeps three equal columns and groups small sections on shared rows", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru");
+  const catalog = page.locator("#services");
+  await expect(catalog.getByRole("link")).toHaveCount(15);
+  await expect(catalog.locator("a svg[viewBox]:not(.lucide)")).toHaveCount(15);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 1024, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await catalog.locator("a").evaluateAll((links) =>
+      links.map((link) => {
+        const { x, y, width, height } = link.getBoundingClientRect();
+        return { x, y, width, height };
+      }),
+    );
+    const first = sizes[0]!;
+    for (const [index, box] of sizes.entries()) {
+      expect(Math.abs(box.width - first.width)).toBeLessThan(1);
+      expect(Math.abs(box.height - first.height)).toBeLessThan(1);
+      expect(box.x).toBe(sizes[index % 3]!.x);
+      expect(box.y).toBe(sizes[index - (index % 3)]!.y);
+    }
+    expect(new Set(sizes.map(({ y }) => y)).size).toBe(5);
+  }
+});
+
+test("the grouped catalog follows the selected country and opens both kinds of destination", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/serbia/ru");
+  await page.locator('header a[href="#services"]').click();
+  const catalog = page.locator("#services");
+  await expect(catalog.getByRole("heading", { level: 3 })).toHaveText([
+    "Дом",
+    "Жильё и переезд",
+    "Автомобиль",
+    "Бизнес",
+    "Документы",
+    "Специалисты",
+    "Другое",
+  ]);
+  const home = catalog.getByRole("list", { name: "Дом", exact: true });
+  await expect(home.getByRole("link")).toHaveCount(3);
+  const cleaning = home.getByRole("link", { name: "Уборка и химчистка" });
+  await cleaning.focus();
+  await cleaning.press("Enter");
+  await expect(page).toHaveURL(/\/serbia\/ru\/services\/cleaning$/);
+  await expect(page.locator("main h1")).toHaveText("Уборка и химчистка");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/serbia\/ru#services$/);
+  const auto = catalog.getByRole("list", { name: "Автомобиль" });
+  for (const [label, slug] of [
+    ["Услуги швеи", "tailoring"],
+    ["Услуги репетитора", "tutoring"],
+  ] as const) {
+    await catalog.getByRole("link", { name: label }).click();
+    await expect(page).toHaveURL("/serbia/ru/services/" + slug);
+    await expect(page.locator("main h1")).toHaveText(label);
+    await page.goBack();
+  }
+  await auto.getByRole("link", { name: "Прокат авто" }).click();
+  await expect(page).toHaveURL(/\/serbia\/ru\/car-rental$/);
+  await expect(page.locator("main h1")).toHaveText("Прокат авто");
+});
 
 test("in-page links respect reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

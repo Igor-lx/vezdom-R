@@ -4,6 +4,7 @@
     text-decoration: none;
   }
   .root {
+    container-type: inline-size;
     display: grid;
     min-width: 0;
     height: 100%;
@@ -11,36 +12,75 @@
   }
   .surface {
     display: grid;
-    grid-row: 1 / -1;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-content: start;
-    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    column-gap: var(--space-3);
     padding: clamp(var(--space-4), 2vw, var(--space-5));
     box-shadow: none;
-    transition: border-color var(--motion), background-color var(--motion);
+    transition:
+      border-color var(--motion),
+      background-color var(--motion);
     overflow-wrap: anywhere;
   }
+  .surface:has(.icon) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .icon {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    aspect-ratio: 1;
+    background: var(--wash);
+    color: var(--primary);
+    border-radius: var(--radius-sm);
+  }
   .label {
+    grid-row: 1;
+    grid-column: 1;
     font: var(--medium) var(--h3-size) / 1.25 var(--font-heading);
     letter-spacing: var(--heading-spacing);
     text-wrap: balance;
   }
+  .icon ~ .label {
+    grid-column: 2;
+  }
   .description {
+    align-self: start;
     grid-column: 1 / -1;
+    margin-block-start: var(--space-3);
     font-size: var(--footer-size);
     color: var(--muted);
     text-wrap: pretty;
   }
   .arrow {
-    margin-block-start: 2px;
+    grid-area: 3 / 1;
+    justify-self: start;
+    margin-block-start: 6px;
     color: var(--secondary);
-    transition: transform var(--motion);
+    transition:
+      color var(--motion),
+      transform var(--motion);
+  }
+  .icon ~ .arrow {
+    justify-self: center;
+  }
+  @container (width < 19rem) {
+    .surface {
+      padding: var(--space-3);
+      column-gap: var(--space-2);
+    }
+    .label {
+      font-size: var(--text-size);
+    }
   }
   .root[aria-disabled="true"] {
     cursor: not-allowed;
     color: var(--disabled-text);
-    .arrow { visibility: hidden; }
+    .arrow {
+      visibility: hidden;
+    }
   }
   .root:not([aria-disabled="true"]):is(:hover, :focus-visible) {
     color: var(--link-hover);
@@ -48,14 +88,14 @@
       border-color: var(--rule);
       background-color: var(--wash);
     }
+    .icon {
+      background: var(--surface);
+    }
     .arrow {
       color: currentColor;
-      transform: translateX(3px);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .root:not([aria-disabled="true"]):is(:hover, :focus-visible) .arrow {
-      transform: none;
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateX(3px);
+      }
     }
   }
 }

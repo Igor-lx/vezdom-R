@@ -9,7 +9,14 @@ import styles from "./LinkCard.module.scss";
 
 const linkAppearance = { appearance: styles.appearance };
 
-export function LinkCard({ label, description, className, classNames, ...link }: LinkCardProps) {
+export function LinkCard({
+  icon,
+  label,
+  description,
+  className,
+  classNames,
+  ...link
+}: LinkCardProps) {
   const s = useStyleMap(styles, classNames);
   const details = useId();
   return (
@@ -21,9 +28,16 @@ export function LinkCard({ label, description, className, classNames, ...link }:
       classNames={linkAppearance}
     >
       <Card className={s.surface}>
-        <span className={s.label}>{label}</span>
+        {icon && (
+          <span className={s.icon} aria-hidden="true">
+            {icon}
+          </span>
+        )}
         <ArrowRight aria-hidden="true" className={s.arrow} />
-        <span className={s.description} id={details}>{description}</span>
+        <span className={s.label}>{label}</span>
+        <span className={s.description} id={details}>
+          {description}
+        </span>
       </Card>
     </Link>
   );

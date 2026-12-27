@@ -10,13 +10,20 @@ import {
   buttonStyles,
   Accordion,
   Card,
+  CardGroups,
   Checkbox,
   Dropdown,
   Link,
+  LinkCard,
   Radio,
   Separator,
 } from "@/shared/ui";
 import styles from "./UiPage.module.scss";
+
+const pageCards = [
+  { id: "tailoring", section: "services" },
+  { id: "tutoring", section: "services" },
+] as const;
 
 export const NavigationExamples = memo(function NavigationExamples({
   classNames,
@@ -71,6 +78,17 @@ export const NavigationExamples = memo(function NavigationExamples({
       </div>
       <h3>{t("accordion")}</h3>
       <Accordion items={panels} />
+      <CardGroups
+        items={pageCards}
+        renderHeading={(section) => t(section, { ns: "terms" })}
+        renderCard={({ id }) => (
+          <LinkCard
+            to={href("service", locale, id)}
+            label={t(id, { ns: "services" })}
+            description={t(`catalog.${id}`, { ns: "terms" })}
+          />
+        )}
+      />
     </Card>
   );
 });

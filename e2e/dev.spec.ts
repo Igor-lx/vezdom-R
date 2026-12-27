@@ -183,7 +183,7 @@ test("the profile indicator follows the active Telegram account and locale at co
     return { divider, icon };
   };
   await expect(status).toHaveText("Профиль: Приостановлен");
-  await expect(light).toHaveCSS("color", await tokenStyle(page, "--error-light"));
+  await expect(light).toHaveCSS("color", await tokenStyle(page, "--error"));
   await expect(edit).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   const desktop = { width: 1280, height: 780 };
@@ -218,12 +218,12 @@ test("the profile indicator follows the active Telegram account and locale at co
   expect(await checkAlignment()).toEqual(compact);
   await page.setViewportSize(desktop);
   expect(await checkAlignment()).toEqual(initial);
-  await expect(light).toHaveCSS("color", await tokenStyle(page, "--warning-light"));
+  await expect(light).toHaveCSS("color", await tokenStyle(page, "--secondary"));
   await clickButton(page, "Сменить аккаунт · Иван Петров");
   await clickButton(page, "Luke Skywalker");
   await expect(status).toHaveText("Профиль: Подтверждён");
   expect(await checkAlignment()).toEqual(initial);
-  await expect(light).toHaveCSS("color", await tokenStyle(page, "--success-light"));
+  await expect(light).toHaveCSS("color", await tokenStyle(page, "--primary"));
   expect(await edit.evaluate((node, previous) => node === previous, original)).toBe(true);
   const footer = page.getByRole("contentinfo");
   await footer.getByRole("link", { name: "English" }).click();

@@ -18,21 +18,23 @@
 
 [Правила проекта](../../../AGENTS.md) действуют при разработке и при рефакторинге. Техническое поведение принадлежит компоненту. Родитель выбирает действие, передаёт данные и переводит весь текст, включая доступные имена. Импортируйте готовые элементы и типы через `@/shared/ui`.
 
-| Компоненты                    | Содержание и поведение извне                                                               | Общие части оформления                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `Breadcrumbs`                 | `ancestors`, `current`, `aria-label`, необязательный `separator`                           | `root`, `list`, `item`, `link`, `separator`, `current` |
-| `NavLinks`                    | `items` с подписями и параметрами `Link`, необязательный `separator`, атрибуты списка      | `root`, `item`, `link`, `separator`                    |
-| `Separator`                   | `variant` со значением `dot` (по умолчанию) или `line`                                     | `root`, `dot`, `line`                                  |
-| `StatusIndicator`             | Текст статуса через `children` и цвет через `tone`                                         | `root`, `light`, `success`, `warning`, `error`         |
-| `LabeledDivider`              | Текст между двумя линиями через `children`, атрибуты `span`                                | `root`                                                 |
-| `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                            | `appearance`, `root`, `disabled`, `press`              |
-| `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children` | `root`, `label`, `control`, `hint`, `error`            |
-| `Checkbox`, `Radio`           | `label`, `checked` или `defaultChecked`, события поля                                      | `root`, `label`, `control`                             |
-| `CheckboxGroup`, `RadioGroup` | `legend`, `options`, `value`, `onChange`                                                   | `root`, `legend`, `option`, `control`, `label`         |
-| `Card`                        | `children`, атрибуты и события контейнера                                                  | `root`                                                 |
-| `Dropdown`                    | `label`, `children`, `onOpenChange(open)`, действия дочерних элементов                     | `classNames` и `triggerClassNames` для кнопки          |
-| `Accordion`                   | `items`, `multiple`, `onItemToggle(id, open)`                                              | `classNames` для разделов и содержимого                |
-| `Dialog`                      | `title`, необязательные `children`, `closeLabel`, `open`, `onClose`                        | `classNames` и `closeClassNames` для кнопки            |
+| Компоненты                    | Содержание и поведение извне                                                                                                      | Общие части оформления                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `Breadcrumbs`                 | `ancestors`, `current`, `aria-label`, необязательный `separator`                                                                  | `root`, `list`, `item`, `link`, `separator`, `current`               |
+| `NavLinks`                    | `items` с подписями и параметрами `Link`, необязательный `separator`, атрибуты списка                                             | `root`, `item`, `link`, `separator`                                  |
+| `Separator`                   | `variant` со значением `dot` (по умолчанию) или `line`                                                                            | `root`, `dot`, `line`                                                |
+| `StatusIndicator`             | Текст статуса через `children` и цвет через `tone`                                                                                | `root`, `light`, `success`, `warning`, `error`                       |
+| `LabeledDivider`              | Подпись с необязательной иконкой через `children`, атрибуты `span`                                                                | `root`                                                               |
+| `Button`, `Link`              | `children`, `onClick`, адрес `to` для ссылки, нативные атрибуты                                                                   | `appearance`, `root`, `disabled`, `press`                            |
+| `Input`, `Textarea`, `Select` | `label`, подсказка, ошибка, значение, нативные события, варианты `Select` через `children`                                        | `root`, `label`, `control`, `hint`, `error`                          |
+| `Checkbox`, `Radio`           | `label`, `checked` или `defaultChecked`, события поля                                                                             | `root`, `label`, `control`                                           |
+| `CheckboxGroup`, `RadioGroup` | `legend`, `options`, `value`, `onChange`                                                                                          | `root`, `legend`, `option`, `control`, `label`                       |
+| `Card`                        | `children`, атрибуты и события контейнера                                                                                         | `root`                                                               |
+| `LinkCard`                    | `label`, `description`, декоративная иконка `icon`, адрес `to` и поведение `Link`. Вся карточка служит одной ссылкой              | `root`, `surface`, `icon`, `label`, `description`, `arrow`           |
+| `CardGroups`                  | Массив `items` с полями `id` и `section`, раскладка `rows`, функции `renderHeading` и `renderCard`, уровень заголовка `headingAs` | `root`, `rows`, `row`, `group`, `heading`, `divider`, `list`, `item` |
+| `Dropdown`                    | `label`, `children`, `onOpenChange(open)`, действия дочерних элементов                                                            | `classNames` и `triggerClassNames` для кнопки                        |
+| `Accordion`                   | `items`, `multiple`, `onItemToggle(id, open)`                                                                                     | `classNames` для разделов и содержимого                              |
+| `Dialog`                      | `title`, необязательные `children`, `closeLabel`, `open`, `onClose`                                                               | `classNames` и `closeClassNames` для кнопки                          |
 
 ## Подключение
 

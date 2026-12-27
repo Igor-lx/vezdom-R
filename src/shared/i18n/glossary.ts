@@ -290,6 +290,7 @@ export function createGlossary(forms = words) {
     "catalog.group.auto": tr("Автомобиль", "Car", "Automobil"),
     "catalog.group.documents": tr("Документы", "Documents", "Dokumenta"),
     "catalog.group.business": tr("Бизнес", "Business", "Poslovanje"),
+    "catalog.group.specialists": tr("Специалисты", "Specialists", "Stručnjaci"),
     "catalog.group.other": tr("Другое", "Other", "Ostalo"),
     "catalog.home-repair": tr(
       "Сантехника, электрика, сборка мебели и ремонт жилья.",
@@ -350,6 +351,16 @@ export function createGlossary(forms = words) {
       "Подбор сотрудников для постоянной или сезонной работы.",
       "Recruitment for permanent and seasonal positions.",
       "Pronalaženje radnika za stalne i sezonske poslove.",
+    ),
+    "catalog.tailoring": tr(
+      "Пошив одежды по меркам, подгонка по фигуре и мелкий ремонт.",
+      "Made-to-measure clothing, alterations and minor repairs.",
+      "Šivenje odjeće po mjeri, prepravke i manje popravke.",
+    ),
+    "catalog.tutoring": tr(
+      "Индивидуальные занятия по школьным предметам, иностранные языки и подготовка к экзаменам.",
+      "One-to-one lessons in school subjects, foreign languages and exam preparation.",
+      "Individualni časovi iz školskih predmeta, strani jezici i priprema za ispite.",
     ),
     "catalog.other-services": tr(
       "Опишите, что вам нужно. Уточним детали и подскажем, чем можем помочь.",
@@ -564,10 +575,12 @@ export function createGlossary(forms = words) {
     ),
     "business-support": tr("Помощь бизнесу", "Business support", "Podrška poslovanju"),
     "staff-recruitment": tr("Поиск сотрудников", "Find employees", "Pronalaženje zaposlenih"),
+    tailoring: tr("Услуги швеи", "Tailoring services", "Krojačke usluge"),
+    tutoring: tr("Услуги репетитора", "Private tutoring", "Privatni časovi"),
     "other-services": tr(
-      "Помощь с нестандартной задачей",
-      "Help with a custom task",
-      "Pomoć za poseban zadatak",
+      "Помощь с персональной задачей",
+      "Help with a personal task",
+      "Pomoć oko ličnog zadatka",
     ),
   };
   return { forms, terms, translation, countryNames, cityNames, serviceNames };

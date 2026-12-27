@@ -1,38 +1,53 @@
 @layer vezdom.variants {
   .root {
     // От левого края карточек до начала подписи вместе с иконкой, для всех разделов.
-    --section-label-offset: 72px;
+    --section-label-offset: 52px;
     --line-inset: var(--space-4);
-    display: grid;
-    gap: var(--space-6);
     container-type: inline-size;
   }
-  .group,
-  .item {
+  .rows {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+  }
+  .group {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: auto 1fr;
     min-width: 0;
   }
-  .item {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    > :only-child {
-      grid-row: 1 / -1;
-      grid-template-rows: subgrid;
-    }
+  .group:has(.item:nth-child(2)) {
+    grid-column: span 2;
+  }
+  .group:has(.item:nth-child(3)) {
+    grid-column: 1 / -1;
   }
   .heading {
+    font-size: var(--text-size);
+    grid-column: 1 / -1;
     margin: 0 var(--line-inset) var(--space-4);
   }
   .divider {
     --label-gap: var(--space-3);
+    --max-lead: 25cqi;
     gap: var(--label-gap);
     color: var(--primary);
     font-size: inherit;
-    &::before, &::after {
+    &::before,
+    &::after {
       border-color: color-mix(in srgb, var(--rule) 35%, var(--line));
     }
     &::before {
-      flex: 0 0 clamp(0px, var(--section-label-offset) - var(--line-inset) - var(--label-gap), 25cqi);
+      flex: 0 0
+        clamp(
+          0px,
+          var(--section-label-offset) - var(--line-inset) - var(--label-gap),
+          var(--max-lead)
+        );
     }
     &::after {
       min-width: var(--line-inset);
@@ -40,25 +55,48 @@
   }
   .list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-auto-rows: 1fr;
     gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  @container (33rem <= width < 67rem) {
-    .list:has(> :nth-child(4):last-child) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @container (width >= 41rem) {
+    .rows:not(:has(.row .item:nth-child(4))) {
+      grid-auto-rows: 1fr;
     }
   }
-  @container (33rem <= width < 50rem) {
-    .item:nth-child(odd):last-child {
-      grid-column: 1 / -1;
+  @container (41rem <= width < 56rem) {
+    .heading {
+      --line-inset: var(--space-2);
+      font-size: var(--footer-size);
+    }
+    .divider {
+      --label-gap: var(--space-2);
+      --max-lead: 3cqi;
+    }
+  }
+  @container (width < 41rem) {
+    .row {
+      display: block;
+    }
+    .group {
+      display: block;
+      & + & {
+        margin-top: var(--space-6);
+      }
+    }
+    .list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
     }
   }
   @container (width < 33rem) {
     .list {
-      gap: var(--space-3);
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
     }
   }
 }

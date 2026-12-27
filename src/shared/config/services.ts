@@ -44,6 +44,14 @@ export const services = [
     category: "staff",
   },
   {
+    slug: "tailoring",
+    category: "tailoring",
+  },
+  {
+    slug: "tutoring",
+    category: "tutoring",
+  },
+  {
     slug: "other-services",
     category: "other",
   },

@@ -7,16 +7,20 @@
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(var(--space-6), 5vw, var(--space-8));
   }
-  // Сохраняем высоту при движении между якорями в обе стороны.
-  .sections > :last-child {
+  // Запас для прокрутки к последнему якорю остаётся за пределами цветной полосы.
+  .anchorSlot:last-child {
     min-block-size: var(--anchor-space, auto);
-    align-content: start;
   }
-  .sections > .roadmap {
+  .sections .roadmap,
+  .sections .about {
     // Внешний край — по ширине макета, содержимое — по сетке страницы.
     --gutter: calc(50cqi - 50%);
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter);
     border-radius: 0;
+    background-color: var(--wash);
+  }
+  .sections .about {
+    padding-block: clamp(var(--space-6), 5vw, var(--space-8));
   }
 }
