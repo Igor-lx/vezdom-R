@@ -87,6 +87,10 @@
   .dialog {
     @include dialog.position;
   }
+  .signIn {
+    // Дополнительный отступ между заголовком «Вход» и Telegram. 0px — штатный зазор.
+    --sign-in-telegram-offset: var(--space-4);
+  }
   @container (width < 15rem) {
     .root {
       flex-wrap: wrap;

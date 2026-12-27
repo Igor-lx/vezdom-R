@@ -1,0 +1,61 @@
+@layer vezdom.variants {
+  .appearance {
+    color: var(--link);
+    text-decoration: none;
+  }
+  .root {
+    display: grid;
+    min-width: 0;
+    height: 100%;
+    border-radius: var(--radius);
+  }
+  .surface {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: var(--space-3);
+    padding: clamp(var(--space-4), 2vw, var(--space-5));
+    box-shadow: none;
+    transition: border-color var(--motion), background-color var(--motion);
+    overflow-wrap: anywhere;
+  }
+  .label {
+    font: var(--medium) var(--h3-size) / 1.25 var(--font-heading);
+    letter-spacing: var(--heading-spacing);
+    text-wrap: balance;
+  }
+  .description {
+    grid-column: 1 / -1;
+    font-size: var(--footer-size);
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .arrow {
+    margin-block-start: 2px;
+    color: var(--secondary);
+    transition: transform var(--motion);
+  }
+  .root[aria-disabled="true"] {
+    cursor: not-allowed;
+    color: var(--disabled-text);
+    .arrow { visibility: hidden; }
+  }
+  .root:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+    color: var(--link-hover);
+    .surface {
+      border-color: var(--rule);
+      background-color: var(--wash);
+    }
+    .arrow {
+      color: currentColor;
+      transform: translateX(3px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .root:not([aria-disabled="true"]):is(:hover, :focus-visible) .arrow {
+      transform: none;
+    }
+  }
+}

@@ -11,7 +11,7 @@ test("the app opens the home page directly with no development UI", async ({ pag
   });
   await page.goto("/?from=start#top");
   await expect(page).toHaveURL(/\/montenegro\/ru\?from=start#top$/);
-  await expect(page.locator("main > h1")).toHaveText("Заказчикам");
+  await expect(page.locator("main h1")).toHaveText("Найдём специалиста");
   await expect(page).toHaveTitle("Заказчикам · VEZDOM");
   await expect(page.getByRole("navigation", { name: "Разработка" })).toHaveCount(0);
   await expect(page.getByText("Сценарии")).toHaveCount(0);
@@ -19,7 +19,7 @@ test("the app opens the home page directly with no development UI", async ({ pag
   await expect(page).toHaveURL(/\/montenegro\/ru\/sign-in$/);
   await expect(page.locator("h1")).toHaveText("Войти");
   await page.getByRole("banner").getByRole("link", { name: "VEZDOM", exact: true }).click();
-  await expect(page.locator("h1")).toHaveText("Заказчикам");
+  await expect(page.locator("h1")).toHaveText("Найдём специалиста");
   expect(tools).toEqual([]);
 });
 
@@ -78,7 +78,8 @@ test("sign-in and registration use one dialog and keep the current page", async 
   expect(bounds!.y).toBeGreaterThan(0);
   expect(bounds!.y * 2 + bounds!.height).toBeLessThan(page.viewportSize()!.height);
   await expect(dialog.getByRole("checkbox")).toHaveCount(0);
-  await expect(dialog).toContainText("При первом входе");
+  await expect(dialog).not.toContainText("При первом входе");
+  await expect(dialog).not.toContainText("Если аккаунт уже есть");
   await expect(dialog.getByRole("button", { name: "Продолжить с Telegram" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(signIn).toBeFocused();
@@ -216,7 +217,7 @@ test("leaving the account via logout replaces the page with the localized custom
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/montenegro/en");
   await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(
-    glossary.translation.forCustomers.en,
+    glossary.terms["hero.title"].en,
   );
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/en/partners");
@@ -512,7 +513,7 @@ test("the section menu reflects the current route, locale and browser history", 
   const banner = page.getByRole("banner");
   const title = page.getByRole("heading", { level: 1 });
   const trigger = sectionMenu(page);
-  await expect(title).toHaveText("Заказчикам");
+  await expect(title).toHaveText(glossary.terms["hero.title"].ru);
   await expect(trigger).toHaveText("Заказчикам");
   const original = await trigger.elementHandle();
   await trigger.press("Enter");
@@ -547,16 +548,16 @@ test("the section menu reflects the current route, locale and browser history", 
   await expect(sectionMenu(page, "en")).toHaveText(glossary.translation.forProviders.en);
   await chooseSection(page, "For customers", "en");
   await expect(page).toHaveURL(/\/montenegro\/en$/);
-  await expect(title).toHaveText("For customers");
+  await expect(title).toHaveText(glossary.terms["hero.title"].en);
   await chooseSection(page, glossary.translation.forProviders.en, "en");
   await banner.getByRole("link", { name: "VEZDOM" }).click();
   await expect(page).toHaveURL(/\/montenegro\/en$/);
-  await expect(title).toHaveText("For customers");
+  await expect(title).toHaveText(glossary.terms["hero.title"].en);
   await page.goto("/montenegro/me/partners");
   await expect(title).toHaveText("Za izvođače");
   await chooseSection(page, "Za naručioce", "me");
   await expect(page).toHaveURL(/\/montenegro\/me$/);
-  await expect(title).toHaveText("Za naručioce");
+  await expect(title).toHaveText(glossary.terms["hero.title"].me);
   await page.goto("/montenegro/me/unknown");
   await expect(sectionMenu(page, "me")).toHaveText("Za naručioce");
   await sectionMenu(page, "me").click();
@@ -567,7 +568,7 @@ test("the section menu reflects the current route, locale and browser history", 
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Na početnu" }).click();
   await expect(page).toHaveURL(/\/montenegro\/me$/);
-  await expect(title).toHaveText("Za naručioce");
+  await expect(title).toHaveText(glossary.terms["hero.title"].me);
 });
 
 test("the country menu and the label above breadcrumbs follow the URL and history", async ({
@@ -631,24 +632,37 @@ test("the header keeps locale menus and one primary preview across showcases", a
   await expect(header.getByRole("button", { name: "Become a service provider" })).toBeDisabled();
 });
 
-test("the header reserves only the current showcase's anchors without dummy navigation", async ({
-  page,
-}) => {
+test("the header links only to sections mounted on the current showcase", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/montenegro/ru");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
   const nav = page.getByRole("navigation", { name: "Основная навигация" });
   for (const heading of ["Заказчикам", "Исполнителям"]) {
-    await expect(page.locator("h1")).toHaveText(heading);
+    await expect(sectionMenu(page)).toHaveText(heading);
     const target = heading === "Заказчикам" ? "Исполнителям" : "Заказчикам";
     const anchors =
       heading === "Заказчикам"
-        ? ["Как это работает", "Услуги", "О сервисе", "Вопросы"]
-        : ["Как это работает"];
-    await expect(nav.getByRole("link")).toHaveText(anchors);
+        ? ([
+            ["Как это работает", "#how"],
+            ["Услуги", "#services"],
+            ["О сервисе", "#about"],
+            ["Вопросы", null],
+          ] as const)
+        : ([["Как это работает", null]] as const);
+    await expect(nav.getByRole("link")).toHaveText(anchors.map(([name]) => name));
     await expect(nav.locator("li > [aria-hidden=true]")).toHaveCount(anchors.length - 1);
-    const url = page.url();
-    for (const name of anchors) {
+    for (const [name, anchor] of anchors) {
       const section = nav.getByRole("link", { name, exact: true });
       await expect(section).toBeVisible();
+      if (anchor) {
+        await expect(section).toHaveAttribute("href", anchor);
+        await section.click();
+        await expect(page.locator(anchor + " h2")).toBeInViewport();
+        expect(new URL(page.url()).hash).toBe(anchor);
+        await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+        continue;
+      }
+      const url = page.url();
       await expect(section).toBeDisabled();
       expect(await section.getAttribute("href")).toBeNull();
       await section.dispatchEvent("click");
@@ -656,6 +670,51 @@ test("the header reserves only the current showcase's anchors without dummy navi
     }
     await chooseSection(page, target);
   }
+});
+
+for (const [width, height] of [
+  [1440, 1440],
+  [768, 1024],
+  [390, 844],
+] as const) {
+  test(`showcase anchors meet the header and the roadmap spans the viewport at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/montenegro/ru#about");
+    await page.locator("#about").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    for (const [index, id] of ["about", "how", "services", "about"].entries()) {
+      if (index > 0) {
+        await page.locator(`header a[href="#${id}"]`).click();
+      }
+      await expect
+        .poll(() =>
+          page.locator("#" + id).evaluate((section) => {
+            const header = document.querySelector("header")!.getBoundingClientRect();
+            return Math.max(
+              Math.abs(header.top),
+              Math.abs(section.getBoundingClientRect().top - header.bottom),
+            );
+          }),
+        )
+        .toBeLessThan(1);
+    }
+    const edges = await page.locator("#how").evaluate((section) => {
+      const { left, right } = section.getBoundingClientRect();
+      const { clientWidth, scrollWidth } = document.documentElement;
+      return [left, right - clientWidth, scrollWidth - clientWidth];
+    });
+    expect(edges).toEqual([0, 0, 0]);
+  });
+}
+
+test("in-page links respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/montenegro/ru");
+  await page.getByRole("link", { name: "О сервисе", exact: true }).press("Enter");
+  await expect(page.locator("#about h2")).toBeInViewport();
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
 });
 
 test("the current section, primary action and anchors stay aligned in every language", async ({
@@ -816,13 +875,21 @@ test("breadcrumbs identify every page and lead to the localized section home", a
     await expect(home).toHaveCSS("text-decoration-line", "underline");
     const current = nav.locator('[aria-current="page"]');
     await expect(current).toHaveCount(1);
-    await expect(current).toHaveText(await page.locator("h1").innerText());
+    await expect(current).toHaveText(
+      path === "/montenegro/ru"
+        ? glossary.translation.forCustomers.ru
+        : await page.locator("h1").innerText(),
+    );
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,
     );
     await home.click();
     await expect(page).toHaveURL(new URL(homePath, page.url()).href);
-    await expect(page.locator("h1")).toHaveText(glossary.translation[homePage][lang]);
+    await expect(page.locator("h1")).toHaveText(
+      homePage === "forCustomers"
+        ? glossary.terms["hero.title"][lang]
+        : glossary.translation.forProviders[lang],
+    );
   }
 });
 

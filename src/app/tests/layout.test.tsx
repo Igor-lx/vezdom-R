@@ -108,7 +108,9 @@ it("switches audiences without rendering the header, footer or account again", a
     await user.click(trigger);
     await user.click(banner.getByRole("link", { name: heading }));
     expect(banner.getByRole("button", { name: "Раздел " + heading })).toBe(trigger);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(heading);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      heading === "Заказчикам" ? "Найдём специалиста" : heading,
+    );
     expect(document.activeElement).toBe(trigger);
     for (const component of unchanged) expect(component).not.toHaveBeenCalled();
   }

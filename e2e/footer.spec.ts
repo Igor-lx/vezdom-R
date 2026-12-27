@@ -36,7 +36,8 @@ test("the footer grows upward with available cabinets and shrinks on logout", as
     await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 768, 1280]) {
       // Leave enough space for the footer to grow upward even on a narrow screen.
-      const height = 1400;
+      await page.setViewportSize({ width, height: 800 });
+      const height = Math.ceil((await geometry()).bottom) + 200;
       await page.setViewportSize({ width, height });
       await expect(account.or(provider)).toHaveCount(0);
       const guest = await geometry();

@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRootClass, useStyleMap } from "@/shared/styles";
@@ -20,7 +21,7 @@ export function AccessDialog({
 }: AccessDialogProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
-  const dialogClasses = useRootClass(s.dialog);
+  const dialogClasses = useRootClass(clsx(s.dialog, mode === "signIn" && s.signIn));
   const registering = mode === "register";
   const [asProvider, setAsProvider] = useState(false);
   const descriptionId = useId();
@@ -39,16 +40,18 @@ export function AccessDialog({
     >
       {children ? (
         <>
-          <p className={s.hint}>{t(registering ? "auth.existing" : "auth.first_time")}</p>
           {registering && (
-            <div className={s.option}>
-              <Checkbox
-                label={t("auth.register_provider")}
-                checked={asProvider}
-                onChange={(event) => setAsProvider(event.currentTarget.checked)}
-                aria-describedby={asProvider ? descriptionId : undefined}
-              />
-            </div>
+            <>
+              <p className={s.hint}>{t("auth.existing")}</p>
+              <div className={s.option}>
+                <Checkbox
+                  label={t("auth.register_provider")}
+                  checked={asProvider}
+                  onChange={(event) => setAsProvider(event.currentTarget.checked)}
+                  aria-describedby={asProvider ? descriptionId : undefined}
+                />
+              </div>
+            </>
           )}
           {children(registering && asProvider ? "provider" : "customer", providerHint)}
         </>

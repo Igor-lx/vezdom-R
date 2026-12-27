@@ -1,2 +1,4 @@
 export { Card } from "./Card";
-export type { CardProps } from "./types";
+export { LinkCard } from "./LinkCard";
+export { CardGroups } from "./CardGroups";
+export type { CardProps, LinkCardProps, CardGroupsProps } from "./types";

@@ -1,0 +1,123 @@
+@layer vezdom.site {
+  .root {
+    --marker-size: 4rem;
+    --step-gap: clamp(var(--space-5), 4vw, var(--space-8));
+    --inset: clamp(var(--space-5), 4vw, var(--space-7));
+    --block-inset: calc(var(--inset) + 36px);
+    --title-lift: var(--space-4);
+    padding-block: calc(var(--block-inset) - var(--title-lift)) var(--block-inset);
+    padding-inline: var(--inset);
+    border-radius: var(--radius);
+    background-color: var(--wash);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+  .title {
+    font-size: var(--section-title-size);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--step-gap);
+    padding: 0;
+    margin: calc(var(--space-6) + var(--title-lift)) 0 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      inset-inline: calc(var(--marker-size) + var(--space-5)) calc(var(--space-5) - var(--step-gap));
+      top: calc(var(--marker-size) / 2);
+      border-block-start: 1px dashed var(--rule);
+    }
+  }
+  .marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--marker-size);
+    aspect-ratio: 1;
+    color: var(--primary);
+    background: var(--surface);
+    border-radius: 50%;
+    svg {
+      width: 48%;
+      height: 48%;
+      stroke-width: 1.6;
+    }
+    span {
+      position: absolute;
+      inset-inline-start: -4px;
+      top: -4px;
+      display: grid;
+      place-items: center;
+      width: var(--icon);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: var(--caption-size);
+      font-weight: var(--strong);
+      box-shadow: 0 0 0 3px var(--wash);
+    }
+  }
+  .heading {
+    margin-top: var(--space-5);
+  }
+  .description {
+    margin-top: var(--space-2);
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  @container (width < 44rem) {
+    .steps {
+      --marker-size: 3.25rem;
+      --step-gap: var(--space-6);
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--step-gap);
+      margin-top: calc(var(--space-5) + var(--title-lift));
+    }
+    .step {
+      grid-template-rows: auto auto;
+      grid-row: auto;
+      row-gap: 0;
+      grid-template-columns: var(--marker-size) minmax(0, 1fr);
+      column-gap: var(--space-5);
+      &:not(:last-child)::after {
+        inset: calc(var(--marker-size) + var(--space-3)) auto calc(var(--space-3) - var(--step-gap))
+          calc(var(--marker-size) / 2);
+        border-block-start: none;
+        border-inline-start: 1px dashed var(--rule);
+      }
+    }
+    .marker {
+      grid-row: span 2;
+      align-self: start;
+    }
+    .heading {
+      margin-top: 0;
+    }
+  }
+  @container (width < 21rem) {
+    .steps {
+      --marker-size: 2.75rem;
+    }
+    .step {
+      column-gap: var(--space-4);
+    }
+    .marker span {
+      width: var(--icon-sm);
+    }
+    .heading {
+      font-size: var(--text-size);
+    }
+    .description {
+      font-size: var(--footer-size);
+    }
+  }
+}

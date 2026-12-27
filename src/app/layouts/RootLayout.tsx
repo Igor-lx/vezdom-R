@@ -3,7 +3,7 @@ import { useRootClass, useStyleMap } from "@/shared/styles";
 import { lazy, memo, useMemo, useRef } from "react";
 import { PageNavigation } from "./PageNavigation";
 import { PageBoundary, PageOutlet } from "./PageOutlet";
-import { useNavigate, useParams } from "react-router-dom";
+import { ScrollRestoration, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
@@ -83,11 +83,8 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
       <PageBoundary>
         {locale && <PublicPageLinks />}
         <div className={s.layout}>
-          <div>
-            <Header homeLinkRef={homeLinkRef} session={<HeaderSession />} />
-            <PageCountry classNames={countryClasses} />
-          </div>
-          <PageNavigation main={main} />
+          <Header homeLinkRef={homeLinkRef} session={<HeaderSession />} />
+          <PageCountry classNames={countryClasses} />
           <main ref={main} tabIndex={-1} className={s.main}>
             {locale ? <PageOutlet /> : <NotFoundPage />}
           </main>
@@ -97,6 +94,8 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
             )}
           </Footer>
         </div>
+        <PageNavigation main={main} />
+        <ScrollRestoration />
       </PageBoundary>
     </SiteLocaleContext>
   );

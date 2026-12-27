@@ -1,0 +1,40 @@
+@layer vezdom.site {
+  .root {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(var(--space-6), 7vw, 6rem);
+    padding-block: var(--space-3);
+    overflow-wrap: anywhere;
+  }
+  .title {
+    font-size: var(--section-title-size);
+    text-wrap: balance;
+  }
+  .description {
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .intro .description {
+    font-size: clamp(var(--text-size), 1.4vw, 1.125rem);
+    margin-top: var(--space-4);
+  }
+  .item svg {
+    width: var(--icon);
+    height: var(--icon);
+    color: var(--secondary);
+  }
+  .item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    & + & {
+      margin-top: var(--space-5);
+      border-top: 1px solid var(--line);
+      padding-top: var(--space-5);
+    }
+  }
+  .heading,
+  .item .description {
+    grid-column: 2;
+  }
+}

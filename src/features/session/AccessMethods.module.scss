@@ -7,6 +7,9 @@
 
     display: grid;
     min-width: 0;
+    > .telegram {
+      margin-block-start: var(--sign-in-telegram-offset, 0px);
+    }
     > * + * {
       margin-block-start: var(--space-3);
     }

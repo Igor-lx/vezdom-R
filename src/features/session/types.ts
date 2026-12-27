@@ -43,7 +43,7 @@ export type LogoutAction = {
 };
 export type AccessMode = "signIn" | "register";
 export type DialogMode = { kind: AccessMode } | { kind: "switchTelegram"; revision: number } | null;
-type DialogStyles = StyleProps<"dialog" | "hint" | "option" | "description">;
+type DialogStyles = StyleProps<"dialog" | "signIn" | "hint" | "option" | "description">;
 export type DialogFrame = DialogStyles & {
   mode: AccessMode | "switchTelegram";
   onClose: () => void;
@@ -58,7 +58,9 @@ export type SessionControlProps = SessionStyles & DialogStyles & AccessRenderer;
 
 export type AccessStep = "email" | "code" | "editEmail";
 export type AccessFields = { email: string; code: string };
-export type AccessMethodsProps = StyleProps<"form" | "divider" | "afterSubmit" | "link"> & {
+export type AccessMethodsProps = StyleProps<
+  "form" | "telegram" | "divider" | "afterSubmit" | "link"
+> & {
   afterSubmit?: ReactNode;
   defaultEmail?: string;
   codeHint?: string;

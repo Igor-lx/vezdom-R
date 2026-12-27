@@ -1,0 +1,22 @@
+@layer vezdom.site {
+  main > .breadcrumbs {
+    margin-block-end: clamp(var(--space-4), 2vw, var(--space-6));
+  }
+  .sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(var(--space-6), 5vw, var(--space-8));
+  }
+  // Сохраняем высоту при движении между якорями в обе стороны.
+  .sections > :last-child {
+    min-block-size: var(--anchor-space, auto);
+    align-content: start;
+  }
+  .sections > .roadmap {
+    // Внешний край — по ширине макета, содержимое — по сетке страницы.
+    --gutter: calc(50cqi - 50%);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    border-radius: 0;
+  }
+}

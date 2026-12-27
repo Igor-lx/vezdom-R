@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
 import type { PageProps } from "@/pages/types";
 import { sectionHomes } from "@/shared/navigation/sections";
-import { ExampleLink } from "../layouts/ExampleLink";
 import { Navigate, useLocation, type RouteObject } from "react-router-dom";
 import type { Section, SectionHandle } from "@/shared/navigation/types";
 import { AppError } from "../AppError";
@@ -43,24 +42,14 @@ function sectionRoutes(
   Showcase: ComponentType<PageProps>,
   children: RouteObject[],
 ): RouteObject {
-  const example = __DEV_TOOLS__ ? createExampleRoute() : undefined;
   return {
     handle: { section } satisfies SectionHandle,
     children: [
       {
         path: pages[sectionHomes[section]],
         children: [
-          {
-            id: sectionHomes[section],
-            index: true,
-            element: (
-              <>
-                <Showcase />
-                {example && <ExampleLink to={example.path} />}
-              </>
-            ),
-          },
-          ...(example ? [example] : []),
+          { id: sectionHomes[section], index: true, Component: Showcase },
+          ...(__DEV_TOOLS__ ? [createExampleRoute()] : []),
         ],
       },
       ...children,

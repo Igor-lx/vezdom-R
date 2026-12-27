@@ -625,7 +625,9 @@ test("mobile audience switch keeps the active account and fits next to a long na
   await page.getByRole("banner").getByRole("link", { name: "VEZDOM", exact: true }).click();
   for (const label of ["Исполнителям", "Заказчикам"]) {
     await chooseSection(page, label);
-    await expect(page.locator("main h1")).toHaveText(label);
+    await expect(page.locator("main h1")).toHaveText(
+      label === "Заказчикам" ? "Найдём специалиста" : label,
+    );
     await expect(account).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,
@@ -679,27 +681,23 @@ test("button and link appearances can be swapped without swapping their behavior
 });
 
 test("the same example inherits its home from each showcase", async ({ page }) => {
-  await page.goto("/montenegro/ru");
   const sample = page.getByRole("main").getByRole("link", { name: "Пример страницы" });
   const crumbs = page.getByRole("navigation", { name: "Навигационная цепочка" });
   for (const [path, heading] of [
     ["/montenegro/ru", "Заказчикам"],
     ["/montenegro/ru/partners", "Исполнителям"],
   ] as const) {
-    if (path === "/montenegro/ru/partners") await chooseSection(page, heading);
-    await expect(sample).toHaveAttribute("href", path + "/example");
-    await sample.click();
-    await expect(page).toHaveURL(new URL(path + "/example", page.url()).href);
+    await page.goto(path + "/example");
     await expect(page.locator("main > h1")).toHaveText("Пример страницы");
     await expect(crumbs.locator("li")).toHaveText(["Главная/", "Пример страницы"]);
     await expect(sectionMenu(page)).toHaveText(heading);
-    await expect(sample).toHaveCount(0);
     const home = crumbs.getByRole("link", { name: "Главная" });
     await expect(home).toHaveAttribute("href", path);
     await page.reload();
     await home.click();
     await expect(page).toHaveURL(new URL(path, page.url()).href);
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText(heading);
+    await expect(sample).toHaveCount(0);
   }
 });
 
@@ -904,8 +902,8 @@ for (const [profile, name, path, logout, home] of [
       await request;
       await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
       await expect(page).toHaveURL(home);
-      await expect(page.locator("main > h1")).toHaveText(
-        home.endsWith("/partners") ? "Исполнителям" : "Заказчикам",
+      await expect(page.locator("main h1")).toHaveText(
+        home.endsWith("/partners") ? "Исполнителям" : "Найдём специалиста",
       );
       await page.goBack();
       await expect(page).toHaveURL("/montenegro/ru/dev");
@@ -945,7 +943,7 @@ test("a rejected logout keeps the current cabinet open until retry succeeds", as
   await clickButton(page, "Повторить выход");
   await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
   await expect(page).toHaveURL("/montenegro/ru");
-  await expect(page.locator("main > h1")).toHaveText("Заказчикам");
+  await expect(page.locator("main h1")).toHaveText("Найдём специалиста");
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/dev");
 });

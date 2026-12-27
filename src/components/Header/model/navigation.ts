@@ -1,16 +1,17 @@
 import { hasProviderRole, type Session } from "@/entities/session";
+import { showcaseSections } from "@/shared/config/routes";
 import type { PageContext } from "@/shared/navigation/types";
 import type { AnchorsByPage, PrimaryAction, ProfileActions } from "./types";
 
 // Remove disabled on each page once the section with the matching id exists.
-const howItWorks = { to: "#how", label: "how", disabled: true } as const;
-const services = { to: "#services", label: "services", disabled: true } as const;
-const about = { to: "#about", label: "about", disabled: true } as const;
+const howItWorks = { to: `#${showcaseSections.how}`, label: "how" } as const;
+const services = { to: `#${showcaseSections.services}`, label: "services" } as const;
+const about = { to: `#${showcaseSections.about}`, label: "about" } as const;
 const questions = { to: "#questions", label: "questions", disabled: true } as const;
 const noAnchors = [] as const;
 const anchorsByPage: AnchorsByPage = {
   forCustomers: [howItWorks, services, about, questions],
-  forProviders: [howItWorks],
+  forProviders: [{ ...howItWorks, disabled: true }],
 };
 
 export function pageAnchors(id: PageContext["id"]) {

@@ -6,7 +6,7 @@ import { formatTokens } from "./formatTokens";
 import styles from "./Foundations.module.scss";
 
 const sizeSample = (name: string) => ({ name, style: { fontSize: `var(--${name}-size)` } });
-const headings = ["h1", "h2", "h3"].map(sizeSample);
+const headings = ["hero-title", "h1", "section-title", "h2", "h3"].map(sizeSample);
 const weights = ["regular", "medium", "strong"].map((name) => ({
   name,
   style: { fontWeight: `var(--${name})` },

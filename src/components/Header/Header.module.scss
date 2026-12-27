@@ -27,7 +27,7 @@
     display: grid;
     grid-template-columns: var(--edge) max-content max-content minmax(0, 1fr) var(--edge);
     background: var(--surface);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid color-mix(in srgb, var(--rule) 25%, var(--line));
   }
   .utility {
     grid-column: 1 / -1;

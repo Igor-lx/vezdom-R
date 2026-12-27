@@ -1,0 +1,22 @@
+@layer vezdom.site {
+  .root {
+    padding-block-start: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+  .title {
+    font-size: var(--section-title-size);
+    margin-block-end: var(--space-6);
+  }
+  .sectionLabel {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: start;
+    svg {
+      width: var(--icon);
+      height: var(--icon);
+      color: var(--secondary);
+    }
+  }
+}

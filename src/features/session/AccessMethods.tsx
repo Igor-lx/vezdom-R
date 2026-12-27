@@ -52,7 +52,9 @@ export function AccessMethods({
         />
       ) : (
         <>
-          <Button onClick={onTelegram}>{t("auth.telegram")}</Button>
+          <Button className={s.telegram} onClick={onTelegram}>
+            {t("auth.telegram")}
+          </Button>
           <LabeledDivider classNames={dividerClasses}>{t("auth.or")}</LabeledDivider>
           <Input
             key="email"
