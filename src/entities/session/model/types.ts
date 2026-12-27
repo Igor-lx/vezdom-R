@@ -8,7 +8,7 @@ export type Session = {
   company: boolean;
   manager: boolean;
 } & (
-  | { identity: "guest"; hasHistory: boolean; providerStatus: "absent" }
+  | { identity: "guest"; providerStatus: "absent" }
   | { identity: "account"; method: "telegram" | "email" | null; providerStatus: ProviderStatus }
 );
 

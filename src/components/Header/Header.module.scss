@@ -1,3 +1,5 @@
+@use "../../shared/styles/toolbar";
+
 @layer vezdom.site {
   .bar {
     container-type: inline-size;
@@ -87,7 +89,7 @@
     .navigation {
       justify-self: end;
     }
-    .primary + .navigation {
+    :is(.primary, .profileLink) + .navigation {
       grid-column: 3;
       margin-inline-start: var(--navigation-gap);
     }
@@ -102,15 +104,27 @@
     color: var(--link);
     cursor: default;
   }
-  .primary {
+  .primary,
+  .profileLink {
     // Левый край совпадает с кнопкой выбора раздела в верхнем ряду.
     --section-inset: calc(var(--separator-width) + var(--toolbar-gap));
     justify-self: start;
     margin-inline-start: var(--section-inset);
+  }
+  .profileLink {
+    @include toolbar.control;
+    display: inline-flex;
+    align-items: center;
+    white-space: normal;
+    svg {
+      @include toolbar.icon;
+    }
+  }
+  .primary {
     width: var(--primary-width);
     min-height: 44px;
-    padding-inline: var(--space-4);
     font-size: var(--button-sm-size);
+    padding-inline: var(--space-4);
     &:disabled {
       background: var(--primary);
       border-color: var(--primary);
@@ -138,7 +152,7 @@
     .primary {
       --primary-width: 13.5rem;
     }
-    .primary + .navigation {
+    :is(.primary, .profileLink) + .navigation {
       margin-inline-start: calc(var(--navigation-gap) / 2);
     }
   }
@@ -146,11 +160,11 @@
     .utility,
     .inner {
       --toolbar-gap: var(--space-1);
-    }
-    .utility {
       --toolbar-inset: 6px;
       --toolbar-icon-gap: var(--space-1);
       --toolbar-font: var(--caption-size);
+    }
+    .utility {
       --toolbar-padding: var(--space-1);
     }
   }
@@ -176,7 +190,8 @@
       grid-column: 2 / -1;
       max-width: 100%;
     }
-    .primary {
+    .primary,
+    .profileLink {
       grid-column: 2 / -1;
       max-width: calc(100% - var(--section-inset));
     }
@@ -212,8 +227,6 @@
     .utility,
     .inner {
       --toolbar-gap: 2px;
-    }
-    .utility {
       --toolbar-inset: 4px;
       --toolbar-icon-gap: 2px;
     }
@@ -255,8 +268,11 @@
       display: none;
     }
 
-    .primary {
+    .primary,
+    .profileLink {
       --section-inset: 0px;
+    }
+    .primary {
       width: 100%;
     }
   }

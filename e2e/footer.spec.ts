@@ -1,18 +1,26 @@
 import { test, expect } from "@playwright/test";
 import { glossary } from "../src/shared/i18n/glossary";
 
-test("the footer reserves the requests row without exposing an unavailable link", async ({
-  page,
-}) => {
+test("the footer grows upward with available cabinets and shrinks on logout", async ({ page }) => {
   const footer = page.getByRole("contentinfo");
-  const requests = footer.locator('a[href$="/requests"]');
+  const account = footer.locator('a[href$="/account"]');
+  const provider = footer.locator('a[href$="/provider"]');
+  const switchTo = async (name: string) => {
+    await page.locator('header [data-session="signedIn"] button[aria-haspopup="dialog"]').click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: new RegExp(name) })
+      .click();
+  };
   const geometry = () =>
     footer.evaluate((root) => {
-      const elements = [root, ...Array.from(root.querySelectorAll("h2, address, small, nav"))];
-      return elements.map((node) => {
-        const { x, y, width, height } = node.getBoundingClientRect();
-        return [x, y + window.scrollY, width, height];
-      });
+      const footer = root.getBoundingClientRect();
+      const header = document.querySelector("header")!.getBoundingClientRect();
+      return {
+        top: footer.top + window.scrollY,
+        bottom: footer.bottom + window.scrollY,
+        headerHeight: header.height,
+      };
     });
   for (const lang of ["ru", "en", "me"] as const) {
     await page.goto("/montenegro/" + lang);
@@ -27,33 +35,49 @@ test("the footer reserves the requests row without exposing an unavailable link"
     await expect(login).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 768, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      await expect(requests).toHaveCount(0);
-      await expect(
-        footer.getByText(glossary.translation.customer[lang], { exact: true }),
-      ).toBeHidden();
-      const before = await geometry();
+      // Leave enough space for the footer to grow upward even on a narrow screen.
+      const height = 1400;
+      await page.setViewportSize({ width, height });
+      await expect(account.or(provider)).toHaveCount(0);
+      const guest = await geometry();
+      expect(guest.bottom).toBe(height);
       await login.click();
       await page
         .getByRole("dialog")
         .getByRole("button", { name: /Telegram/ })
         .click();
-      await expect(requests).toBeVisible();
-      expect(await geometry()).toEqual(before);
+      await expect(account).toHaveText(glossary.terms.account[lang]);
+      await expect(provider).toHaveCount(0);
+      const customer = await geometry();
+      expect(customer.top).toBeLessThan(guest.top);
+      expect(customer.bottom).toBe(height);
+      expect(customer.headerHeight).toBe(guest.headerHeight);
+      await switchTo("Luke Skywalker");
+      await expect(account).toHaveText(glossary.terms["account.customer"][lang]);
+      await expect(provider).toHaveText(glossary.terms["account.provider"][lang]);
+      const dualRole = await geometry();
+      expect(dualRole.top).toBeLessThan(customer.top);
+      expect(dualRole.bottom).toBe(height);
+      expect(dualRole.headerHeight).toBe(guest.headerHeight);
+      await switchTo("Darth Vaider");
+      await expect(account).toHaveText(glossary.terms.account[lang]);
+      expect(await geometry()).toEqual(customer);
       await logout.click();
       await expect(login).toBeVisible();
-      await expect(requests).toHaveCount(0);
-      expect(await geometry()).toEqual(before);
+      await expect(account.or(provider)).toHaveCount(0);
+      expect(await geometry()).toEqual(guest);
     }
   }
 });
 
-test("the address starts on the last contact row even when it wraps", async ({ page }) => {
+test("the address stays on one desktop line and aligns with the last contact row when wrapping", async ({
+  page,
+}) => {
   await page.goto("/montenegro/ru");
   const contacts = page.locator("footer address");
   await contacts.waitFor();
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [320, 768, 1081, 1280]) {
+  for (const width of [305, 320, 768, 961, 1081, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     const rows = await contacts.evaluate((node) =>
       Array.from(node.children, (child) => {
@@ -63,7 +87,9 @@ test("the address starts on the last contact row even when it wraps", async ({ p
     );
     expect(Math.abs(rows[2]!.y - rows[5]!.y)).toBeLessThan(2);
     expect(rows[5]!.y - rows[4]!.y).toBeCloseTo(rows[4]!.y - rows[3]!.y, 0);
-    if (width >= 1081) expect(rows[5]!.height).toBe(rows[4]!.height);
+    expect(rows[0]!.height).toBe(rows[1]!.height);
+    if (width >= 961) expect(rows[5]!.height).toBe(rows[4]!.height);
+    else expect(rows[5]!.height).toBeGreaterThan(rows[4]!.height);
   }
 });
 

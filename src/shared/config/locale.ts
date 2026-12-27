@@ -1,5 +1,5 @@
-import { countries } from "./countries";
-import { languages } from "../i18n/glossary";
+import { countries } from "./countries.ts";
+import { languages } from "../i18n/glossary.ts";
 import type {
   Country,
   Language,

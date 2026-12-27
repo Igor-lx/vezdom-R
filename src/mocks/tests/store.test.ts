@@ -81,8 +81,8 @@ it("distinguishes browser access from signed-in roles", () => {
   expect(sessionFor("pending", { country: "montenegro", lang: "ru" }).provider_state).toBe(
     "pending",
   );
-  expect(sessionFor("multi", { country: "montenegro", lang: "me" }).destinations).toEqual({
-    client: "/montenegro/me/requests",
+  expect(sessionFor("provider", { country: "montenegro", lang: "me" }).destinations).toEqual({
+    client: "/montenegro/me/account",
     provider: "/montenegro/me/provider",
   });
   expect(sessionFor("admin", { country: "montenegro", lang: "en" }).destinations.admin).toBe(
@@ -107,7 +107,7 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
     category: "home",
   });
   expect(store.signIn({ method: "telegram", account: "customer" })).toBe(false);
-  expect(store.signIn({ method: "telegram", account: "multi" })).toBe(false);
+  expect(store.signIn({ method: "telegram", account: "pending" })).toBe(false);
   expect(store.signIn({ method: "telegram", account: "provider" })).toBe(true);
   expect(store.signIn(add, "customer", revision)).toBe(false);
   expect(store.requests().some((request) => request.id === id)).toBe(false);
@@ -131,6 +131,24 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
     "Darth Vaider",
     "Luke Skywalker",
   ]);
+});
+
+it("applies a preset only to a guest signing in and preserves independent account switching", () => {
+  const store = createMockStore();
+  store.setLoginProfile("pending");
+  store.signIn({ method: "telegram" });
+  const original = store.session(defaultLocale);
+  expect(original.provider_state).toBe("pending");
+  store.setLoginProfile("customer");
+  expect(store.session(defaultLocale)).toEqual(original);
+  store.signIn({ method: "telegram", account: "provider" });
+  expect(store.session(defaultLocale).provider_state).toBe("approved");
+  store.signIn({ method: "telegram", account: "customer" });
+  expect(store.session(defaultLocale).provider_state).toBe("pending");
+  store.update({ profile: "guest" });
+  store.setLoginProfile("auto");
+  store.signIn({ method: "email", email: defaultEmail });
+  expect(store.session(defaultLocale).provider_state).toBe("pending");
 });
 
 it("keeps email identities separate from the last Telegram login", () => {

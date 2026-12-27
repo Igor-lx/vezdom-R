@@ -3,7 +3,6 @@ import type { Session } from "../model/types";
 
 export const guestSession: Session = {
   identity: "guest",
-  hasHistory: false,
   displayName: "",
   providerStatus: "absent",
   company: false,
@@ -22,7 +21,6 @@ export function mapSession(data: SessionResponse): Session {
     return {
       ...common,
       identity: "guest",
-      hasHistory: data.has_guest_history ?? false,
       providerStatus: "absent",
     };
   }

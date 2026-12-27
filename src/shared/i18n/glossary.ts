@@ -89,7 +89,6 @@ export const words = {
       one: "zahtjev",
       many: "zahtjevi",
       with: "zahtjevima",
-      my: "zahtjeve",
     },
     manager: {
       one: "menadžer",
@@ -178,6 +177,7 @@ export function createGlossary(forms = words) {
       `${cap(en.provider.short)} ${en.dashboard}`,
       `${cap(me.dashboard)} ${me.provider.of}`,
     ),
+    "account.empty": tr("Здесь пока пусто", "Nothing here yet", "Ovdje još nema ničega"),
     "account.requests": tr(
       `Мои ${ru.request.many}`,
       `My ${en.request.many}`,
@@ -375,7 +375,6 @@ export function createGlossary(forms = words) {
     signin: terms["auth.sign_in"],
     logout: terms["auth.sign_out"],
     retryLogout: tr("Повторить выход", "Try signing out again", "Ponovite odjavu"),
-    customer: terms["account.requests"],
     manager: terms.manager,
     provider: terms["account.provider"],
     profile: terms["provider.profile"],
@@ -404,11 +403,6 @@ export function createGlossary(forms = words) {
     close: tr("Закрыть", "Close", "Zatvori"),
     backHome: tr("На главную", "Back home", "Na početnu"),
     loading: tr("Загрузка…", "Loading…", "Učitavanje…"),
-    accessDenied: tr(
-      "У вас нет доступа к этой странице.",
-      "You don’t have access to this page.",
-      "Nemate pristup ovoj stranici.",
-    ),
     error: tr("Ошибка загрузки", "Failed to load", "Greška pri učitavanju"),
     retry: tr("Повторить", "Try again", "Pokušajte ponovo"),
     account: terms.account,
@@ -463,7 +457,7 @@ export const glossary = createGlossary();
 
 // Only development components register this namespace.
 export function createDevelopmentGlossary({ forms, terms } = glossary) {
-  const { ru, en, me, telegram } = forms;
+  const { ru, en, me, telegram, email } = forms;
   return {
     pages: tr("Страницы", "Pages", "Stranice"),
     demoCode: tr("Демо-код {{code}}", "Demo code {{code}}", "Demo kod {{code}}"),
@@ -572,14 +566,20 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
       "Where can I check the status?",
       "Gdje mogu da provjerim status?",
     ),
-    openRequests: tr(
-      `Открыть мои ${ru.request.many}`,
-      `View my ${en.request.many}`,
-      `Otvori moje ${me.request.my}`,
-    ),
     development: tr("Разработка", "Development", "Razvoj"),
     scenarios: tr("Сценарии", "Scenarios", "Scenariji"),
-    user: tr("Пользователь", "User", "Korisnik"),
+    currentSession: tr("Текущая сессия", "Current session", "Trenutna sesija"),
+    currentSessionHint: tr(
+      "Меняет пользователя сразу, без формы входа.",
+      "Switch users immediately without the sign-in form.",
+      "Odmah promijenite korisnika bez obrasca za prijavu.",
+    ),
+    loginProfile: tr("Роли при входе", "Roles at sign-in", "Uloge pri prijavi"),
+    loginProfileHint: tr(
+      `Для входа и регистрации через ${telegram} или ${cap(email)}. Выбор сохраняется до сброса или обновления страницы.`,
+      `For sign-in and registration via ${telegram} or ${cap(email)}. The selection lasts until reset or reload.`,
+      `Za prijavu i registraciju putem ${telegram} ili ${cap(email)}. Izbor važi do resetovanja ili osvježavanja stranice.`,
+    ),
     response: tr("Ответ API для данных", "API response for data", "API odgovor za podatke"),
     delay: tr("Задержка ответа", "Response delay", "Kašnjenje odgovora"),
     duration: tr("{{ms}} мс", "{{ms}} ms", "{{ms}} ms"),
@@ -614,6 +614,7 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
       session: tr("Сессия", "Session", "Sesija"),
     },
     profiles: {
+      auto: tr("По данным аккаунта", "Use account roles", "Prema nalogu"),
       guest: tr("Гость", "Guest", "Gost"),
       history: tr(
         `Гость с ${ru.request.with}`,
@@ -621,22 +622,21 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
         `Gost sa ${me.request.with}`,
       ),
       customer: terms.customer,
+      provider: terms.provider,
       incomplete: tr(
-        `${cap(ru.provider.one)} без профиля`,
-        `${cap(en.provider.short)} without a ${en.profile}`,
-        `${cap(me.provider.one)} bez profila`,
+        `${cap(ru.provider.one)} · без профиля`,
+        `${cap(en.provider.short)} · no profile`,
+        `${cap(me.provider.one)} · bez profila`,
       ),
       pending: tr(
-        `${cap(ru.provider.one)} на проверке`,
-        `${cap(en.provider.short)} under review`,
-        `${cap(me.provider.one)} na provjeri`,
+        `${cap(ru.provider.one)} · на проверке`,
+        `${cap(en.provider.short)} · under review`,
+        `${cap(me.provider.one)} · na provjeri`,
       ),
-      provider: terms.provider,
-      suspended: tr("Доступ приостановлен", "Access suspended", "Pristup je obustavljen"),
-      multi: tr(
-        `${cap(ru.customer.one)} и ${ru.provider.one}`,
-        `${cap(en.customer.one)} and ${en.provider.short}`,
-        `${cap(me.customer.one)} i ${me.provider.one}`,
+      suspended: tr(
+        `${cap(ru.provider.one)} · приостановка`,
+        `${cap(en.provider.short)} · suspended`,
+        `${cap(me.provider.one)} · obustava`,
       ),
       company: tr(cap(ru.rentalCompany.one), `Rental ${en.company}`, cap(me.rentalCompany.one)),
       admin: terms.manager,

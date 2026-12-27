@@ -13,7 +13,6 @@ import { ForProvidersPage } from "@/pages/ForProvidersPage/ForProvidersPage";
 import { PrivacyPage } from "@/pages/PrivacyPage/PrivacyPage";
 import { SignInPage } from "@/pages/SignInPage/SignInPage";
 import { AccountPage } from "@/pages/AccountPage/AccountPage";
-import { RequestsPage } from "@/pages/RequestsPage/RequestsPage";
 import { ManagerPage } from "@/pages/ManagerPage/ManagerPage";
 import { ProviderPage } from "@/pages/ProviderPage/ProviderPage";
 import { ProviderProfilePage } from "@/pages/ProviderProfilePage/ProviderProfilePage";
@@ -80,7 +79,6 @@ export const appRoutes: RouteObject[] = [
         children: [
           sectionRoutes("customers", ForCustomersPage, [
             pageRoute("account", AccountPage),
-            pageRoute("customer", RequestsPage),
             pageRoute("service", ServicePage),
             pageRoute("rentals", RentalsPage),
             pageRoute("fleet", FleetPage),

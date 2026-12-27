@@ -16,8 +16,7 @@
   .action {
     flex: none;
     svg {
-      width: 17px;
-      height: 17px;
+      @include toolbar.icon("(width < 36rem)");
     }
   }
   .secondary {
@@ -74,12 +73,6 @@
     // Резервируем ровно столько строк, сколько занимает текущий перевод.
     &[aria-hidden="true"] {
       visibility: hidden;
-    }
-  }
-  @container (width < 36rem) {
-    .action svg {
-      width: 15px;
-      height: 15px;
     }
   }
   @container (width < 23rem) {

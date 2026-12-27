@@ -1,10 +1,10 @@
-import { useContext } from "react";
-import { useMatches } from "react-router-dom";
-import { SiteLocaleContext } from "./useSiteLocale";
+import { createContext, useContext } from "react";
+import type { VisiblePage } from "./types";
 import { resolvePageContext } from "./pageContext";
 
+export const missingPage = { ...resolvePageContext([]), status: "missing" } as const;
+export const VisiblePageContext = createContext<VisiblePage>(missingPage);
+
 export function usePageContext() {
-  const matches = useMatches();
-  const locale = useContext(SiteLocaleContext);
-  return resolvePageContext(locale ? matches : []);
+  return useContext(VisiblePageContext);
 }

@@ -37,7 +37,7 @@ it("changes all English role labels from one entry without touching routes or ot
   expect(translation.forProviders).toBe("For partners");
   expect(translation.provider).toBe("Partner dashboard");
   expect(translation.profile).toBe("Partner profile");
-  expect(dev.profiles.multi).toBe("Customer and partner");
+  expect(dev.profiles.provider).toBe("Partner");
   for (const labels of [translation, terms, dev.profiles])
     expect(Object.values(labels).join(" ")).not.toMatch(/provider/i);
   expect(resourcesFor("ru", source)).toEqual(resourcesFor("ru"));

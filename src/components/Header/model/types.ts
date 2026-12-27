@@ -8,4 +8,5 @@ export type AnchorsByPage = Partial<Record<PageId, readonly PageAnchor[]>>;
 export type PrimaryAction =
   | { kind: "request.submit"; category?: (typeof services)[number]["category"] }
   | { kind: "provider.become"; target: "signin" | "profile" }
+  | { kind: "provider.profile.edit"; target: "profile" }
   | null;

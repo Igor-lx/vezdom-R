@@ -22,7 +22,6 @@ it.each([
   ["/provider/profile", "profile", "forProviders", "account"],
   ["/car-rental/company", "company", "forProviders", "company"],
   ["/account", "account", "forCustomers", "account"],
-  ["/requests", "customer", "forCustomers", "customer"],
   ["/_office", "office", "forCustomers", "manager"],
   ["/_office/customers", "customers", "forCustomers", "manager"],
   ["/_office/rentals", "officeRentals", "forCustomers", "manager"],
@@ -33,6 +32,10 @@ it.each([
   expect(current).toMatchObject({ id, home, access });
 });
 
+it("keeps requests inside the account without a standalone route", () => {
+  expect(page("/requests").id).toBeNull();
+});
+
 it("chooses page anchors independently of the inherited section", () => {
   expect(pageAnchors("forCustomers").map(({ to }) => to)).toEqual([
     "#how",
@@ -41,17 +44,23 @@ it("chooses page anchors independently of the inherited section", () => {
     "#questions",
   ]);
   expect(pageAnchors("forProviders").map(({ to }) => to)).toEqual(["#how"]);
-  for (const path of ["/privacy", "/requests", "/provider", "/partners/example", "/missing"]) {
+  for (const path of ["/privacy", "/account", "/provider", "/partners/example", "/missing"]) {
     expect(pageAnchors(page(path).id)).toEqual([]);
   }
 });
 
 it.each(profiles)("offers personal navigation according to the roles of %s", (profile) => {
   const session = mapSession(sessionFor(profile, defaultLocale));
-  const both = ["incomplete", "pending", "provider", "suspended", "multi"].includes(profile);
+  const both = ["incomplete", "pending", "provider", "suspended"].includes(profile);
   const cabinets = selectPersonalCabinets(session);
   if (both)
-    expect(cabinets).toEqual({ customer: "account.customer", provider: "account.provider" });
+    expect(cabinets).toEqual({
+      customer: "account.customer",
+      provider: {
+        label: "account.provider",
+        page: profile === "incomplete" ? "profile" : "provider",
+      },
+    });
   else if (profile === "customer")
     expect(cabinets).toEqual({ customer: "account", provider: null });
   else expect(cabinets).toBeNull();
@@ -62,11 +71,20 @@ it.each(profiles)("computes the primary action for %s without changing the showc
   expect(primaryAction(page("").id, session)).toEqual({ kind: "request.submit" });
   const target = profile === "customer" ? "profile" : "signin";
   expect(primaryAction(page("/partners").id, session)).toEqual(
-    ["incomplete", "pending", "provider", "suspended", "multi"].includes(profile)
+    ["incomplete", "pending", "provider", "suspended"].includes(profile)
       ? null
       : { kind: "provider.become", target },
   );
-  expect(primaryAction(page("/provider").id, session)).toBeNull();
+});
+
+it("uses the visible cabinet's action and hides it on the profile and missing pages", () => {
+  expect(primaryAction(page("/account").id)).toBe(primaryAction(page("").id));
+  expect(primaryAction(page("/provider").id)).toEqual({
+    kind: "provider.profile.edit",
+    target: "profile",
+  });
+  expect(primaryAction(page("/provider/profile").id)).toBeNull();
+  expect(primaryAction(null)).toBeNull();
 });
 
 it("does not offer registration before session resolution or an action for a missing service", () => {

@@ -17,7 +17,8 @@ it.each([
   ["incomplete", "provider", "incomplete", "profile"],
   ["pending", "provider", "pending", null],
   ["suspended", "provider", "suspended", null],
-  ["multi", "provider", "approved", null],
+  ["pending", "customer", "pending", null],
+  ["suspended", "customer", "suspended", null],
 ] as const)(
   "resolves %s registering as %s after verification",
   (profile, intent, status, target) => {
@@ -31,9 +32,47 @@ it.each([
     if (original.authenticated) expect(session.displayName).toBe(original.display_name);
     expect(session.providerStatus).toBe(status);
     expect(selectCabinets(session)).toEqual(
-      status === "absent" ? ["customer"] : ["customer", "provider"],
+      status === "absent" || status === "incomplete" ? ["customer"] : ["customer", "provider"],
     );
     expect(accessDestination(intent, session)).toBe(target);
+  },
+);
+
+it.each([
+  ["customer", "absent", "incomplete", "profile"],
+  ["incomplete", "incomplete", "incomplete", "profile"],
+  ["pending", "pending", "pending", null],
+  ["provider", "approved", "approved", null],
+  ["suspended", "suspended", "suspended", null],
+] as const)(
+  "replays %s for both methods without opening a session on selection",
+  (preset, before, after, target) => {
+    const store = createMockStore();
+    const guest = store.get();
+    store.setLoginProfile(preset);
+    expect(store.get()).toBe(guest);
+    expect(selectCabinets(mapSession(store.session(defaultLocale)))).toEqual([]);
+    for (const login of [
+      { method: "telegram" },
+      { method: "email", email: defaultEmail },
+    ] as const) {
+      for (const intent of ["provider", "customer"] as const) {
+        expect(store.signIn(login, intent)).toBe(true);
+        const response = sessionSchema.parse(store.session(defaultLocale));
+        const session = mapSession(response);
+        const expected = intent === "provider" ? after : before;
+        expect(response.roles).toEqual(expected === "absent" ? ["client"] : ["client", "provider"]);
+        expect(response.auth_method).toBe(login.method);
+        expect(response.display_name).toBe("Darth Vaider");
+        expect(session.providerStatus).toBe(expected);
+        expect(accessDestination(intent, session)).toBe(intent === "provider" ? target : null);
+        store.update({ profile: "guest" });
+        expect(store.getLoginProfile()).toBe(preset);
+        expect(selectCabinets(mapSession(store.session(defaultLocale)))).toEqual([]);
+      }
+    }
+    store.reset();
+    expect(store.getLoginProfile()).toBe("auto");
   },
 );
 

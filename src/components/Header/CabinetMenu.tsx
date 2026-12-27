@@ -27,8 +27,8 @@ export function CabinetMenu({ classNames }: CabinetMenuProps) {
           <Link className={s.link} end to={account}>
             {t(customer)}
           </Link>
-          <Link className={s.link} end to={href("provider", locale)}>
-            {t(provider)}
+          <Link className={s.link} end to={href(provider.page, locale)}>
+            {t(provider.label)}
           </Link>
         </Dropdown>
       ) : (

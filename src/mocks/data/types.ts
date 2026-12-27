@@ -1,8 +1,9 @@
-import type { personalProfiles, profiles, responseModes } from "./scenarios";
+import type { loginProfiles, personalProfiles, profiles, responseModes } from "./scenarios";
 import type { SessionResponse } from "@/services/types";
 export type AccessMethod = NonNullable<SessionResponse["auth_method"]>;
 export type Profile = (typeof profiles)[number];
 export type PersonalProfile = (typeof personalProfiles)[number];
+export type LoginProfile = (typeof loginProfiles)[number];
 export type TelegramId = Exclude<PersonalProfile, "incomplete"> | `tg:${number}`;
 export type TelegramChoice = TelegramId | "new";
 export type TelegramIdentity = { id: TelegramId; name: string; profile: PersonalProfile };

@@ -1,7 +1,9 @@
-import { siteRoot } from "./locale";
+import { siteRoot } from "./locale.ts";
 import type { SiteLocale, PageId } from "./types";
 
 export type { Language, PageId, LanguageProps } from "./types";
+
+export const devPaths = { root: "dev", ui: "ui", mocks: "mocks", example: "example" } as const;
 
 export const pages = {
   forCustomers: "",
@@ -9,7 +11,6 @@ export const pages = {
   privacy: "privacy",
   signin: "sign-in",
   account: "account",
-  customer: "requests",
   manager: "manager",
   provider: "provider",
   profile: "provider/profile",

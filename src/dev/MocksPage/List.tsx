@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { dataKeys } from "@/services/sessionCache";
+import { fetchRequests } from "@/entities/requests";
 import { api } from "@/services/api";
 import type { ListProps } from "./types";
 import { Preview } from "./Preview";
@@ -10,7 +11,7 @@ export function List({ source, classNames }: ListProps) {
     queryFn: async ({ signal }) => {
       switch (source) {
         case "requests":
-          return (await api.requests(signal)).requests;
+          return fetchRequests(signal);
         case "companies":
           return (await api.companies(signal)).companies;
         case "bookings":

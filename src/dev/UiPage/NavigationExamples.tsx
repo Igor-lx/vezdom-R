@@ -1,3 +1,5 @@
+import { useSessionSelection } from "@/entities/session";
+import { selectPersonalCabinets } from "@/features/session/model";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import type { NavigationExamplesProps } from "./types";
 import { useStyleMap } from "@/shared/styles";
@@ -22,6 +24,11 @@ export const NavigationExamples = memo(function NavigationExamples({
   const locale = useSiteLocale();
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
+  const state = useSessionSelection(selectPersonalCabinets);
+  const account =
+    state.status === "ready" && state.value ? (
+      <Link to={href("account", locale)}>{t(state.value.customer, { ns: "terms" })}</Link>
+    ) : null;
   const panels = [
     {
       id: "request",
@@ -31,7 +38,7 @@ export const NavigationExamples = memo(function NavigationExamples({
     {
       id: "status",
       label: t("status"),
-      content: <Link to={href("customer", locale)}>{t("openRequests")}</Link>,
+      content: account ?? t("account", { ns: "terms" }),
     },
   ];
   return (
@@ -45,7 +52,7 @@ export const NavigationExamples = memo(function NavigationExamples({
         <Dropdown label={t("sections")}>
           <Link to={href("forProviders", locale)}>{t("forProviders", { ns: "translation" })}</Link>
           <Link to={href("rentals", locale)}>{t("rentals", { ns: "translation" })}</Link>
-          <Link to={href("customer", locale)}>{t("customer", { ns: "translation" })}</Link>
+          {account}
         </Dropdown>
       </div>
       <Link to={href("forCustomers", locale)} disabled>

@@ -10,7 +10,7 @@ const session = {
   company: false,
   provider: false,
   roles: ["client"],
-  destinations: { client: "/montenegro/ru/requests" },
+  destinations: { client: "/montenegro/ru/account" },
 };
 
 describe("session destinations", () => {
@@ -50,6 +50,7 @@ it("validates and trims a request before the mock store receives it", () => {
 
 it.each([
   { client: false, roles: [] },
+  { provider: true, roles: ["provider"], destinations: { provider: "/provider" } },
   { roles: ["client", "client"] },
   { provider_state: "approved" },
   { authenticated: false, auth_method: "email" },

@@ -2,7 +2,7 @@ import type { RootLayoutProps, SiteLayoutProps } from "./types";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { lazy, memo, useMemo, useRef } from "react";
 import { PageNavigation } from "./PageNavigation";
-import { PageOutlet } from "./PageOutlet";
+import { PageBoundary, PageOutlet } from "./PageOutlet";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageCountry } from "@/components/PageCountry/PageCountry";
@@ -17,7 +17,7 @@ import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
 import { defaultLocale, htmlLanguage, parseLocale, siteRoot } from "@/shared/config/locale";
 import { SiteLocaleContext, useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { usePageContext } from "@/shared/navigation/usePageContext";
-import { href } from "@/shared/config/routes";
+import { devPaths, href } from "@/shared/config/routes";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { Link } from "@/shared/ui";
 import { PublicPageLinks } from "./PublicPageLinks";
@@ -88,20 +88,24 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
 
   return (
     <SiteLocaleContext value={locale}>
-      {locale && <PublicPageLinks />}
-      <div className={s.layout}>
-        <div>
-          <Header homeLinkRef={homeLinkRef} session={<HeaderSession />} />
-          <PageCountry classNames={countryClasses} />
+      <PageBoundary>
+        {locale && <PublicPageLinks />}
+        <div className={s.layout}>
+          <div>
+            <Header homeLinkRef={homeLinkRef} session={<HeaderSession />} />
+            <PageCountry classNames={countryClasses} />
+          </div>
+          <PageNavigation main={main} />
+          <main ref={main} tabIndex={-1} className={s.main}>
+            {locale ? <PageOutlet /> : <NotFoundPage />}
+          </main>
+          <Footer lang={lang} homeLinkRef={homeLinkRef}>
+            {__DEV_TOOLS__ && (
+              <Link to={`${siteRoot(current)}/${devPaths.root}/${devPaths.ui}`}>{t("uiLink")}</Link>
+            )}
+          </Footer>
         </div>
-        <PageNavigation main={main} />
-        <main ref={main} tabIndex={-1} className={s.main}>
-          {locale ? <PageOutlet /> : <NotFoundPage />}
-        </main>
-        <Footer lang={lang} homeLinkRef={homeLinkRef}>
-          {__DEV_TOOLS__ && <Link to={siteRoot(current) + "/dev/ui"}>{t("uiLink")}</Link>}
-        </Footer>
-      </div>
+      </PageBoundary>
     </SiteLocaleContext>
   );
 });

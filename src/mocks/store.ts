@@ -3,6 +3,7 @@ import {
   initial,
   examples,
   isPersonal,
+  names,
   profiles,
   scenarioMethod,
   sessionFor,
@@ -10,11 +11,13 @@ import {
 import type { RegistrationIntent, RequestDraft } from "@/services/types";
 import type { SiteLocale } from "@/shared/config/types";
 import { createTelegramHistory } from "./telegramHistory";
-import type { DemoLogin, PersonalProfile, ScenarioPatch } from "./data/types";
+import type { DemoLogin, LoginProfile, PersonalProfile, ScenarioPatch } from "./data/types";
 import type { StoredRequest, Listener } from "./types";
 
 export function createMockStore() {
   let scenario = { ...initial };
+  // A login preset is independent of the current identity and in-flight API requests.
+  let loginProfile: LoginProfile = "auto";
   // Only the default mailbox and the first Telegram identity are linked in this demo.
   const telegram = createTelegramHistory();
   let displayName = "";
@@ -32,6 +35,12 @@ export function createMockStore() {
       };
     },
     get: () => scenario,
+    getLoginProfile: () => loginProfile,
+    setLoginProfile(profile: LoginProfile) {
+      if (profile === loginProfile) return;
+      loginProfile = profile;
+      notify();
+    },
     telegramAccounts: telegram.accounts,
     session(locale: SiteLocale) {
       const { profile, method } = scenario;
@@ -87,11 +96,14 @@ export function createMockStore() {
         const email = login.email.trim().toLowerCase();
         if (!email.includes("@")) return false;
         nextOwner = email === defaultEmail ? "customer" : email;
-        displayName = email === defaultEmail ? "" : email;
+        displayName = email === defaultEmail ? names.customer : email;
         profile = savedProfiles.get(nextOwner) ?? "customer";
       }
-      if (guest && intent === "provider" && profile === "customer") profile = "incomplete";
       if (guest) {
+        // Start each explicit sign-in with the chosen roles, then apply registration intent.
+        // Switching Telegram accounts always restores that account's own permissions.
+        if (loginProfile !== "auto") profile = loginProfile;
+        if (intent === "provider" && profile === "customer") profile = "incomplete";
         for (const request of additions.values()) {
           if (request.owner === owner) request.owner = nextOwner;
         }
@@ -106,6 +118,7 @@ export function createMockStore() {
       additions.clear();
       savedProfiles.clear();
       telegram.reset();
+      loginProfile = "auto";
       displayName = "";
       owner = initial.profile;
       scenario = { ...initial, revision: scenario.revision + 1 };

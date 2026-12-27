@@ -18,17 +18,17 @@ it("only updates consumers whose selected session facts changed", async () => {
   const customer = sessionFor("customer", defaultLocale);
   client.setQueryData(key, customer);
   const nameRender = vi.fn();
-  const requestsRender = vi.fn();
+  const accountRender = vi.fn();
   const providerRender = vi.fn();
   function Name() {
     const state = useSessionSelection(selectActiveSession);
     nameRender();
     return state.status === "ready" && <span>{state.value?.name}</span>;
   }
-  function Requests() {
-    const state = usePageAccess("customer");
-    requestsRender();
-    return state.status === "ready" && state.value && <span>requests</span>;
+  function Account() {
+    const state = usePageAccess("account");
+    accountRender();
+    return state.status === "ready" && state.value && <span>account</span>;
   }
   function Provider() {
     const state = usePageAccess("provider");
@@ -38,12 +38,12 @@ it("only updates consumers whose selected session facts changed", async () => {
   render(
     <QueryClientProvider client={client}>
       <Name />
-      <Requests />
+      <Account />
       <Provider />
     </QueryClientProvider>,
   );
   expect(screen.getByText(customer.display_name)).toBeTruthy();
-  expect(screen.getByText("requests")).toBeTruthy();
+  expect(screen.getByText("account")).toBeTruthy();
   vi.clearAllMocks();
   const provider = {
     // Only the role changes in this step.
@@ -56,13 +56,13 @@ it("only updates consumers whose selected session facts changed", async () => {
   });
   await screen.findByText("provider");
   expect(nameRender).not.toHaveBeenCalled();
-  expect(requestsRender).not.toHaveBeenCalled();
+  expect(accountRender).not.toHaveBeenCalled();
   vi.clearAllMocks();
   act(() => {
     client.setQueryData(key, { ...provider, auth_method: "telegram" });
   });
   await waitFor(() => expect(nameRender).toHaveBeenCalled());
-  expect(requestsRender).not.toHaveBeenCalled();
+  expect(accountRender).not.toHaveBeenCalled();
   expect(providerRender).not.toHaveBeenCalled();
   vi.clearAllMocks();
   act(() => {
@@ -70,11 +70,11 @@ it("only updates consumers whose selected session facts changed", async () => {
   });
   await screen.findByText("New name");
   expect(providerRender).not.toHaveBeenCalled();
-  expect(requestsRender).not.toHaveBeenCalled();
+  expect(accountRender).not.toHaveBeenCalled();
   act(() => {
     client.setQueryData(key, sessionFor("guest", defaultLocale));
   });
-  await waitFor(() => expect(screen.queryByText("requests")).toBeNull());
+  await waitFor(() => expect(screen.queryByText("account")).toBeNull());
   expect(screen.queryByText("New name")).toBeNull();
   expect(screen.queryByText("provider")).toBeNull();
 });

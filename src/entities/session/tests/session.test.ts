@@ -10,10 +10,9 @@ it.each(profiles)(
   (profile) => {
     const data = sessionSchema.parse(sessionFor(profile, defaultLocale));
     const session = mapSession(data);
-    const provider = ["incomplete", "provider", "pending", "suspended", "multi"].includes(profile);
-    const personal = profile === "customer" || provider;
+    const provider = ["provider", "pending", "suspended"].includes(profile);
+    const personal = profile === "customer" || profile === "incomplete" || provider;
     expect(canAccess(session, "public")).toBe(true);
-    expect(canAccess(session, "customer")).toBe(personal || profile === "history");
     expect(canAccess(session, "account")).toBe(personal);
     expect(canAccess(session, "provider")).toBe(provider);
     expect(canAccess(session, "company")).toBe(profile === "company");
@@ -43,7 +42,7 @@ it("never infers identity or permissions from names, old URLs or the client flag
     has_guest_history: undefined,
   });
   expect(selectCabinets(guest)).toEqual([]);
-  expect(canAccess(guest, "customer")).toBe(false);
+  expect(canAccess(guest, "account")).toBe(false);
   const user = mapSession({
     ...sessionFor("customer", defaultLocale),
     display_name: "  ",
@@ -60,7 +59,7 @@ it("keeps personal, company and manager sessions independent", () => {
     admin: true,
     roles: ["client", "provider", "admin", "company"],
     destinations: {
-      client: "/requests",
+      client: "/account",
       provider: "/provider",
       admin: "/_office",
       company: "/company",

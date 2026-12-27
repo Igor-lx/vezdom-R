@@ -25,17 +25,22 @@ export function sessionOptions(locale: SiteLocale) {
   });
 }
 
-export function useSessionSelection<T>(select: SessionSelector<T>): SessionSelection<T> {
+export function useSessionSelection<T>(
+  select: SessionSelector<T>,
+  subscribe = true,
+): SessionSelection<T> {
   const locale = useSiteLocale();
   const project = useCallback((data: SessionResponse) => select(mapSession(data)), [select]);
   // Identity and permissions belong to the market. Language only changes legacy destinations.
   // Share one cache entry across translations, even while the first request is pending.
   const query = useQuery({
     ...sessionOptions(identityLocale(locale)),
+    enabled: __DEV_TOOLS__ && subscribe,
+    subscribed: subscribe,
     select: project,
   });
   // Production has no authentication server yet. A failed request is never a guest session.
-  if (!__DEV_TOOLS__) return { status: "ready", value: select(guestSession) };
+  if (!subscribe || !__DEV_TOOLS__) return { status: "ready", value: select(guestSession) };
   if (query.isError) return { status: "error", retry: () => void query.refetch() };
   if (query.isPending) return { status: "loading" };
   return { status: "ready", value: query.data };
@@ -50,5 +55,5 @@ export function useSession(): SessionState {
 
 export function usePageAccess(access: PageAccess) {
   const select = useCallback((session: Session) => canAccess(session, access), [access]);
-  return useSessionSelection(select);
+  return useSessionSelection(select, access !== "public");
 }

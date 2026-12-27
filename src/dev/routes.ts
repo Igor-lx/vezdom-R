@@ -1,16 +1,20 @@
+import { devPaths } from "@/shared/config/routes";
 import type { RouteObject } from "react-router-dom";
 
 export const devRoutes: RouteObject = {
-  path: "dev",
+  path: devPaths.root,
   lazy: { Component: async () => (await import("./DevLayout")).DevLayout },
   children: [
     {
       index: true,
       lazy: { Component: async () => (await import("./RoutesPage/RoutesPage")).RoutesPage },
     },
-    { path: "ui", lazy: { Component: async () => (await import("./UiPage/UiPage")).UiPage } },
     {
-      path: "mocks",
+      path: devPaths.ui,
+      lazy: { Component: async () => (await import("./UiPage/UiPage")).UiPage },
+    },
+    {
+      path: devPaths.mocks,
       lazy: { Component: async () => (await import("./MocksPage/MocksPage")).MocksPage },
     },
   ],
@@ -19,7 +23,7 @@ export const devRoutes: RouteObject = {
 // React Router resolves lazy properties in place. Each section needs its own lazy object.
 export function createExampleRoute() {
   return {
-    path: "example",
+    path: devPaths.example,
     lazy: { Component: async () => (await import("./ExamplePage/ExamplePage")).ExamplePage },
   } satisfies RouteObject;
 }

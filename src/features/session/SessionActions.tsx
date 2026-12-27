@@ -4,6 +4,7 @@ import { ArrowRightLeft, LogOut, RotateCcw, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
 import { Button, Separator } from "@/shared/ui";
+import { formatSessionName } from "./formatSessionName";
 import { sessionAction } from "./actions";
 import type { SessionActionsProps } from "./types";
 import styles from "./SessionControl.module.scss";
@@ -23,9 +24,17 @@ export const SessionActions = memo(function SessionActions({
   const switchLabel = t("auth.switch", { ns: "terms" });
   const secondary = props.kind === "guest" ? props.onRegister : signedIn && props.onSwitchAccount;
   const ActionIcon = signedIn ? LogOut : UserRound;
+  const visibleName = signedIn ? formatSessionName(props.name) : "";
   const name = signedIn && (
     <span className={s.name} title={props.name} dir="auto">
-      {props.name}
+      {visibleName !== props.name && !secondary ? (
+        <>
+          <span aria-hidden="true">{visibleName}</span>
+          <span className={s.waiting}>{props.name}</span>
+        </>
+      ) : (
+        visibleName
+      )}
     </span>
   );
   return (

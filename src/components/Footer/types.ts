@@ -12,6 +12,7 @@ export type FooterLanguagesProps = LanguageProps &
   StyleProps<"languages" | "wide" | "title" | "item" | "toggle" | "links" | "check">;
 export type FooterProps = ContactActions &
   ContactStyles &
+  CabinetLinksProps &
   FooterLanguagesProps & { children?: ReactNode; homeLinkRef?: HomeLinkRef } & StyleProps<
     | "footer"
     | "inner"
@@ -25,4 +26,4 @@ export type FooterProps = ContactActions &
     | "brand"
     | "copyright"
   >;
-export type RequestsLinkProps = StyleProps<"item">;
+export type CabinetLinksProps = StyleProps<"item">;

@@ -2,9 +2,20 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { initI18n } from "@/shared/i18n";
+import { SESSION_NAME_LIMIT } from "../config";
+import { formatSessionName } from "../formatSessionName";
 import { SessionActions } from "../SessionActions";
 
 afterEach(cleanup);
+
+it("truncates the visible name only at a grapheme boundary", () => {
+  const prefix = "A".repeat(SESSION_NAME_LIMIT - 1);
+  for (const letter of ["Б", "e\u0301", "👩‍🔧"]) {
+    const exact = prefix + letter;
+    expect(formatSessionName(exact)).toBe(exact);
+    expect(formatSessionName(exact + "Z")).toBe(exact + "…");
+  }
+});
 
 it("keeps the same control while session data loads, fails, retries and resolves", async () => {
   await initI18n("ru");

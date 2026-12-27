@@ -1,5 +1,5 @@
-import { findService } from "../config/services";
-import { currentSection, sectionHomes } from "./sections";
+import { findService } from "../config/services.ts";
+import { currentSection, sectionHomes } from "./sections.ts";
 import type { PageId } from "../config/types";
 import type { PageContext, PageRules, PageMatch } from "./types";
 
@@ -14,7 +14,6 @@ export const pageRules = {
   rentals: { kind: "catalog", access: "public" },
   fleet: { kind: "catalog", access: "public" },
   account: { kind: "account", access: "account" },
-  customer: { kind: "account", access: "customer" },
   provider: { kind: "account", access: "provider" },
   profile: { kind: "account", access: "account" },
   company: { kind: "account", access: "company" },

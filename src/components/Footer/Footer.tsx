@@ -2,38 +2,39 @@ import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { BrandLink } from "@/components/BrandLink/BrandLink";
-import { usePageAccess } from "@/entities/session";
+import { useSessionSelection } from "@/entities/session";
+import { selectPersonalCabinets } from "@/features/session/model";
 import { CookieSettings } from "@/features/privacy/CookieSettings";
 import { office } from "@/shared/config/office";
 import { href } from "@/shared/config/routes";
 import { brand } from "@/shared/i18n/glossary";
-import { pageRules } from "@/shared/navigation/pageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Link } from "@/shared/ui";
 import { ContactList } from "./ContactList";
 import { FooterLanguages } from "./FooterLanguages";
-import type { FooterProps, RequestsLinkProps } from "./types";
+import type { FooterProps, CabinetLinksProps } from "./types";
 import styles from "./Footer.module.scss";
 
-function RequestsLink({ classNames }: RequestsLinkProps) {
-  const state = usePageAccess(pageRules.customer.access);
+function CabinetLinks({ classNames }: CabinetLinksProps) {
+  const state = useSessionSelection(selectPersonalCabinets);
   const locale = useSiteLocale();
-  const { t } = useTranslation();
+  const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
-  const label = t("customer");
-  if (state.status !== "ready" || !state.value) {
-    // Reserve the translated label's actual height, including wrapping, without a hidden link.
-    return (
-      <span className={s.item} aria-hidden="true">
-        {label}
-      </span>
-    );
-  }
+  if (state.status !== "ready" || !state.value) return null;
+
+  const { customer, provider } = state.value;
   return (
-    <Link className={s.item} to={href("customer", locale)} end>
-      {label}
-    </Link>
+    <>
+      <Link className={s.item} to={href("account", locale)} end>
+        {t(customer)}
+      </Link>
+      {provider && (
+        <Link className={s.item} to={href(provider.page, locale)} end>
+          {t(provider.label)}
+        </Link>
+      )}
+    </>
   );
 }
 
@@ -59,7 +60,7 @@ export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef 
                 {t(id)}
               </Link>
             ))}
-            <RequestsLink classNames={classNames} />
+            <CabinetLinks classNames={classNames} />
           </nav>
           <div className={clsx(s.column, s.information)}>
             <h2 className={s.title}>{t("footerInformation")}</h2>

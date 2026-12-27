@@ -1,33 +1,54 @@
-import { Outlet } from "react-router-dom";
+import { useContext, useMemo } from "react";
+import { Outlet, useMatches } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { PageTitle } from "@/components/PageTitle/PageTitle";
 import { usePageAccess } from "@/entities/session";
-import { usePageContext } from "@/shared/navigation/usePageContext";
+import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
+import { resolvePageContext } from "@/shared/navigation/pageContext";
+import { SiteLocaleContext } from "@/shared/navigation/useSiteLocale";
+import {
+  missingPage,
+  usePageContext,
+  VisiblePageContext,
+} from "@/shared/navigation/usePageContext";
 import { Button } from "@/shared/ui";
-import type { ProtectedPageProps } from "./types";
+import type { PageBoundaryProps } from "./types";
 
-export function PageOutlet() {
-  const { id, access } = usePageContext();
-  if (access === "public") return <Outlet />;
-  if (!id || id === "service") return null;
-  return <ProtectedPage id={id} access={access} />;
+// Until authorized, expose no route-specific metadata to the shell or the page.
+export function PageBoundary({ children }: PageBoundaryProps) {
+  const matches = useMatches();
+  const locale = useContext(SiteLocaleContext);
+  const page = useMemo(
+    () => ({
+      ...resolvePageContext(locale ? matches : []),
+      status: "ready" as const,
+    }),
+    [locale, matches],
+  );
+  const access = usePageAccess(page.access);
+  const visible =
+    access.status === "ready" && access.value
+      ? page
+      : access.status === "ready"
+        ? missingPage
+        : { ...missingPage, ...access };
+  return <VisiblePageContext value={visible}>{children}</VisiblePageContext>;
 }
 
-// Public pages never wait for the account request or subscribe to its changes.
-function ProtectedPage({ id, access }: ProtectedPageProps) {
-  const state = usePageAccess(access);
+export function PageOutlet() {
+  const page = usePageContext();
   const { t } = useTranslation();
-  if (state.status === "ready" && state.value) return <Outlet />;
-  return (
-    <>
-      <PageTitle>{t(id)}</PageTitle>
-      {state.status === "error" ? (
+  switch (page.status) {
+    case "ready":
+      return <Outlet />;
+    case "missing":
+      return <NotFoundPage />;
+    case "loading":
+      return <p role="status">{t("loading")}</p>;
+    case "error":
+      return (
         <div role="alert">
-          {t("error")} <Button onClick={state.retry}>{t("retry")}</Button>
+          {t("error")} <Button onClick={page.retry}>{t("retry")}</Button>
         </div>
-      ) : (
-        <p role="status">{t(state.status === "loading" ? "loading" : "accessDenied")}</p>
-      )}
-    </>
-  );
+      );
+  }
 }

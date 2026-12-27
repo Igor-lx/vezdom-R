@@ -1,9 +1,32 @@
 @layer vezdom.site {
-  .row {
+  .row,
+  .actions,
+  .summary {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--space-3);
+  }
+  .summary {
+    gap: var(--space-1) var(--space-5);
+    font-size: var(--label-size);
+    color: var(--muted);
+    strong {
+      color: var(--ink);
+      font-weight: var(--strong);
+    }
+  }
+  .actions {
+    justify-content: space-between;
+  }
+  @media (max-width: 420px) {
+    .content {
+      padding-inline: var(--space-3);
+    }
+    .content .control {
+      padding-inline: var(--space-2) var(--space-6);
+      font-size: var(--label-size);
+    }
   }
   .delay {
     display: grid;

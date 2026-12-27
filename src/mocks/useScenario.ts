@@ -7,6 +7,11 @@ import type { RegistrationIntent } from "@/services/types";
 import type { SiteLocale } from "@/shared/config/types";
 import type { DemoLogin, ScenarioPatch } from "./data/types";
 
+export function useLoginProfile() {
+  const loginProfile = useSyncExternalStore(store.subscribe, store.getLoginProfile);
+  return { loginProfile, setLoginProfile: store.setLoginProfile };
+}
+
 export function useScenario() {
   const scenario = useSyncExternalStore(store.subscribe, store.get);
   const cache = useQueryClient();

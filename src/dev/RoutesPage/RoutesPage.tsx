@@ -8,7 +8,8 @@ import { pages, href, type PageId } from "@/shared/config/routes";
 import { services } from "@/shared/config/services";
 import { primaryAction } from "@/components/Header/model/navigation";
 import { selectPersonalCabinets } from "@/features/session/model";
-import { useSession } from "@/entities/session";
+import { pageRules } from "@/shared/navigation/pageContext";
+import { canAccess, useSession } from "@/entities/session";
 import { Button, Link } from "@/shared/ui";
 
 export function RoutesPage({ classNames }: RoutesPageProps) {
@@ -31,6 +32,10 @@ export function RoutesPage({ classNames }: RoutesPageProps) {
       <ul className={s.list}>
         {ids
           .filter((id) => id !== "service")
+          .filter((id) => {
+            const { access } = pageRules[id];
+            return access === "public" || (session && canAccess(session, access));
+          })
           .map((id) => {
             const action = primaryAction(id, session);
             const url = href(id, locale, id === "fleet" ? "demo-rent" : undefined);

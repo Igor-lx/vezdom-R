@@ -13,13 +13,15 @@ export type Section = keyof typeof sectionHomes;
 export type SectionHandle = { section: Section };
 export type SectionMatch = Pick<UIMatch, "handle">;
 
-export type PageAccess = "public" | "account" | "customer" | "provider" | "company" | "manager";
+export type PageAccess = "public" | "account" | "provider" | "company" | "manager";
 export type PageRule = {
   kind: "showcase" | "service" | "general" | "catalog" | "account" | "auth" | "other";
   access: PageAccess;
 };
 export type PageRules = Record<PageId, PageRule>;
 export type PageMatch = Pick<UIMatch, "id" | "handle" | "params">;
+export type VisiblePage = PageContext &
+  ({ status: "ready" | "loading" | "missing" } | { status: "error"; retry: () => void });
 export type PageContext = PageRule & {
   id: PageId | null;
   section: Section | null;

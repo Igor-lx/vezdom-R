@@ -44,7 +44,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("updates the account and requests link without rendering the surrounding layout on login or logout", async () => {
+it("updates cabinet links without rendering the surrounding layout on login, switch or logout", async () => {
   vi.stubGlobal("__DEV_TOOLS__", true);
   await initI18n("ru");
   const client = new QueryClient();
@@ -71,15 +71,20 @@ it("updates the account and requests link without rendering the surrounding layo
   ];
   for (const component of stable) expect(component).toHaveBeenCalled();
   const footer = within(screen.getByRole("contentinfo"));
-  const requests = () => footer.queryByRole("link", { name: "Мои заявки" });
-  expect(requests()).toBeNull();
-  for (const session of [sessionFor("customer", defaultLocale), guest]) {
+  const cabinetLabels = () =>
+    footer.queryAllByRole("link", { name: /кабинет/i }).map((link) => link.textContent);
+  expect(cabinetLabels()).toEqual([]);
+  for (const [session, labels] of [
+    [sessionFor("customer", defaultLocale), ["Личный кабинет"]],
+    [sessionFor("provider", defaultLocale), ["Кабинет заказчика", "Кабинет исполнителя"]],
+    [guest, []],
+  ] as const) {
     vi.clearAllMocks();
     act(() => {
       client.setQueryData(key, session);
     });
     await screen.findByRole("button", { name: session.authenticated ? "Выйти" : "Войти" });
-    await waitFor(() => expect(Boolean(requests())).toBe(session.authenticated));
+    await waitFor(() => expect(cabinetLabels()).toEqual(labels));
     expect(SessionControl).toHaveBeenCalled();
     for (const component of stable) expect(component).not.toHaveBeenCalled();
   }

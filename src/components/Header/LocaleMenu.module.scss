@@ -8,8 +8,7 @@
     display: inline-flex;
   }
   .icon svg {
-    width: 17px;
-    height: 17px;
+    @include toolbar.icon;
   }
   .label {
     gap: var(--space-1);
@@ -74,12 +73,6 @@
     margin-inline-start: auto;
     width: 1em;
     height: 1em;
-  }
-  @container (width <= 56rem) {
-    .icon svg {
-      width: 15px;
-      height: 15px;
-    }
   }
   @container (19rem <= width <= 45rem) {
     .root:has(.audience) .options:not([hidden]) {

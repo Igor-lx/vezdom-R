@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button, Dialog, Input, Select } from "@/shared/ui";
-import { profiles, responseModes } from "@/mocks/data/scenarios";
-import { useScenario } from "@/mocks/useScenario";
+import { loginProfiles, profiles, responseModes } from "@/mocks/data/scenarios";
+import { useLoginProfile, useScenario } from "@/mocks/useScenario";
 import styles from "./MocksPage.module.scss";
 
 export function Scenarios({ classNames }: ScenariosProps) {
@@ -14,6 +14,7 @@ export function Scenarios({ classNames }: ScenariosProps) {
   const { t } = useTranslation("dev");
   const [open, setOpen] = useState(false);
   const { scenario, change } = useScenario();
+  const { loginProfile, setLoginProfile } = useLoginProfile();
   return (
     <>
       <Button
@@ -26,13 +27,32 @@ export function Scenarios({ classNames }: ScenariosProps) {
         {t("scenarios")}
       </Button>
       <Dialog
+        classNames={s}
         title={t("scenarios")}
         closeLabel={t("close", { ns: "translation" })}
         open={open}
         onClose={() => setOpen(false)}
       >
         <Select
-          label={t("user")}
+          classNames={s}
+          label={t("loginProfile")}
+          hint={t("loginProfileHint")}
+          value={loginProfile}
+          onChange={(e) => {
+            const profile = loginProfiles.find((key) => key === e.target.value);
+            if (profile) setLoginProfile(profile);
+          }}
+        >
+          {loginProfiles.map((key) => (
+            <option key={key} value={key}>
+              {t(`profiles.${key}`)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          classNames={s}
+          label={t("currentSession")}
+          hint={t("currentSessionHint")}
           value={scenario.profile}
           onChange={(e) => {
             const profile = profiles.find((key) => key === e.target.value);
@@ -46,6 +66,7 @@ export function Scenarios({ classNames }: ScenariosProps) {
           ))}
         </Select>
         <Select
+          classNames={s}
           label={t("response")}
           value={scenario.mode}
           onChange={(e) => {
@@ -69,7 +90,7 @@ export function Scenarios({ classNames }: ScenariosProps) {
           value={scenario.delay}
           onChange={(e) => change({ delay: e.target.valueAsNumber })}
         />
-        <div className={s.row}>
+        <div className={s.actions}>
           <Button variant="text" onClick={() => change()}>
             {t("reset")}
           </Button>

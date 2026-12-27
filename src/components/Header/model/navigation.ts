@@ -18,6 +18,10 @@ export function pageAnchors(id: PageContext["id"]) {
 }
 
 const submitRequest = { kind: "request.submit" } as const satisfies PrimaryAction;
+const editProfile = {
+  kind: "provider.profile.edit",
+  target: "profile",
+} as const satisfies PrimaryAction;
 const providerSignIn = {
   kind: "provider.become",
   target: "signin",
@@ -32,7 +36,9 @@ export function primaryAction(
   session?: Session,
   service?: PageContext["service"],
 ): PrimaryAction {
-  if (id === "forCustomers") return submitRequest;
+  // The page boundary already masks inaccessible cabinets as a missing page.
+  if (id === "forCustomers" || id === "account") return submitRequest;
+  if (id === "provider") return editProfile;
   if (id === "service" && service) return { ...submitRequest, category: service.category };
   if (id !== "forProviders" || !session || hasProviderRole(session)) return null;
   return session.identity === "account" ? providerProfile : providerSignIn;

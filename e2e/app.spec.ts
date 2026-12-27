@@ -172,7 +172,7 @@ test("registration keeps the provider choice through email verification and upgr
   await expect(page.locator("main > h1")).toHaveText("Профиль исполнителя");
   await expect(banner.getByText("Darth Vaider")).toBeVisible();
   await expect(
-    page.getByRole("contentinfo").getByRole("link", { name: "Мои заявки" }),
+    page.getByRole("contentinfo").getByRole("link", { name: "Кабинет заказчика" }),
   ).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(source);
@@ -199,7 +199,7 @@ test("Telegram registration opens the localized profile and ordinary sign-in sta
   await expect(page).toHaveURL(source);
 });
 
-test("leaving requests via logout replaces the page with the localized customer home", async ({
+test("leaving the account via logout replaces the page with the localized customer home", async ({
   page,
 }) => {
   await page.goto("/montenegro/en/partners");
@@ -210,9 +210,9 @@ test("leaving requests via logout replaces the page with the localized customer 
     .click();
   await page
     .getByRole("contentinfo")
-    .getByRole("link", { name: glossary.translation.customer.en })
+    .getByRole("link", { name: glossary.terms.account.en })
     .click();
-  await expect(page).toHaveURL("/montenegro/en/requests");
+  await expect(page).toHaveURL("/montenegro/en/account");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/montenegro/en");
   await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(
@@ -328,7 +328,7 @@ test("the session button precedes its label in a single row across languages", a
   }
 });
 
-test("personal navigation separates customer history, both cabinets and account switching", async ({
+test("personal navigation keeps requests inside the customer cabinet when switching roles", async ({
   page,
 }) => {
   await page.goto("/serbia/ru");
@@ -362,10 +362,10 @@ test("personal navigation separates customer history, both cabinets and account 
     expect(await current.evaluate((node, initial) => node === initial, original)).toBe(true);
   }
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-  await expect(page.getByRole("main").getByRole("link", { name: "Мои заявки" })).toHaveAttribute(
-    "href",
-    "/serbia/ru/requests",
-  );
+  await expect(
+    page.getByRole("main").getByRole("heading", { name: "Мои заявки", level: 2 }),
+  ).toBeVisible();
+  await expect(page.locator("main section li").first()).toBeVisible();
   await signOut.click();
   await expect(page).toHaveURL(/\/serbia\/ru$/);
   await header.getByRole("button", { name: "Регистрация" }).click();
@@ -385,9 +385,9 @@ test("personal navigation separates customer history, both cabinets and account 
   const provider = header.getByRole("link", { name: "Кабинет исполнителя" });
   await expect(provider).toBeInViewport({ ratio: 1 });
   await provider.click();
-  await expect(page).toHaveURL(/\/serbia\/ru\/provider$/);
-  await expect(current).toHaveText("Кабинет исполнителя");
-  await expect(page).toHaveTitle("Кабинет исполнителя · VEZDOM");
+  await expect(page).toHaveURL(/\/serbia\/ru\/provider\/profile$/);
+  await expect(current).toHaveText("Профиль исполнителя");
+  await expect(page).toHaveTitle("Профиль исполнителя · VEZDOM");
   await signOut.click();
   await expect(page).toHaveURL(/\/serbia\/ru\/partners$/);
   await expect(account.or(menu)).toHaveCount(0);
@@ -427,6 +427,43 @@ test("mobile email demo validates the code, allows editing and resets on close",
   await expect(page).toHaveURL("/montenegro/ru");
 });
 
+test("anonymous document requests for all private routes match an unknown page", async ({
+  page,
+}) => {
+  const root = "/serbia/ru/";
+  const reference = await page.goto(root + "unknown");
+  expect(reference?.status()).toBe(404);
+  const title = "404 · Страница не найдена · VEZDOM";
+  await expect(page).toHaveTitle(title);
+  const main = page.getByRole("main");
+  const fallback = await main.innerText();
+  const privateData: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname === "/api/portal/requests") privateData.push(r.url());
+  });
+  for (const path of [
+    "account",
+    "provider",
+    "provider/profile",
+    "car-rental/company",
+    "_office",
+    "_office/customers",
+    "_office/rentals",
+  ]) {
+    const response = await page.goto(root + path + "?ref=test#section");
+    expect(response?.status()).toBe(404);
+    await expect(page).toHaveTitle(title);
+    expect(await main.innerText()).toBe(fallback);
+    await expect(main.getByRole("link", { name: "Главная", exact: true })).toHaveAttribute(
+      "href",
+      "/serbia/ru",
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  }
+  expect(privateData).toEqual([]);
+  expect((await page.goto(root + "_office/sign-in"))?.status()).toBe(200);
+});
+
 test("direct URL, language, back, office and unknown paths", async ({ page }) => {
   await page.goto("/montenegro/ru/services/cleaning?ref=test#section");
   const country = page.locator("[data-country]");
@@ -442,10 +479,10 @@ test("direct URL, language, back, office and unknown paths", async ({ page }) =>
   await expect(country).toHaveText("Черногория");
   await expect(page.locator("h1")).toHaveText("Уборка и химчистка");
   await page.goto("/montenegro/ru/_office");
-  await expect(page.locator("h1")).toHaveText("Кабинет менеджера");
+  await expect(page.locator("h1")).toHaveText("404 · Страница не найдена");
   await page.goto("/montenegro/me/_office/customers");
   await expect(page.locator("html")).toHaveAttribute("lang", "cnr-Latn");
-  await expect(page.locator("h1")).toHaveText("Naručioci");
+  await expect(page.locator("h1")).toHaveText("404 · Stranica nije pronađena");
   for (const path of ["/montenegro/ru/services/bad", "/de", "/montenegro/ru/unknown"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toContainText("404");
@@ -718,8 +755,8 @@ test("the primary action follows the section button with independent menu and an
     expect(measured[3]).toBe(sizes[2]);
   }
   for (const [path, current, target, url] of [
-    ["provider/profile", "Исполнителям", "Заказчикам", "/montenegro/ru"],
-    ["requests", "Заказчикам", "Исполнителям", "/montenegro/ru/partners"],
+    ["provider/profile", "Заказчикам", "Исполнителям", "/montenegro/ru/partners"],
+    ["account", "Заказчикам", "Исполнителям", "/montenegro/ru/partners"],
     ["privacy", "Заказчикам", "Исполнителям", "/montenegro/ru/partners"],
   ] as const) {
     await page.goto("/montenegro/ru/" + path);
@@ -738,10 +775,10 @@ test("breadcrumbs identify every page and lead to the localized section home", a
     ["/montenegro/ru/partners", "ru", "forProviders"],
     ["/montenegro/en/partners", "en", "forProviders"],
     ["/montenegro/me/partners", "me", "forProviders"],
-    ["/montenegro/ru/provider/profile", "ru", "forProviders"],
-    ["/montenegro/en/provider?ref=customer#inbox", "en", "forProviders"],
-    ["/montenegro/me/car-rental/company", "me", "forProviders"],
-    ["/montenegro/ru/requests", "ru", "forCustomers"],
+    ["/montenegro/ru/provider/profile", "ru", "forCustomers"],
+    ["/montenegro/en/provider?ref=customer#inbox", "en", "forCustomers"],
+    ["/montenegro/me/car-rental/company", "me", "forCustomers"],
+    ["/montenegro/ru/account", "ru", "forCustomers"],
     ["/montenegro/en/car-rental/providers/demo-rent", "en", "forCustomers"],
     ["/montenegro/me/services/cleaning", "me", "forCustomers"],
     ["/montenegro/en/_office/customers", "en", "forCustomers"],
@@ -790,13 +827,13 @@ test("breadcrumbs identify every page and lead to the localized section home", a
 });
 
 test("the section home survives language changes, reload and browser history", async ({ page }) => {
-  await page.goto("/montenegro/ru/provider/profile");
+  await page.goto("/montenegro/ru/partners/example");
   await page
     .getByRole("banner")
     .getByRole("button", { name: /Русский/ })
     .click();
   await page.getByRole("banner").getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/montenegro\/en\/provider\/profile$/);
+  await expect(page).toHaveURL(/\/montenegro\/en\/partners\/example$/);
   const home = page
     .getByRole("navigation", { name: "Breadcrumbs" })
     .getByRole("link", { name: "Home" });
@@ -915,7 +952,7 @@ test("a footer transition starts at the top and Back restores scroll", async ({ 
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(offset);
 });
 
-test("large Montenegrin text fits narrow headers", async ({ page }) => {
+test("large Montenegrin text fits the header and footer", async ({ page }) => {
   await page.goto("/montenegro/me");
   await sectionMenu(page, "me").waitFor();
   await page.evaluate(() => document.documentElement.style.setProperty("--body-size", "200%"));
@@ -926,7 +963,7 @@ test("large Montenegrin text fits narrow headers", async ({ page }) => {
     await expect(options).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
   }
-  for (const width of [320, 371, 390, 421]) {
+  for (const width of [320, 371, 390, 421, 768, 961, 1081, 1280]) {
     await page.setViewportSize({ width, height: 820 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,

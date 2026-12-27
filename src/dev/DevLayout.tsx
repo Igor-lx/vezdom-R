@@ -3,6 +3,7 @@ import { useStyleMap } from "@/shared/styles";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router-dom";
 import { NavLinks } from "@/shared/ui";
+import { devPaths } from "@/shared/config/routes";
 import { siteRoot } from "@/shared/config/locale";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { registerDevTranslations } from "./i18n";
@@ -14,11 +15,11 @@ registerDevTranslations();
 export function DevLayout({ classNames }: DevLayoutProps) {
   const s = useStyleMap(styles, classNames);
   const { t } = useTranslation("dev");
-  const root = siteRoot(useSiteLocale());
+  const root = `${siteRoot(useSiteLocale())}/${devPaths.root}`;
   const links = [
-    { itemKey: "pages", to: `${root}/dev`, label: t("pages"), end: true },
-    { itemKey: "ui", to: `${root}/dev/ui`, label: t("ui") },
-    { itemKey: "mocks", to: `${root}/dev/mocks`, label: t("mocks") },
+    { itemKey: "pages", to: root, label: t("pages"), end: true },
+    { itemKey: "ui", to: `${root}/${devPaths.ui}`, label: t("ui") },
+    { itemKey: "mocks", to: `${root}/${devPaths.mocks}`, label: t("mocks") },
   ];
   return (
     <section className={s.tools}>

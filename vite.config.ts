@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { documentStatus } from "./vite/documentStatus.ts";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
@@ -26,7 +27,7 @@ function mockWorker(): Plugin {
 export default defineConfig(({ command, mode, isPreview }) => {
   const devTools = mode === "demo" || (command === "serve" && !isPreview && mode === "development");
   return {
-    plugins: [react(), devTools && mockWorker()],
+    plugins: [react(), devTools && mockWorker(), documentStatus(devTools)],
     define: { __DEV_TOOLS__: JSON.stringify(devTools) },
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
     server: { host: "127.0.0.1", port: 5173, strictPort: true },

@@ -11,12 +11,12 @@ import type {
 } from "./types";
 export const personalProfiles = [
   "customer",
+  "provider",
   "incomplete",
   "pending",
-  "provider",
   "suspended",
-  "multi",
 ] as const;
+export const loginProfiles = ["auto", ...personalProfiles] as const;
 export const profiles = ["guest", "history", ...personalProfiles, "company", "admin"] as const;
 const customerName = "Darth Vaider";
 export const names: ProfileNames = {
@@ -26,8 +26,7 @@ export const names: ProfileNames = {
   incomplete: customerName,
   pending: "Иван Петров",
   provider: "Luke Skywalker",
-  suspended: "Олег Смирнов",
-  multi: "Александра Константинопольская",
+  suspended: "Александра Константинопольская",
   company: "Demo Rent",
   admin: "Елена Орлова",
 };
@@ -43,7 +42,6 @@ function profileStatus(profile: Profile): SessionResponse["provider_state"] {
     case "suspended":
       return profile;
     case "provider":
-    case "multi":
       return "approved";
     default:
       return null;
@@ -62,8 +60,9 @@ export function sessionFor(
   const provider = signedIn && profile !== "customer";
   const admin = profile === "admin",
     company = profile === "company";
-  const destinations: Destinations = { client: href("customer", locale) };
-  if (provider) destinations.provider = href("provider", locale);
+  const destinations: Destinations = { client: href("account", locale) };
+  if (provider)
+    destinations.provider = href(profile === "incomplete" ? "profile" : "provider", locale);
   if (company) destinations.company = href("company", locale);
   if (admin) destinations.admin = href("office", locale);
   return {

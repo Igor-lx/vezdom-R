@@ -1,5 +1,10 @@
 import { loadingControls } from "./actions";
-import { selectCabinets, selectLogoutScope, type Session } from "@/entities/session";
+import {
+  canAccess,
+  providerDestination,
+  selectLogoutScope,
+  type Session,
+} from "@/entities/session";
 import type { RegistrationIntent } from "@/services/types";
 import type {
   ActiveSession,
@@ -12,17 +17,25 @@ import type {
 
 // The menu and the open account page share the same localized destinations.
 const customerOnly = { customer: "account", provider: null } as const;
-const dualRole = { customer: "account.customer", provider: "account.provider" } as const;
+const dualRole = {
+  customer: "account.customer",
+  provider: { label: "account.provider", page: "provider" },
+} as const;
+const onboarding = {
+  ...dualRole,
+  provider: { ...dualRole.provider, page: "profile" },
+} as const;
 
 export function selectPersonalCabinets(session: Session) {
-  const cabinets = selectCabinets(session);
-  if (!cabinets.includes("customer")) return null;
-  return cabinets.includes("provider") ? dualRole : customerOnly;
+  if (!canAccess(session, "account")) return null;
+  const destination = providerDestination(session);
+  if (!destination) return customerOnly;
+  return destination === "profile" ? onboarding : dualRole;
 }
 
 // Keep the current URL unless this verified account needs provider onboarding.
 export function accessDestination(intent: RegistrationIntent, session: Session) {
-  return intent === "provider" && session.providerStatus === "incomplete" ? "profile" : null;
+  return intent === "provider" && providerDestination(session) === "profile" ? "profile" : null;
 }
 
 // A role or a display name cannot establish how the user signed in.

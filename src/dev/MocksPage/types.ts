@@ -10,5 +10,5 @@ export type SessionPreviewProps = PreviewStyles;
 
 export type AddRequestProps = { revision: number; disabled: boolean } & StyleProps<"form">;
 export type DataPreviewProps = PreviewStyles & StyleProps<"data">;
-export type MocksPageProps = StyleProps<"row">;
-export type ScenariosProps = StyleProps<"delay" | "row">;
+export type MocksPageProps = StyleProps<"row" | "summary">;
+export type ScenariosProps = StyleProps<"delay" | "actions" | "content" | "control">;
