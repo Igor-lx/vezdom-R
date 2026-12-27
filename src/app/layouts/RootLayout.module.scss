@@ -20,6 +20,10 @@
     grid-template-rows: auto auto 1fr auto;
     grid-template-columns: minmax(0, 1fr);
   }
+  // Вторая строка остаётся пустой, когда подпись страны отключена.
+  .layout > footer {
+    grid-row: 4;
+  }
   .country,
   .main {
     width: var(--container-width);

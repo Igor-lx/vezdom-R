@@ -1,4 +1,5 @@
 import { brand, glossary } from "../src/shared/i18n/glossary";
+import { SHOW_PAGE_COUNTRY } from "../src/shared/config/settings";
 import { BUTTON_PRESS_ENABLED } from "../src/shared/ui/config/interaction";
 import { test, expect } from "@playwright/test";
 import { chooseSection, sectionMenu } from "./section";
@@ -12,6 +13,14 @@ test("the app opens the home page directly with no development UI", async ({ pag
   await page.goto("/?from=start#top");
   await expect(page).toHaveURL(/\/montenegro\/ru\?from=start#top$/);
   await expect(page.locator("main h1")).toHaveText("Найдём специалиста");
+  const layout = await page.locator("main").evaluate((main) => {
+    const header = document.querySelector("header")!.getBoundingClientRect();
+    const footer = document.querySelector("footer")!.getBoundingClientRect();
+    const { top, bottom } = main.getBoundingClientRect();
+    return { gap: top - header.bottom, footerGap: footer.top - bottom };
+  });
+  if (!SHOW_PAGE_COUNTRY) expect(layout.gap).toBe(0);
+  expect(layout.footerGap).toBe(0);
   await expect(page).toHaveTitle("Заказчикам · VEZDOM");
   await expect(page.getByRole("navigation", { name: "Разработка" })).toHaveCount(0);
   await expect(page.getByText("Сценарии")).toHaveCount(0);
@@ -467,17 +476,17 @@ test("anonymous document requests for all private routes match an unknown page",
 
 test("direct URL, language, back, office and unknown paths", async ({ page }) => {
   await page.goto("/montenegro/ru/services/cleaning?ref=test#section");
-  const country = page.locator("[data-country]");
-  await expect(country).toHaveText("Черногория");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("button", { name: "Страна Черногория" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Уборка и химчистка");
   await expect(page).toHaveTitle("Уборка и химчистка · VEZDOM");
   await page.getByRole("button", { name: /Русский|^RU$/ }).click();
   await page.getByRole("banner").getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/montenegro\/en\/services\/cleaning\?ref=test#section$/);
-  await expect(country).toHaveText("Montenegro");
+  await expect(header.getByRole("button", { name: "Country Montenegro" })).toBeVisible();
   await expect(page.locator("h1")).toHaveText("Cleaning and upholstery care");
   await page.goBack();
-  await expect(country).toHaveText("Черногория");
+  await expect(header.getByRole("button", { name: "Страна Черногория" })).toBeVisible();
   await expect(page.locator("h1")).toHaveText("Уборка и химчистка");
   await page.goto("/montenegro/ru/_office");
   await expect(page.locator("h1")).toHaveText("404 · Страница не найдена");
@@ -577,8 +586,11 @@ test("the country menu and the label above breadcrumbs follow the URL and histor
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/montenegro/ru/partners?ref=menu#top");
   const header = page.getByRole("banner");
-  const label = page.locator("header + [data-country]");
-  await expect(label).toHaveText("Черногория");
+  const expectCountry = async (name: string) => {
+    await expect(header.getByRole("button", { name: "Страна " + name })).toBeVisible();
+    await expect(page.locator("[data-country]")).toHaveText(SHOW_PAGE_COUNTRY ? [name] : []);
+  };
+  await expectCountry("Черногория");
   const contacts = page.getByRole("contentinfo").locator("address");
   const original = await contacts.innerText();
   await header.getByRole("button", { name: "Страна Черногория" }).click();
@@ -586,22 +598,22 @@ test("the country menu and the label above breadcrumbs follow the URL and histor
   await expect(serbia).toBeInViewport({ ratio: 1 });
   await serbia.click();
   await expect(page).toHaveURL("/serbia/ru/partners?ref=menu#top");
-  await expect(label).toHaveText("Сербия");
+  await expectCountry("Сербия");
   await expect(contacts).toHaveText(original, { useInnerText: true });
   await expect(contacts.locator('a[href^="tel:"]')).toHaveAttribute("href", "tel:+38268414264");
   await expect(sectionMenu(page)).toHaveText("Исполнителям");
   await page.goBack();
-  await expect(label).toHaveText("Черногория");
+  await expectCountry("Черногория");
   await page.goForward();
   await page.reload();
-  await expect(label).toHaveText("Сербия");
+  await expectCountry("Сербия");
   await header.getByRole("button", { name: "Страна Сербия" }).click();
   await expect(header.getByRole("link", { name: "Сербия" })).toHaveAttribute(
     "aria-current",
     "page",
   );
   await header.getByRole("link", { name: "Черногория" }).click();
-  await expect(label).toHaveText("Черногория");
+  await expectCountry("Черногория");
 });
 
 test("the header keeps locale menus and one primary preview across showcases", async ({ page }) => {
@@ -978,7 +990,7 @@ test("breadcrumbs identify every page and lead to the localized section home", a
     await expect(sectionMenu(page, lang)).toHaveText(glossary.translation[homePage][lang]);
     const nav = page.getByRole("navigation", { name: glossary.translation.breadcrumbs[lang] });
     const country = page.locator("[data-country]");
-    if (path.startsWith("/montenegro/")) {
+    if (SHOW_PAGE_COUNTRY && path.startsWith("/montenegro/")) {
       await expect(country).toHaveText(glossary.countryNames.montenegro[lang]);
       const countrySize = await country.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
       const crumbSize = await nav
@@ -996,6 +1008,8 @@ test("breadcrumbs identify every page and lead to the localized section home", a
       const navTop = await nav.evaluate((el) => el.getBoundingClientRect().top);
       expect(top).toBeGreaterThanOrEqual(headerBottom);
       expect(navTop - bottom).toBeGreaterThan(top - headerBottom);
+    } else {
+      await expect(country).toHaveCount(0);
     }
     const home = nav.getByRole("link", { name: glossary.terms.home[lang], exact: true });
     await expect(home).toHaveAttribute("href", homePath);

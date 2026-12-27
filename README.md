@@ -73,7 +73,9 @@ npm run dev
 
 [RootLayout](src/app/layouts/RootLayout.tsx) проверяет параметры и передаёт их через контекст. В компонентах читайте `const locale = useSiteLocale()`. Для ссылки на услугу используйте `href("service", locale, "cleaning")`. Для меню языка и страны передавайте в `localize` адрес из [useLocaleLocation](src/features/location/useLocaleLocation.ts) и задавайте ссылке `preventScrollReset`. Хук исключает из нового адреса только активные якоря навигации текущей страницы, чтобы роутер повторно не прокручивал к ним. Путь, параметры запроса и прочие фрагменты сохраняются.
 
-[PageCountry](src/components/PageCountry/PageCountry.tsx) выводится один раз в общем макете сразу под шапкой. Крошки входят в заголовок страницы. В заголовки, названия услуг и тексты страниц страну не включайте. Для добавления страны внесите её ключ, код региона, телефонный код и два примера городов в [countries.ts](src/shared/config/countries.ts). Переводы добавьте в `countryNames` и `cityNames` в [глоссарии](src/shared/i18n/glossary.ts). Типы проверят все языки. [Тест переключения](src/app/tests/country.test.tsx) использует основной справочник.
+Флаг `SHOW_PAGE_COUNTRY` в [общих настройках](src/shared/config/settings.ts) управляет подписью страны над крошками. При `false` подпись отключена. При `true` общий макет монтирует [PageCountry](src/components/PageCountry/PageCountry.tsx) сразу под шапкой. Выбор страны в шапке и маршруты работают при обоих значениях.
+
+Крошки входят в заголовок страницы. В заголовки, названия услуг и тексты страниц страну не включайте. Для добавления страны внесите её ключ, код региона, телефонный код и два примера городов в [countries.ts](src/shared/config/countries.ts). Переводы добавьте в `countryNames` и `cityNames` в [глоссарии](src/shared/i18n/glossary.ts). Типы проверят все языки. [Тест переключения](src/app/tests/country.test.tsx) использует основной справочник.
 
 ### Подсказки полей
 

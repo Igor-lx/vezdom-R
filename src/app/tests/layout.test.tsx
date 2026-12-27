@@ -16,6 +16,7 @@ import { ForCustomersPage } from "@/pages/ForCustomersPage/ForCustomersPage";
 import { sessionOptions } from "@/entities/session";
 import { sessionFor } from "@/mocks/data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
+import { SHOW_PAGE_COUNTRY } from "@/shared/config/settings";
 import { SessionControl } from "@/features/session/SessionControl";
 import { initI18n } from "@/shared/i18n";
 import { appRoutes } from "../router/routes";
@@ -65,11 +66,11 @@ it("updates cabinet links without rendering the surrounding layout on login, swi
     LanguageMenu,
     HeaderNav,
     AudienceMenu,
-    PageCountry,
     CookieSettings,
     ForCustomersPage,
   ];
   for (const component of stable) expect(component).toHaveBeenCalled();
+  expect(vi.mocked(PageCountry).mock.calls.length > 0).toBe(SHOW_PAGE_COUNTRY);
   const footer = within(screen.getByRole("contentinfo"));
   const cabinetLabels = () =>
     footer.queryAllByRole("link", { name: /кабинет/i }).map((link) => link.textContent);
@@ -86,6 +87,7 @@ it("updates cabinet links without rendering the surrounding layout on login, swi
     await screen.findByRole("button", { name: session.authenticated ? "Выйти" : "Войти" });
     await waitFor(() => expect(cabinetLabels()).toEqual(labels));
     expect(SessionControl).toHaveBeenCalled();
+    expect(PageCountry).not.toHaveBeenCalled();
     for (const component of stable) expect(component).not.toHaveBeenCalled();
   }
 });

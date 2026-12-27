@@ -9,6 +9,8 @@ import { RootLayout } from "../layouts/RootLayout";
 import { appRoutes } from "../router/routes";
 import { Providers } from "../providers/Providers";
 
+vi.mock("@/shared/config/settings", () => ({ SHOW_PAGE_COUNTRY: true }));
+
 beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
 });

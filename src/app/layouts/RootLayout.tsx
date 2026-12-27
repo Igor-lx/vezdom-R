@@ -17,6 +17,7 @@ import { defaultLocale, htmlLanguage, parseLocale, siteRoot } from "@/shared/con
 import { SiteLocaleContext, useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { usePageContext } from "@/shared/navigation/usePageContext";
 import { devPaths, href } from "@/shared/config/routes";
+import { SHOW_PAGE_COUNTRY } from "@/shared/config/settings";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { Link } from "@/shared/ui";
 import { PublicPageLinks } from "./PublicPageLinks";
@@ -84,7 +85,7 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
         {locale && <PublicPageLinks />}
         <div className={s.layout}>
           <Header homeLinkRef={homeLinkRef} session={<HeaderSession />} />
-          <PageCountry classNames={countryClasses} />
+          {SHOW_PAGE_COUNTRY && <PageCountry classNames={countryClasses} />}
           <main ref={main} tabIndex={-1} className={s.main}>
             {locale ? <PageOutlet /> : <NotFoundPage />}
           </main>
