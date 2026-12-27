@@ -47,6 +47,11 @@ export function pageIdentity(pathname: string) {
   return address ? address.locale.country + address.suffix : pathname;
 }
 
+// The scroll and focus scope stays the same across both locale switches.
+export function pagePath(pathname: string) {
+  return splitAddress(pathname)?.suffix ?? pathname;
+}
+
 export function siteRoot({ country, lang }: SiteLocale) {
   return "/" + country + "/" + lang;
 }

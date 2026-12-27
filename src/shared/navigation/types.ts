@@ -1,6 +1,7 @@
 import type { services } from "../config/services";
 import type { UIMatch } from "react-router-dom";
 import type { PageId } from "../config/types";
+import type { TermKey } from "../i18n/types";
 import type { pages } from "../config/routes";
 import type { sectionHomes } from "./sections";
 
@@ -12,6 +13,9 @@ export type SectionHomes = Record<string, StaticSitePage>;
 export type Section = keyof typeof sectionHomes;
 export type SectionHandle = { section: Section };
 export type SectionMatch = Pick<UIMatch, "handle">;
+
+type PageAnchor = { to: `#${string}`; label: TermKey; disabled?: boolean };
+export type AnchorsByPage = Partial<Record<PageId, readonly PageAnchor[]>>;
 
 export type PageAccess = "public" | "account" | "provider" | "company" | "manager";
 export type PageRule = {

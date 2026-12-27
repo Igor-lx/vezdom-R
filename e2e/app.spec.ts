@@ -718,6 +718,57 @@ for (const [width, height] of [
   });
 }
 
+test("locale switches keep manual scroll after a section jump and Back restores it", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto("/montenegro/ru?ref=menu");
+  await page.evaluate(() => document.fonts.ready);
+  const header = page.getByRole("banner");
+  const services = header.locator('a[href="#services"]');
+  for (const [menu, option, path] of [
+    ["Страна Черногория", "Сербия", "/serbia/ru"],
+    ["Язык Русский", "English", "/montenegro/en"],
+  ] as const) {
+    await services.click();
+    await expect(page.locator("#services h2")).toBeInViewport();
+    const position = await page.evaluate(() => {
+      window.scrollBy(0, 340);
+      return scrollY;
+    });
+    await header.getByRole("button", { name: menu }).click();
+    await header.getByRole("link", { name: option }).click();
+    await expect(page).toHaveURL(path + "?ref=menu");
+    // Translated cards can reflow by one line in either direction.
+    const tolerance = option === "English" ? 48 : 0;
+    const displacement = async () => Math.abs((await page.evaluate(() => scrollY)) - position);
+    expect(await displacement()).toBeLessThanOrEqual(tolerance);
+    await page.goBack();
+    await expect(page).toHaveURL("/montenegro/ru?ref=menu#services");
+    await expect.poll(displacement).toBeLessThanOrEqual(tolerance);
+  }
+});
+
+test("country changes keep scroll room below the final section on tall screens", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 1440 });
+  await page.goto("/montenegro/ru#about");
+  await expect(page.locator("#about h2")).toBeInViewport();
+  await page.evaluate(() => document.fonts.ready);
+  const position = await page.evaluate(() => {
+    window.scrollBy(0, -130);
+    return scrollY;
+  });
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: "Страна Черногория" }).click();
+  await header.getByRole("link", { name: "Сербия" }).click();
+  await expect(page).toHaveURL("/serbia/ru");
+  expect(await page.evaluate(() => scrollY)).toBe(position);
+});
+
 test("the catalog keeps three equal columns and groups small sections on shared rows", async ({
   page,
 }) => {

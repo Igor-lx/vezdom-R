@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useStyleMap } from "@/shared/styles";
 import { NavLinks, Separator } from "@/shared/ui";
-import { pageAnchors } from "./model/navigation";
+import { pageAnchors } from "@/shared/navigation/anchors";
 import type { HeaderNavProps } from "./types";
 import styles from "./Header.module.scss";
 

@@ -115,6 +115,15 @@ test("both logos return to the localized customer showcase and its top", async (
   await expect(header).toBeFocused();
 });
 
+test("a footer language switch keeps the footer in view after an anchor jump", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/montenegro/ru#how");
+  const footer = page.getByRole("contentinfo");
+  await footer.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/montenegro/en");
+  await expect(footer.getByRole("link", { name: "English" })).toBeInViewport();
+});
+
 test("the shared footer keeps service, country, query and fragment when changing language", async ({
   page,
 }) => {

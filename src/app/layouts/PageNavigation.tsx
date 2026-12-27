@@ -1,13 +1,13 @@
 import { useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
-import { pageIdentity } from "@/shared/config/locale";
+import { pagePath } from "@/shared/config/locale";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import type { PageNavigationProps } from "./types";
 
 export function PageNavigation({ main }: PageNavigationProps) {
   const location = useLocation();
   const action = useNavigationType();
-  const current = pageIdentity(location.pathname);
+  const current = pagePath(location.pathname);
   const previous = useRef(current);
 
   // Measure before ScrollRestoration, including direct links where the browser
@@ -39,7 +39,8 @@ export function PageNavigation({ main }: PageNavigationProps) {
     const target = location.hash && document.getElementById(location.hash.slice(1));
     if (!content) return;
     if (!target || !content.contains(target)) {
-      content.removeAttribute("data-anchored");
+      // Keep the last section's scroll room while the same page is translated.
+      if (previous.current !== current) content.removeAttribute("data-anchored");
       return;
     }
     content.setAttribute("data-anchored", "");
@@ -59,7 +60,7 @@ export function PageNavigation({ main }: PageNavigationProps) {
     return () => {
       active = false;
     };
-  }, [location.hash, location.pathname, location.key, main]);
+  }, [current, location.hash, location.key, main]);
 
   useIsomorphicLayoutEffect(() => {
     const changed = previous.current !== current;
