@@ -1,37 +1,17 @@
-import { Mail, Pencil } from "lucide-react";
-import { useCallback, useState } from "react";
+import { Pencil } from "lucide-react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { SupportContact } from "@/components/SupportContact/SupportContact";
 import { useSessionSelection, type Session } from "@/entities/session";
 import { href } from "@/shared/config/routes";
 import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
-import { Button, Dialog, Link, Separator, StatusIndicator } from "@/shared/ui";
+import { Button, Link, Separator } from "@/shared/ui";
 import { primaryAction } from "./model/navigation";
-import type { HeaderActionProps, ManagerContactProps } from "./types";
+import { ProfileStatus } from "./ProfileStatus";
+import type { HeaderActionProps } from "./types";
 import styles from "./Header.module.scss";
-
-function ManagerContact({ label, classNames }: ManagerContactProps) {
-  const { t } = useTranslation();
-  const s = useStyleMap(styles, classNames);
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button
-        variant="text"
-        className={s.profileLink}
-        icon={<Mail />}
-        aria-label={label}
-        aria-haspopup="dialog"
-        title={label}
-        onClick={() => setOpen(true)}
-      >
-        <span className={s.profileActionLabel}>{label}</span>
-      </Button>
-      {open && <Dialog open title={label} closeLabel={t("close")} onClose={() => setOpen(false)} />}
-    </>
-  );
-}
 
 export function HeaderAction({ classNames }: HeaderActionProps) {
   const { id } = usePageContext();
@@ -41,24 +21,24 @@ export function HeaderAction({ classNames }: HeaderActionProps) {
   const action = state.status === "ready" ? state.value : primaryAction(id);
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
+  const supportClasses = useMemo(
+    () => ({ support: s.profileLink, supportLabel: s.profileActionLabel }),
+    [s.profileLink, s.profileActionLabel],
+  );
   if (!action) return null;
-  if (action.kind === "provider.profile.edit" || action.kind === "manager.contact") {
-    const label = t(action.kind);
+  if (action.kind === "provider.profile.edit" || action.kind === "support.contact") {
     return (
       <div className={s.profileGroup}>
-        <span className={s.profileStatus} role="status">
-          <span className={s.profileLabel}>{t("profile.label")}</span>{" "}
-          <StatusIndicator tone={action.tone}>{t(action.label)}</StatusIndicator>
-        </span>
+        <ProfileStatus action={action} classNames={classNames} />
         <Separator variant="line" />
-        {action.kind === "manager.contact" ? (
-          <ManagerContact label={label} classNames={classNames} />
+        {action.kind === "support.contact" ? (
+          <SupportContact variant="text" classNames={supportClasses} />
         ) : (
           <Link
             className={s.profileLink}
             to={href(action.target, locale)}
-            aria-label={label}
-            title={label}
+            aria-label={t(action.kind)}
+            title={t(action.kind)}
           >
             <Pencil aria-hidden="true" />
             <span className={s.profileActionLabel}>{t("edit")}</span>

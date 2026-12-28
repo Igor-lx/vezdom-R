@@ -65,7 +65,9 @@ export function PageNavigation({ main }: PageNavigationProps) {
   useIsomorphicLayoutEffect(() => {
     const changed = previous.current !== current;
     previous.current = current;
-    if (!changed || action === "POP" || location.hash) return;
+    // Only a new page visit moves focus. History traversal and automatic
+    // redirects (including a cabinet reload after session loss) leave it alone.
+    if (!changed || action !== "PUSH" || location.hash) return;
     // The persistent header switch and logos deliberately retain keyboard focus.
     if (!document.activeElement?.closest("header")) main.current?.focus({ preventScroll: true });
   }, [action, current, location.hash, main]);

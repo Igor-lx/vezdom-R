@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { initI18n } from "@/shared/i18n";
 import type { Language } from "@/shared/config/types";
-import { ContactList } from "../ContactList";
+import { ContactList } from "@/components/ContactList/ContactList";
 import { FooterLanguages } from "../FooterLanguages";
 
 vi.mock(import("@/shared/i18n/glossary"), async (original) => {
@@ -51,10 +51,10 @@ it("uses one list of translated destinations for the mobile disclosure and the d
 it("enables only the supplied contact action and updates it without changing the button", async () => {
   const user = userEvent.setup();
   const action = vi.fn();
-  const view = render(<ContactList />);
+  const view = render(<ContactList showSocial />);
   const telegram = screen.getByRole("button", { name: "Telegram" });
   expect(telegram.hasAttribute("disabled")).toBe(true);
-  view.rerender(<ContactList onSocialClick={{ telegram: action }} />);
+  view.rerender(<ContactList showSocial onSocialClick={{ telegram: action }} />);
   expect(screen.getByRole("button", { name: "Telegram" })).toBe(telegram);
   await user.click(telegram);
   expect(action).toHaveBeenCalledOnce();

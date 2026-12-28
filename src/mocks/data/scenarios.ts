@@ -26,12 +26,18 @@ export const names: ProfileNames = {
   incomplete: customerName,
   pending: "Иван Петров",
   provider: "Luke Skywalker",
-  suspended: "Александра Константинопольская",
+  suspended: "Anakin Skywalker",
   company: "Demo Rent",
   admin: "Елена Орлова",
 };
+export const initialTelegramProfiles = [
+  "customer",
+  "provider",
+  "suspended",
+] as const satisfies readonly PersonalProfile[];
+
 export function newTelegramName(number: number) {
-  return number === 3 ? "Obi-Wan Kenobi" : `Alex #${number}`;
+  return number === 1 ? "Obi-Wan Kenobi" : `Alex #${number}`;
 }
 
 export const defaultEmail = "demo@example.com";

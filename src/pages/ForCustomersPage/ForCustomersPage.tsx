@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { AboutService } from "@/components/AboutService/AboutService";
 import { HowItWorks } from "@/components/HowItWorks/HowItWorks";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
+import { Questions } from "@/components/Questions/Questions";
 import { ServiceCatalog } from "@/components/ServiceCatalog/ServiceCatalog";
 import { ServiceHero } from "@/components/ServiceHero/ServiceHero";
 import { showcaseSections } from "@/shared/config/routes";
@@ -14,6 +15,7 @@ export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
   const s = useStyleMap(styles, classNames);
   const roadmapClasses = useRootClass(s.roadmap);
   const aboutClasses = useRootClass(s.about);
+  const questionClasses = useRootClass(s.questions);
   return (
     <>
       <PageTitle classNames={s} showHeading={false}>
@@ -23,8 +25,9 @@ export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
         <ServiceHero headingAs="h1" classNames={classNames} />
         <HowItWorks id={showcaseSections.how} classNames={roadmapClasses} />
         <ServiceCatalog id={showcaseSections.services} />
+        <AboutService id={showcaseSections.about} classNames={aboutClasses} />
         <div className={s.anchorSlot}>
-          <AboutService id={showcaseSections.about} classNames={aboutClasses} />
+          <Questions id={showcaseSections.questions} classNames={questionClasses} />
         </div>
       </div>
     </>

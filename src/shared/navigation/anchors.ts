@@ -5,7 +5,7 @@ import type { AnchorsByPage, PageContext } from "./types";
 const howItWorks = { to: `#${showcaseSections.how}`, label: "how" } as const;
 const services = { to: `#${showcaseSections.services}`, label: "services" } as const;
 const about = { to: `#${showcaseSections.about}`, label: "about" } as const;
-const questions = { to: "#questions", label: "questions", disabled: true } as const;
+const questions = { to: `#${showcaseSections.questions}`, label: "questions" } as const;
 const noAnchors = [] as const;
 const anchorsByPage: AnchorsByPage = {
   forCustomers: [howItWorks, services, about, questions],

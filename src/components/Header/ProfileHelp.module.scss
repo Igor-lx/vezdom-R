@@ -1,0 +1,32 @@
+@layer vezdom.site {
+  .root {
+    width: min(32rem, calc(100% - var(--space-6)));
+  }
+  .content {
+    padding: clamp(var(--space-4), 4vw, var(--space-5));
+    overflow-wrap: anywhere;
+  }
+  .list {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    dt {
+      display: flex;
+      color: var(--primary);
+      font-weight: var(--strong);
+    }
+    dd {
+      margin: var(--space-1) 0 0 var(--space-4);
+      font-size: var(--button-sm-size);
+      color: var(--muted);
+    }
+  }
+  .help {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--line);
+    font-size: var(--button-sm-size);
+  }
+  .support {
+    width: 100%;
+  }
+}

@@ -1,22 +1,19 @@
-import type { PrivacyPageProps } from "./types";
+import { useTranslation } from "react-i18next";
+import { InformationLayout } from "@/components/InformationLayout/InformationLayout";
+import type { InformationStyles } from "@/components/InformationLayout/types";
 import { useStyleMap } from "@/shared/styles";
 import styles from "./PrivacyPage.module.scss";
-import { useTranslation } from "react-i18next";
-import { PageTitle } from "@/components/PageTitle/PageTitle";
 
-export function PrivacyPage({ classNames }: PrivacyPageProps) {
-  const { t } = useTranslation();
+export function PrivacyPage({ classNames }: InformationStyles) {
+  const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
   return (
-    <>
-      <PageTitle classNames={classNames}>{t("privacy")}</PageTitle>
-      <section className={s.content}>
-        <h2>{t("privacy.summary", { ns: "terms" })}</h2>
-        <p>{t("privacy.matching", { ns: "terms" })}</p>
-        <p>{t("privacy.demo", { ns: "terms" })}</p>
-        <h2>{t("cookie.settings", { ns: "terms" })}</h2>
-        <p>{t("cookie.description", { ns: "terms" })}</p>
-      </section>
-    </>
+    <InformationLayout heading={t("privacy.title")} classNames={s}>
+      <h2>{t("privacy.summary")}</h2>
+      <p>{t("privacy.matching")}</p>
+      <p>{t("privacy.demo")}</p>
+      <h2>{t("cookie.settings")}</h2>
+      <p>{t("cookie.description")}</p>
+    </InformationLayout>
   );
 }

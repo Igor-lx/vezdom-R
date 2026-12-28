@@ -1,7 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { glossary } from "../src/shared/i18n/glossary";
+import { office, officeEmailLink } from "../src/shared/config/office";
+import { termsUpdatedOn } from "../src/pages/TermsPage/config";
 
-test("the footer grows upward with available cabinets and shrinks on logout", async ({ page }) => {
+test("the navigation column grows with available cabinets and the footer stays bottom-aligned", async ({
+  page,
+}) => {
   const footer = page.getByRole("contentinfo");
   const account = footer.locator('a[href$="/account"]');
   const provider = footer.locator('a[href$="/provider"]');
@@ -16,10 +20,15 @@ test("the footer grows upward with available cabinets and shrinks on logout", as
     footer.evaluate((root) => {
       const footer = root.getBoundingClientRect();
       const header = document.querySelector("header")!.getBoundingClientRect();
+      // Grid columns stretch to the tallest section. Measure the actual links.
+      const navigation = root.querySelector("nav")!;
       return {
         top: footer.top + window.scrollY,
         bottom: footer.bottom + window.scrollY,
         headerHeight: header.height,
+        navigationHeight:
+          navigation.lastElementChild!.getBoundingClientRect().bottom -
+          navigation.getBoundingClientRect().top,
       };
     });
   for (const lang of ["ru", "en", "me"] as const) {
@@ -50,14 +59,16 @@ test("the footer grows upward with available cabinets and shrinks on logout", as
       await expect(account).toHaveText(glossary.terms.account[lang]);
       await expect(provider).toHaveCount(0);
       const customer = await geometry();
-      expect(customer.top).toBeLessThan(guest.top);
+      expect(customer.navigationHeight).toBeGreaterThan(guest.navigationHeight);
+      expect(customer.top).toBeLessThanOrEqual(guest.top);
       expect(customer.bottom).toBe(height);
       expect(customer.headerHeight).toBe(guest.headerHeight);
       await switchTo("Luke Skywalker");
       await expect(account).toHaveText(glossary.terms["account.customer"][lang]);
       await expect(provider).toHaveText(glossary.terms["account.provider"][lang]);
       const dualRole = await geometry();
-      expect(dualRole.top).toBeLessThan(customer.top);
+      expect(dualRole.navigationHeight).toBeGreaterThan(customer.navigationHeight);
+      expect(dualRole.top).toBeLessThanOrEqual(customer.top);
       expect(dualRole.bottom).toBe(height);
       expect(dualRole.headerHeight).toBe(guest.headerHeight);
       await switchTo("Darth Vaider");
@@ -70,6 +81,81 @@ test("the footer grows upward with available cabinets and shrinks on logout", as
     }
   }
 });
+
+for (const [country, lang, width] of [
+  ["montenegro", "ru", 320],
+  ["serbia", "en", 768],
+  ["montenegro", "me", 1280],
+] as const) {
+  test(`information pages keep the locale, content and contact links in ${lang}`, async ({
+    page,
+  }) => {
+    const root = `/${country}/${lang}`;
+    const main = page.getByRole("main");
+    const footer = page.getByRole("contentinfo");
+    const info = footer.getByRole("navigation", {
+      name: glossary.translation.footerInformation[lang],
+    });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(root + "/partners");
+    for (const [id, path] of [
+      ["termsOfUse", "terms"],
+      ["safety", "safety"],
+      ["aboutCompany", "about"],
+    ] as const) {
+      const title = glossary.terms[id][lang];
+      const link = info.getByRole("link", { name: title, exact: true });
+      await link.click();
+      await expect(page).toHaveURL(root + "/" + path);
+      await expect(link).toHaveAttribute("aria-current", "page");
+      await expect(main.locator("h1")).toHaveText(title);
+      await expect(main.locator('nav [aria-current="page"]')).toHaveText(title);
+      await expect(main.locator("nav a")).toHaveAttribute("href", root);
+      await expect(page).toHaveTitle(title + " · VEZDOM");
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
+      if (id === "termsOfUse") {
+        await expect(main.locator("h2")).toHaveCount(4);
+        await expect(main.locator("time")).toHaveAttribute("datetime", termsUpdatedOn);
+        await main.locator("article a").click();
+        await expect(page).toHaveURL(root + "/privacy");
+        await expect(main.locator("h1")).toHaveText(glossary.terms["privacy.title"][lang]);
+        await expect(info.locator('a[aria-current="page"]')).toHaveText(
+          glossary.terms.privacy[lang],
+        );
+      } else if (id === "safety") {
+        await expect(main.locator("article li")).toHaveCount(6);
+        const name = glossary.terms["support.contact"][lang];
+        const contact = main.getByRole("button", { name });
+        await contact.click();
+        const dialog = page.getByRole("dialog", { name });
+        await expect(dialog.getByRole("link", { name: office.email })).toHaveAttribute(
+          "href",
+          officeEmailLink,
+        );
+        await page.keyboard.press("Escape");
+        await expect(dialog).toHaveCount(0);
+        await expect(contact).toBeFocused();
+        await expect(page).toHaveURL(root + "/safety");
+      } else {
+        await page.reload();
+        await expect(main.locator("strong")).toHaveText(glossary.terms["company.intro"][lang]);
+        await expect(main.locator("address")).toContainText(office.address);
+        await expect(main.getByRole("link", { name: office.email })).toHaveAttribute(
+          "href",
+          officeEmailLink,
+        );
+        await expect(main.getByRole("link", { name: office.phone })).toHaveAttribute(
+          "href",
+          "tel:" + office.phone.replaceAll(" ", ""),
+        );
+      }
+    }
+  });
+}
 
 test("the address stays on one desktop line and aligns with the last contact row when wrapping", async ({
   page,

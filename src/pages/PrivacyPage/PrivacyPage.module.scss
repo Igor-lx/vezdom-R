@@ -1,10 +1,6 @@
 @layer vezdom.site {
-  .content {
-    display: grid;
-    gap: var(--space-3);
-    max-width: 68ch;
-    h2 {
-      margin-top: var(--space-5);
-    }
+  .title:lang(ru) {
+    // На узких экранах слово «конфиденциальности» помещается целиком.
+    font-size: clamp(var(--section-title-size), 8vw, var(--h1-size));
   }
 }

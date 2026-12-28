@@ -11,7 +11,7 @@ import { brand } from "@/shared/i18n/glossary";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Link } from "@/shared/ui";
-import { ContactList } from "./ContactList";
+import { ContactList } from "@/components/ContactList/ContactList";
 import { FooterLanguages } from "./FooterLanguages";
 import type { FooterProps, CabinetLinksProps } from "./types";
 import styles from "./Footer.module.scss";
@@ -39,6 +39,7 @@ function CabinetLinks({ classNames }: CabinetLinksProps) {
 }
 
 const destinations = ["forCustomers", "forProviders", "rentals"] as const;
+const information = ["aboutCompany", "termsOfUse", "privacy", "safety"] as const;
 
 export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef }: FooterProps) {
   const s = useStyleMap(styles, classNames);
@@ -62,17 +63,19 @@ export function Footer({ lang, children, classNames, onSocialClick, homeLinkRef 
             ))}
             <CabinetLinks classNames={classNames} />
           </nav>
-          <div className={clsx(s.column, s.information)}>
+          <nav className={clsx(s.column, s.information)} aria-label={t("footerInformation")}>
             <h2 className={s.title}>{t("footerInformation")}</h2>
-            <Link to={href("privacy", locale)} className={s.item} end>
-              {t("privacy")}
-            </Link>
+            {information.map((id) => (
+              <Link key={id} to={href(id, locale)} className={s.item} end>
+                {t(id)}
+              </Link>
+            ))}
             <CookieSettings classNames={cookieClasses} />
-          </div>
+          </nav>
           <FooterLanguages lang={lang} classNames={classNames} />
           <div className={clsx(s.column, s.contactColumn)}>
             <h2 className={s.title}>{t("footerContacts")}</h2>
-            <ContactList onSocialClick={onSocialClick} classNames={classNames} />
+            <ContactList showSocial onSocialClick={onSocialClick} classNames={s} />
           </div>
         </div>
         <div className={s.meta}>

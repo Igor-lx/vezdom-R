@@ -97,6 +97,7 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
   expect(store.telegramAccounts().map((account) => account.name)).toEqual([
     "Darth Vaider",
     "Luke Skywalker",
+    "Anakin Skywalker",
   ]);
   store.signIn({ method: "telegram" }, "provider");
   const revision = store.get().revision;
@@ -118,7 +119,8 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
   expect(store.telegramAccounts().map((account) => account.id)).toEqual([
     "customer",
     "provider",
-    "tg:3",
+    "suspended",
+    "tg:1",
   ]);
   expect(store.signIn({ method: "telegram", account: "customer" })).toBe(true);
   expect(store.get().profile).toBe("incomplete");
@@ -130,7 +132,27 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
   expect(store.telegramAccounts().map((account) => account.name)).toEqual([
     "Darth Vaider",
     "Luke Skywalker",
+    "Anakin Skywalker",
   ]);
+});
+
+it("keeps the suspended Telegram identity unique across preset selection and reset", () => {
+  const store = createMockStore();
+  store.signIn({ method: "telegram" });
+  expect(store.signIn({ method: "telegram", account: "suspended" })).toBe(true);
+  expect(store.session(defaultLocale)).toMatchObject({
+    display_name: "Anakin Skywalker",
+    provider_state: "suspended",
+  });
+  store.update({ profile: "suspended" });
+  expect(store.telegramAccounts().filter(({ id }) => id === "suspended")).toHaveLength(1);
+  store.update({ profile: "pending" });
+  store.signIn({ method: "telegram", account: "new" });
+  expect(store.session(defaultLocale).display_name).toBe("Obi-Wan Kenobi");
+  store.reset();
+  store.signIn({ method: "telegram" });
+  store.signIn({ method: "telegram", account: "new" });
+  expect(store.session(defaultLocale).display_name).toBe("Obi-Wan Kenobi");
 });
 
 it("applies a preset only to a guest signing in and preserves independent account switching", () => {
@@ -166,5 +188,5 @@ it("keeps email identities separate from the last Telegram login", () => {
   store.update({ profile: "guest" });
   store.signIn({ method: "telegram" });
   expect(store.session(defaultLocale).display_name).toBe("Luke Skywalker");
-  expect(store.telegramAccounts()).toHaveLength(2);
+  expect(store.telegramAccounts()).toHaveLength(3);
 });

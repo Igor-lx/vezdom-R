@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { SESSION_NAME_LIMIT } from "../src/features/session/config";
+import { officeEmailLink } from "../src/shared/config/office";
 import { chooseSection, sectionMenu } from "./section";
 
 const clickButton = (page: Page, name: string) =>
@@ -208,22 +209,51 @@ test("the profile indicator follows the active Telegram account and locale at co
   const status = header.getByRole("status");
   const light = status.locator('[aria-hidden="true"]');
   const edit = header.getByRole("link", { name: "Редактировать профиль" });
-  const contactLabel = "Связаться с менеджером";
+  const contactLabel = "Связаться с поддержкой";
   const contact = header.getByRole("button", { name: contactLabel });
+  const trigger = status.getByRole("button");
+  const dialog = page.getByRole("dialog", { name: contactLabel });
+  const checkHelp = async (label: string) => {
+    await expect(trigger).toHaveAccessibleName(label);
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const help = page.getByRole("dialog", { name: "Профиль", exact: true });
+    await expect(help.locator("dt")).toHaveText(["Подтверждён", "На проверке", "Приостановлен"]);
+    await expect(help.locator("dd")).toHaveCount(3);
+    expect(await help.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await help.getByRole("button", { name: contactLabel }).click();
+    await expect(help).toHaveCount(0);
+    await expect(page.locator("dialog[open]")).toHaveCount(1);
+    await expect(dialog.getByRole("link")).toHaveAttribute("href", officeEmailLink);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  };
   const checkAlignment = async () => {
     const accountDivider = header.locator('[data-session="signedIn"] > span[aria-hidden="true"]');
     const profileDivider = header.locator('[role="status"] + span[aria-hidden="true"]');
     const left = (node: Element) => node.getBoundingClientRect().left;
-    const divider = await accountDivider.evaluate(left);
-    expect(divider).toBeCloseTo(await profileDivider.evaluate(left), 1);
-    const switchIcon = header.locator('[data-session="signedIn"] button:last-child svg');
+    const account = await accountDivider.evaluate(left);
+    const divider = await profileDivider.evaluate(left);
+    const switchButton = header.locator('[data-session="signedIn"] button:last-child');
+    const switchIcon = switchButton.locator("svg");
     const profileIcon = header.locator('[role="status"] + span + :is(a, button) svg');
     const icon = await profileIcon.evaluate(left);
-    expect(await switchIcon.evaluate(left)).toBeCloseTo(icon, 1);
+    const accountIcon = await switchIcon.evaluate(left);
+    if (await contact.getByText(contactLabel).isVisible()) {
+      expect(divider).toBeLessThanOrEqual(account);
+      const right = (node: Element) => node.getBoundingClientRect().right;
+      const height = (node: Element) => node.getBoundingClientRect().height;
+      expect(await contact.evaluate(right)).toBeCloseTo(await switchButton.evaluate(right), 1);
+      expect(await contact.evaluate(height)).toBe(await switchButton.evaluate(height));
+    } else {
+      expect(divider).toBeCloseTo(account, 1);
+    }
+    expect(icon - divider).toBeCloseTo(accountIcon - account, 1);
     // Measure the actual text, since a fixed-width wrapper can mask a varying gap.
     const textEnd = await status.evaluate((node) => {
       const range = document.createRange();
-      range.selectNodeContents(node.lastElementChild ?? node);
+      range.selectNodeContents(node.querySelector("button")!);
       return range.getBoundingClientRect().right;
     });
     const dividerEnd = await profileDivider.evaluate((node) => node.getBoundingClientRect().right);
@@ -233,7 +263,7 @@ test("the profile indicator follows the active Telegram account and locale at co
       .evaluate((node) => node.getBoundingClientRect().right);
     const profile = await status.evaluate(left);
     expect(profile).toBeGreaterThan(logoRight);
-    return { divider, icon };
+    return { account, accountIcon };
   };
   await expect(status).toHaveText("Профиль: Приостановлен");
   await expect(light).toHaveCSS("color", await tokenStyle(page, "--error"));
@@ -242,13 +272,22 @@ test("the profile indicator follows the active Telegram account and locale at co
   const desktop = { width: 1280, height: 780 };
   await page.setViewportSize(desktop);
   const initial = await checkAlignment();
+  await status.getByText("Профиль:", { exact: true }).click();
+  await light.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(trigger).toHaveCSS("text-decoration-style", "dotted");
+  await trigger.hover();
+  await expect(trigger).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(trigger).toHaveCSS("text-decoration-line", "underline");
+  await expect(trigger).toHaveCSS("text-decoration-style", "solid");
+  await checkHelp("Приостановлен");
   await contact.click();
-  const dialog = page.getByRole("dialog", { name: contactLabel });
   await expect(dialog.getByRole("heading")).toHaveText(contactLabel);
+  await expect(dialog.getByRole("link")).toHaveAttribute("href", officeEmailLink);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(contact).toBeFocused();
-  for (const width of [690, 600, 465, 390, 320]) {
+  for (const width of [690, 625, 600, 530, 465, 390, 320]) {
     await page.setViewportSize({ width, height: 780 });
     await checkAlignment();
     await expect(contact).toBeInViewport({ ratio: 1 });
@@ -256,6 +295,7 @@ test("the profile indicator follows the active Telegram account and locale at co
     expect(await header.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(width);
   }
   await expect(contact.getByText(contactLabel)).toBeHidden();
+  await checkHelp("Приостановлен");
   await contact.click();
   await dialog.getByRole("button", { name: "Закрыть" }).click();
   await expect(dialog).toHaveCount(0);
@@ -264,6 +304,7 @@ test("the profile indicator follows the active Telegram account and locale at co
   await header.getByRole("button", { name: /Сменить аккаунт/ }).click();
   await clickButton(page, "Иван Петров");
   await expect(status).toHaveText("Профиль: На проверке");
+  await checkHelp("На проверке");
   await expect(contact).toHaveCount(0);
   await expect(edit).toBeVisible();
   await expect(edit.getByText("Редактировать")).toBeHidden();
@@ -275,6 +316,7 @@ test("the profile indicator follows the active Telegram account and locale at co
   await clickButton(page, "Сменить аккаунт · Иван Петров");
   await clickButton(page, "Luke Skywalker");
   await expect(status).toHaveText("Профиль: Подтверждён");
+  await checkHelp("Подтверждён");
   expect(await checkAlignment()).toEqual(initial);
   await expect(light).toHaveCSS("color", await tokenStyle(page, "--primary"));
   expect(await edit.evaluate((node, previous) => node === previous, original)).toBe(true);
@@ -337,6 +379,9 @@ test("a previously opened cabinet recovers on reload, but a fresh direct URL sta
   await page.reload();
   await expect(page).toHaveURL("/serbia/ru/partners");
   await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.getByRole("main")).not.toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("header :focus-visible")).toHaveCount(1);
   expect((await page.reload())?.status()).toBe(200);
   expect((await page.goto(provider))?.status()).toBe(404);
   await expect(page.locator("main > h1")).toHaveText("404 · Страница не найдена");
@@ -461,7 +506,7 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
   await page.getByLabel("Источник").selectOption("bookings");
   await expect(page.locator("pre")).toContainText("Demo Compact");
   await expect(
-    page.getByRole("banner").getByRole("button", { name: /Александра Константинопольская/ }),
+    page.getByRole("banner").getByRole("button", { name: /Anakin Skywalker/ }),
   ).toBeVisible();
   await clickButton(page, "Выйти");
   await expect(page.getByRole("button", { name: "Войти" })).toBeVisible();
@@ -494,11 +539,9 @@ test("mobile pages, fields, modal and keyboard", async ({ page }) => {
   await page.goto("/montenegro/ru/dev/mocks");
   await expect(page.getByRole("button", { name: "Войти" })).toBeVisible();
   await scenario(page, "Текущая сессия", "suspended");
-  const switcher = page
-    .getByRole("banner")
-    .getByRole("button", { name: /Александра Константинопольская/ });
+  const switcher = page.getByRole("banner").getByRole("button", { name: /Anakin Skywalker/ });
   await expect(switcher).toBeVisible();
-  const fullName = "Александра Константинопольская";
+  const fullName = "Anakin Skywalker";
   const visible =
     fullName.length > SESSION_NAME_LIMIT
       ? fullName.slice(0, SESSION_NAME_LIMIT).trimEnd() + "…"
@@ -506,7 +549,7 @@ test("mobile pages, fields, modal and keyboard", async ({ page }) => {
   await expect(switcher.getByTitle(fullName)).toHaveText(visible);
   await switcher.click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("Александра Константинопольская")).toBeVisible();
+  await expect(dialog.getByText("Anakin Skywalker")).toBeVisible();
   await page.keyboard.press("Escape");
   for (const label of ["Моки", "Страницы", "Компоненты"]) {
     await page.getByRole("link", { name: label, exact: true }).click();
@@ -671,9 +714,7 @@ test("mobile audience switch keeps the active account and fits next to a long na
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Текущая сессия", "suspended");
-  const account = page
-    .getByRole("banner")
-    .getByRole("button", { name: /Александра Константинопольская/ });
+  const account = page.getByRole("banner").getByRole("button", { name: /Anakin Skywalker/ });
   await expect(account).toBeVisible();
   await page.getByRole("banner").getByRole("link", { name: "VEZDOM", exact: true }).click();
   for (const label of ["Исполнителям", "Заказчикам"]) {

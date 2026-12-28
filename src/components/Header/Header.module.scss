@@ -138,15 +138,26 @@
     margin-inline-end: calc(-1 * var(--toolbar-inset));
   }
   .profileStatus {
+    @include toolbar.metrics;
     display: flex;
     flex: none;
     align-items: center;
     gap: var(--space-3);
-    margin-inline-end: calc(var(--toolbar-inset) - var(--profile-status-shift));
-    font-size: var(--toolbar-font, var(--label-size));
-    font-weight: var(--strong);
-    line-height: var(--control-leading);
-    color: var(--primary);
+    margin-inline-end: calc(-1 * var(--profile-status-shift));
+    white-space: nowrap;
+  }
+  .statusTrigger {
+    min-height: var(--space-5);
+    text-underline-offset: 0.2em;
+    text-decoration: underline dotted var(--rule);
+    @media (hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+    &:focus-visible {
+      text-decoration: underline;
+    }
   }
   .profileLabel {
     font-weight: var(--regular);
@@ -163,6 +174,12 @@
     border: 0;
     text-underline-offset: 0.2em;
     overflow-wrap: anywhere;
+    // Длинная подпись расширяет только нижнюю колонку в сторону статуса.
+    &[data-action="support"] {
+      width: max-content;
+      min-width: var(--account-column);
+      white-space: nowrap;
+    }
     svg {
       @include toolbar.icon;
     }
@@ -263,8 +280,10 @@
     }
   }
   @container (width <= 32rem) {
-    .profileLink {
+    .profileLink,
+    .profileLink[data-action="support"] {
       width: var(--action-height);
+      min-width: 0;
       margin-inline-end: calc(var(--account-column) - var(--action-height));
     }
     .profileActionLabel {

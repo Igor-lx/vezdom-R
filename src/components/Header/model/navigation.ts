@@ -9,8 +9,13 @@ const profileActions = {
   incomplete: null,
   approved: { ...editProfile, label: "profile.approved", tone: "success" },
   pending: { ...editProfile, label: "profile.pending", tone: "warning" },
-  suspended: { kind: "manager.contact", label: "profile.suspended", tone: "error" },
+  suspended: { kind: "support.contact", label: "profile.suspended", tone: "error" },
 } as const satisfies ProfileActions;
+export const profileStatuses = [
+  profileActions.approved,
+  profileActions.pending,
+  profileActions.suspended,
+] as const;
 const providerSignIn = {
   kind: "provider.become",
   target: "signin",

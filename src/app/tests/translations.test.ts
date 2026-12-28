@@ -60,11 +60,13 @@ it("resolves the original flat glossary keys alongside page and service labels",
   await i18n.changeLanguage("ru");
 });
 
-it("keeps country names out of UI labels, service titles and glossary phrases", () => {
+it("keeps country names out of market-neutral copy and identifies Montenegro in the company introduction", () => {
   for (const lang of ["ru", "en", "me"] as const) {
     const { countries, terms, translation, services } = resourcesFor(lang);
+    const { "company.intro": introduction, ...neutralTerms } = terms;
+    expect(introduction).toContain({ ru: "Черногории", en: "Montenegro", me: "Crnoj Gori" }[lang]);
     const copy = [
-      ...Object.values(terms),
+      ...Object.values(neutralTerms),
       ...Object.values(translation),
       ...Object.values(services),
     ].join("\n");

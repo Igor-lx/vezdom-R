@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { HomeLinkRef } from "@/components/BrandLink/types";
 import type { StyleProps } from "@/shared/styles";
 import type { Country, LanguageProps } from "@/shared/config/types";
+import type { ProfileAction } from "./model/types";
 
 export type HeaderNavProps = StyleProps<"navigation" | "pageLinks" | "navLink" | "navSeparator">;
 export type HeaderProps = HeaderNavProps &
@@ -22,9 +23,14 @@ export type HeaderProps = HeaderNavProps &
     session: ReactNode;
   };
 type ProfileControlProps = StyleProps<"profileLink" | "profileActionLabel">;
-export type ManagerContactProps = ProfileControlProps & { label: string };
+type ProfileStatusStyles = StyleProps<"profileStatus" | "profileLabel" | "statusTrigger">;
+export type ProfileStatusProps = ProfileStatusStyles & { action: ProfileAction };
+export type ProfileHelpProps = StyleProps<"root" | "content" | "list" | "help" | "support"> & {
+  onClose: () => void;
+};
 export type HeaderActionProps = ProfileControlProps &
-  StyleProps<"primary" | "profileGroup" | "profileStatus" | "profileLabel">;
+  ProfileStatusStyles &
+  StyleProps<"primary" | "profileGroup">;
 type LocaleMenuStyles = StyleProps<
   "icon" | "root" | "label" | "trigger" | "arrow" | "options" | "link" | "check"
 >;

@@ -1211,6 +1211,8 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await expect(dialog.getByRole("button", { name: /Darth Vaider Текущий/ })).toBeDisabled();
   const second = dialog.getByRole("button", { name: "Luke Skywalker", exact: true });
   await expect(second).toBeEnabled();
+  const suspended = dialog.getByRole("button", { name: "Anakin Skywalker", exact: true });
+  await expect(suspended).toBeEnabled();
   const otherBox = await another.boundingBox();
   const secondBox = await second.boundingBox();
   expect(otherBox).toMatchObject({
@@ -1221,15 +1223,22 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await page.keyboard.press("Escape");
   await expect(picker).toBeFocused();
   await picker.press("Enter");
+  await suspended.click();
+  await expect(picker).toHaveAccessibleName(/Anakin Skywalker/);
+  await picker.click();
+  await expect(dialog.getByRole("button", { name: /Anakin Skywalker Текущий/ })).toBeDisabled();
   await another.click();
   await expect(picker).toContainText("Obi-Wan Kenobi");
   await picker.click();
   await expect(dialog.getByRole("button", { name: /Obi-Wan Kenobi Текущий/ })).toBeDisabled();
-  const rows = dialog.getByRole("button").filter({ hasText: /Darth|Luke|Obi-Wan|Войти в другой/ });
+  const rows = dialog
+    .getByRole("button")
+    .filter({ hasText: /Darth|Luke|Anakin|Obi-Wan|Войти в другой/ });
   await expect(rows).toHaveText([
     /Obi-Wan Kenobi/,
     /Darth Vaider/,
     /Luke Skywalker/,
+    /Anakin Skywalker/,
     /Войти в другой/,
   ]);
   await second.click();
@@ -1262,6 +1271,7 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await expect(rows).toHaveText([
     /Luke Skywalker/,
     /Darth Vaider/,
+    /Anakin Skywalker/,
     /Obi-Wan Kenobi/,
     /Войти в другой/,
   ]);

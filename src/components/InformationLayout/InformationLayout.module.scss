@@ -1,0 +1,39 @@
+@layer vezdom.site {
+  .content {
+    display: grid;
+    max-width: 70ch;
+    gap: var(--space-4);
+    margin-block-start: var(--space-5);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+
+    h2 {
+      line-height: var(--heading-leading);
+      text-wrap: balance;
+    }
+    h2:not(:first-child) {
+      margin-block-start: var(--space-4);
+    }
+    p a {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    strong {
+      color: var(--primary);
+      font-weight: var(--strong);
+    }
+    ul {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+      padding-inline-start: 1.25em;
+    }
+    li {
+      padding-inline-start: var(--space-1);
+      &::marker {
+        color: var(--secondary);
+      }
+    }
+  }
+}

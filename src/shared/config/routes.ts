@@ -5,12 +5,15 @@ export type { Language, PageId, LanguageProps } from "./types";
 
 export const devPaths = { root: "dev", ui: "ui", mocks: "mocks", example: "example" } as const;
 
-export const showcaseSections = { how: "how", services: "services", about: "about" } as const;
+export const showcaseSections = { how: "how", services: "services", about: "about", questions: "questions" } as const;
 
 export const pages = {
   forCustomers: "",
   forProviders: "partners",
   privacy: "privacy",
+  termsOfUse: "terms",
+  safety: "safety",
+  aboutCompany: "about",
   signin: "sign-in",
   account: "account",
   manager: "manager",

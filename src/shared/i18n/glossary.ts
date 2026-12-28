@@ -28,12 +28,17 @@ export const words = {
       to: "заказчику",
       many: "заказчики",
       audience: "заказчикам",
+      for: "заказчиков",
     },
     request: {
       one: "заявка",
       object: "заявку",
+      of: "заявки",
+      in: "заявке",
       many: "заявки",
       with: "заявками",
+      by: "заявкам",
+      ofMany: "заявок",
     },
     manager: {
       one: "менеджер",
@@ -77,6 +82,7 @@ export const words = {
       of: "izvođača",
       to: "izvođaču",
       audience: "izvođače",
+      with: "izvođačem",
     },
     customer: {
       one: "naručilac",
@@ -84,10 +90,13 @@ export const words = {
       to: "naručiocu",
       many: "naručioci",
       audience: "naručioce",
+      for: "naručilaca",
     },
     request: {
       one: "zahtjev",
+      of: "zahtjeva",
       many: "zahtjevi",
+      objects: "zahtjeve",
       with: "zahtjevima",
     },
     manager: {
@@ -154,9 +163,30 @@ export function createGlossary(forms = words) {
       `${edit.me} ${me.profile}`,
     ),
     "profile.label": tr(`${cap(ru.profile)}:`, `${cap(en.profile)}:`, `${cap(me.profile)}:`),
+    "profile.title": tr(cap(ru.profile), cap(en.profile), cap(me.profile)),
     "profile.pending": tr("На проверке", "Under review", "Na provjeri"),
     "profile.approved": tr("Подтверждён", "Verified", "Potvrđen"),
     "profile.suspended": tr("Приостановлен", "Suspended", "Suspendovan"),
+    "profile.approved.description": tr(
+      `Вы можете просматривать и принимать ${ru.request.many} ${ru.customer.for}.`,
+      `You can view and accept ${en.request.many} from ${en.customer.many}.`,
+      `Možete pregledati i prihvatati ${me.request.objects} ${me.customer.for}.`,
+    ),
+    "profile.pending.description": tr(
+      `Мы проверяем ваш ${ru.profile}. Обычно это занимает 1–2 рабочих дня. После подтверждения вы сможете просматривать и принимать ${ru.request.many}.`,
+      `We’re reviewing your ${en.profile}. This usually takes 1–2 business days. Once verified, you can view and accept ${en.request.many}.`,
+      `Provjeravamo vaš ${me.profile}. Provjera obično traje 1–2 radna dana. Nakon potvrde moći ćete da pregledate i prihvatate ${me.request.objects}.`,
+    ),
+    "profile.suspended.description": tr(
+      `Просмотр и приём ${ru.request.ofMany} временно недоступны. Одна из возможных причин — нарушение правил сервиса.`,
+      `You can’t view or accept ${en.request.many} while your ${en.profile} is suspended. One possible reason is a breach of our rules.`,
+      `Privremeno ne možete pregledati ni prihvatati ${me.request.objects}. Jedan od mogućih razloga je kršenje pravila servisa.`,
+    ),
+    "profile.help": tr(
+      "Проверка затянулась или остались вопросы? Поддержка уточнит статус, объяснит причину приостановки и подскажет, как восстановить доступ.",
+      "Have questions or still waiting? Support can check your status, explain a suspension and help you regain access.",
+      "Imate pitanja ili provjera traje predugo? Podrška može provjeriti status, objasniti razlog suspenzije i pomoći vam da ponovo dobijete pristup.",
+    ),
     account: tr(`Личный ${ru.dashboard}`, `My ${en.account}`, `Moj ${me.account}`),
     "account.customer": tr(
       `${cap(ru.dashboard)} ${ru.customer.of}`,
@@ -238,11 +268,7 @@ export function createGlossary(forms = words) {
       `Ako već imate ${me.account}, samo ćete se prijaviti`,
     ),
     manager: tr(cap(ru.manager.one), cap(en.manager), cap(me.manager.one)),
-    "manager.contact": tr(
-      `Связаться с ${ru.manager.with}`,
-      `Contact a ${en.manager}`,
-      `Pišite ${me.manager.to}`,
-    ),
+    "support.contact": tr("Связаться с поддержкой", "Contact support", "Kontaktirajte podršku"),
     "request.publish": tr("Опубликовать", "Publish", "Objavite"),
     "request.summary": tr(
       `Краткая суть для ${ru.provider.for}`,
@@ -431,7 +457,199 @@ export function createGlossary(forms = words) {
       `Navedite grad ili naselje. ${cap(me.manager.one)} će provjeriti ko od stručnjaka može doći na vašu adresu.`,
     ),
     questions: tr("Вопросы", "Questions", "Pitanja"),
+    "faq.title": tr("Частые вопросы", "Frequently asked questions", "Česta pitanja"),
+    "faq.cost": tr(
+      "Почему подбор для меня бесплатный?",
+      "Why is matching free for me?",
+      `Zašto je pronalaženje ${me.provider.of} besplatno?`,
+    ),
+    "faq.cost.answer": tr(
+      `Комиссию ${brand} платит ${ru.provider.one}. Вы не платите за отправку ${ru.request.of} и работу ${ru.manager.of} по подбору. Стоимость самой услуги и дополнительные расходы вы согласуете заранее.`,
+      `The ${en.provider.one} pays ${brand}’s commission. You don’t pay to send a ${en.request.one} or for the ${en.manager}’s help finding a match. You agree on the service price and any additional costs in advance.`,
+      `Proviziju ${brand}-u plaća ${me.provider.one}. Ne plaćate slanje ${me.request.of} ni rad ${me.manager.of} na pronalaženju ${me.provider.of}. Cijenu usluge i dodatne troškove dogovarate unaprijed.`,
+    ),
+    "faq.payment": tr(
+      "Кто выполняет работу и кому я плачу?",
+      "Who does the work, and who do I pay?",
+      "Ko obavlja posao i kome plaćam?",
+    ),
+    "faq.payment.answer": tr(
+      `Работу выполняет выбранный вами специалист или компания. Вы платите напрямую ${ru.provider.to}. До начала работ вы согласуете условия, а ${ru.manager.one} уточнит порядок оплаты и список документов.`,
+      `You pay the specialist or company you choose directly. You agree on the terms before work begins. Your ${en.manager} will clarify payment arrangements and documentation with the ${en.provider.one}.`,
+      `Posao obavlja stručnjak ili firma koju izaberete. Plaćate direktno ${me.provider.to}. Prije početka rada dogovarate uslove, a ${me.manager.one} će sa ${me.provider.with} razjasniti način plaćanja i dokumentaciju.`,
+    ),
+    "faq.documents": tr(
+      "Вы гарантируете получение визы или ВНЖ?",
+      "Do you guarantee a visa or residence permit?",
+      "Da li garantujete vizu ili boravak?",
+    ),
+    "faq.documents.answer": tr(
+      "Нет. Мы подберём специалиста, который оценит возможность подачи в вашей ситуации и поможет подготовить документы. Решение о выдаче визы или ВНЖ принимает уполномоченный орган.",
+      "No. We find a specialist who can check whether you can apply in your circumstances and help prepare your documents. The relevant authorities decide whether to issue a visa or residence permit.",
+      "Ne. Pronalazimo stručnjaka koji će provjeriti da li možete podnijeti zahtjev u vašoj situaciji i pomoći vam da pripremite dokumenta. O vizi i boravku odlučuje nadležni organ.",
+    ),
+    "faq.location": tr(
+      `В каком городе можно оставить ${ru.request.object}?`,
+      "Which locations do you cover?",
+      `Za koje lokacije mogu poslati ${me.request.one}?`,
+    ),
+    "faq.location.answer": tr(
+      `Укажите любой город или район в выбранной стране. ${cap(ru.manager.one)} уточнит, есть ли поблизости свободные ${ru.provider.many} и смогут ли они выехать по вашему адресу.`,
+      `You can choose any city or area in the selected country. Your ${en.manager} will check which ${en.provider.many} are available and whether they can travel to your address.`,
+      `Možete navesti bilo koji grad ili područje u izabranoj zemlji. ${cap(me.manager.one)} će provjeriti koji su ${me.provider.many} dostupni i mogu li doći na vašu adresu.`,
+    ),
+    "faq.contact": tr("Как со мной свяжутся?", "How will you contact me?", "Kako ćete me kontaktirati?"),
+    "faq.contact.answer": tr(
+      `${cap(ru.manager.one)} свяжется с вами по контактным данным из ${ru.request.of}. Укажите в ${ru.request.in} удобное время для связи, а для срочной задачи — желаемый срок. Доступность ${ru.provider.of} подтвердим отдельно.`,
+      `Your ${en.manager} will use the contact details in your ${en.request.one}. Include a convenient time to reach you and, for urgent tasks, your preferred deadline. We’ll confirm ${en.provider.one} availability separately.`,
+      `${cap(me.manager.one)} će koristiti kontakt podatke iz ${me.request.of}. Navedite vrijeme koje vam odgovara i, za hitne zadatke, željeni rok. Dostupnost ${me.provider.of} potvrđujemo posebno.`,
+    ),
+    "faq.result": tr(
+      "Что делать, если меня не устроил результат?",
+      "What if there is a problem with the work?",
+      "Šta ako postoji problem sa obavljenim poslom?",
+    ),
+    "faq.result.answer": tr(
+      `Свяжитесь с ${ru.manager.with} ${brand} и опишите, о чём вы договорились и чем отличается результат. Условия гарантии и исправления недостатков лучше согласовать с ${ru.provider.as} до начала работ.`,
+      `Contact your ${brand} ${en.manager} and explain what was agreed and how the result differs. Agree on any warranty and correction terms with the ${en.provider.one} before work starts.`,
+      `Kontaktirajte ${me.manager.of} ${brand}-a i objasnite šta ste dogovorili i po čemu se rezultat razlikuje. Garanciju i uslove ispravke dogovorite sa ${me.provider.with} prije početka rada.`,
+    ),
+    "faq.cancel": tr(
+      `Можно ли отменить ${ru.request.object}?`,
+      `Can I cancel my ${en.request.one}?`,
+      `Mogu li otkazati ${me.request.one}?`,
+    ),
+    "faq.cancel.answer": tr(
+      `Чтобы остановить подбор, свяжитесь с ${ru.manager.with} ${brand}. Если вы уже согласовали работы с ${ru.provider.as}, порядок отмены зависит от ваших договорённостей.`,
+      `Contact your ${brand} ${en.manager} to stop the search. If you’ve already agreed on the work, cancellation depends on the terms you agreed with the ${en.provider.one}.`,
+      `Kontaktirajte ${me.manager.of} ${brand}-a da zaustavite potragu. Ako je posao već dogovoren, otkazivanje zavisi od uslova dogovorenih sa ${me.provider.with}.`,
+    ),
+    "faq.more": tr("Остались вопросы?", "Still have questions?", "Imate još pitanja?"),
+    "faq.help": tr(
+      "Если вы не нашли нужную информацию, свяжитесь с нами.",
+      "If you couldn’t find the information you need, get in touch.",
+      "Ako nijeste pronašli potrebne informacije, javite nam se.",
+    ),
     privacy: tr("Конфиденциальность", "Privacy", "Privatnost"),
+    "privacy.title": tr("Политика конфиденциальности", "Privacy Policy", "Politika privatnosti"),
+    termsOfUse: tr("Условия использования", "Terms of use", "Uslovi korišćenja"),
+    "terms.general": tr("Общие положения", "General provisions", "Opšte odredbe"),
+    "terms.purpose": tr(
+      `${brand} предоставляет пользователям возможность размещать ${ru.request.many}, находить ${ru.provider.for} и согласовывать условия оказания услуг.`,
+      `${brand} lets users post ${en.request.many}, find ${en.provider.many} and agree on the terms of a service.`,
+      `${brand} omogućava korisnicima da objavljuju ${me.request.objects}, pronalaze ${me.provider.audience} i dogovaraju uslove pružanja usluga.`,
+    ),
+    "terms.acceptance": tr(
+      "Используя сервис, вы соглашаетесь с настоящими Условиями использования и ознакомлены с <policy>Политикой конфиденциальности</policy>.",
+      "By using the service, you agree to these Terms of Use and acknowledge that you have read the <policy>Privacy Policy</policy>.",
+      "Korišćenjem servisa prihvatate ove Uslove korišćenja i potvrđujete da ste se upoznali sa <policy>Politikom privatnosti</policy>.",
+    ),
+    "terms.use": tr("Использование сервиса", "Using the service", "Korišćenje servisa"),
+    "terms.conduct": tr(
+      "Пользователи обязуются предоставлять достоверную информацию, соблюдать законодательство и уважительно относиться к другим участникам сервиса.",
+      "Users agree to provide accurate information, comply with the law and treat other users with respect.",
+      "Korisnici se obavezuju da daju tačne podatke, poštuju zakone i odnose se prema drugim korisnicima s poštovanjem.",
+    ),
+    "terms.restrictions": tr(
+      `${brand} вправе ограничить доступ к сервису при нарушении установленных правил.`,
+      `${brand} may restrict access to the service if a user breaks the rules.`,
+      `${brand} može ograničiti pristup servisu u slučaju kršenja utvrđenih pravila.`,
+    ),
+    "terms.responsibility": tr("Ответственность", "Responsibility", "Odgovornost"),
+    "terms.matching": tr(
+      `${brand} оказывает услуги по поиску и подбору ${ru.provider.for}. Работы и услуги по ${ru.request.by} выполняют независимые специалисты и компании.`,
+      `${brand} helps users find and select ${en.provider.many}. Independent professionals and companies carry out the requested work and services.`,
+      `${brand} pruža usluge pronalaženja i odabira ${me.provider.of}. Nezavisni stručnjaci i kompanije obavljaju tražene poslove i pružaju usluge.`,
+    ),
+    "terms.agreement": tr(
+      `${cap(ru.customer.one)} самостоятельно принимает решение о сотрудничестве с предложенным ${ru.provider.as} и напрямую согласовывает с ним стоимость, сроки и условия выполнения работ.`,
+      `The ${en.customer.one} decides whether to work with the suggested ${en.provider.one} and agrees on the price, timeline and terms of the work directly with them.`,
+      `${cap(me.customer.one)} samostalno odlučuje da li će sarađivati sa predloženim ${me.provider.with} i direktno s njim dogovara cijenu, rokove i uslove rada.`,
+    ),
+    "terms.liability": tr(
+      `Ответственность за качество, сроки и результат выполненных работ несёт ${ru.provider.one}. ${brand} отвечает за выполнение собственных обязательств в соответствии с применимым законодательством.`,
+      `The ${en.provider.one} is responsible for the quality, timing and outcome of the work. ${brand} is responsible for meeting its own obligations under applicable law.`,
+      `${cap(me.provider.one)} odgovara za kvalitet, rokove i rezultat rada. ${brand} odgovara za ispunjavanje sopstvenih obaveza u skladu sa važećim propisima.`,
+    ),
+    "terms.changes": tr("Изменение условий", "Changes to the terms", "Izmjene uslova"),
+    "terms.revision": tr(
+      `${brand} может обновлять настоящие Условия. Актуальная редакция всегда доступна на этой странице.`,
+      `${brand} may update these terms. The current version is always available on this page.`,
+      `${brand} može izmijeniti ove uslove. Važeća verzija je uvijek dostupna na ovoj stranici.`,
+    ),
+    "terms.updated": tr("Последнее обновление", "Last updated", "Posljednje ažuriranje"),
+    safety: tr("Безопасность", "Safety", "Bezbjednost"),
+    "safety.recommendations": tr(
+      "Рекомендации по безопасности",
+      "Safety tips",
+      "Savjeti za bezbjednost",
+    ),
+    "safety.intro": tr(
+      `Мы стремимся сделать взаимодействие ${ru.customer.for} и ${ru.provider.for} безопасным и прозрачным.`,
+      `We want ${en.customer.many} and ${en.provider.many} to work together safely and transparently.`,
+      `Nastojimo da saradnja između ${me.customer.for} i ${me.provider.of} bude bezbjedna i transparentna.`,
+    ),
+    "safety.scope": tr(
+      "До начала работ согласуйте их объём, стоимость и сроки.",
+      "Agree on the scope, price and timeline before work begins.",
+      "Prije početka rada dogovorite obim posla, cijenu i rokove.",
+    ),
+    "safety.costs": tr(
+      "Уточните, входят ли в стоимость материалы, доставка и выезд специалиста.",
+      "Check whether the price includes materials, delivery and the call-out fee.",
+      "Provjerite da li cijena uključuje materijal, dostavu i dolazak stručnjaka.",
+    ),
+    "safety.credentials": tr(
+      `При необходимости запросите документы, подтверждающие квалификацию ${ru.provider.of}.`,
+      `If needed, ask the ${en.provider.one} for proof of qualifications.`,
+      `Po potrebi zatražite dokumenta koja potvrđuju kvalifikacije ${me.provider.of}.`,
+    ),
+    "safety.records": tr(
+      "Сохраняйте переписку и подтверждения оплаты.",
+      "Keep your messages and proof of payment.",
+      "Sačuvajte prepisku i potvrde o uplati.",
+    ),
+    "safety.data": tr(
+      "Не передавайте третьим лицам пароли, банковские коды и другие конфиденциальные данные.",
+      "Never share passwords, banking codes or other confidential information with third parties.",
+      "Ne dijelite lozinke, bankarske kodove ni druge povjerljive podatke sa trećim licima.",
+    ),
+    "safety.advance": tr(
+      "Избегайте необоснованной полной предоплаты.",
+      "Avoid paying the full amount in advance without good reason.",
+      "Izbjegavajte plaćanje punog iznosa unaprijed bez opravdanog razloga.",
+    ),
+    "safety.report": tr(
+      "Если вы столкнулись с подозрительным поведением или нарушением договорённостей, свяжитесь с нами.",
+      "Contact us if you notice suspicious behaviour or someone breaks an agreement.",
+      "Ako primijetite sumnjivo ponašanje ili kršenje dogovora, kontaktirajte nas.",
+    ),
+    aboutCompany: tr("О компании", "About the company", "O kompaniji"),
+    "company.intro": tr(
+      `${brand} — сервис поиска и подбора ${ru.provider.for} в Черногории.`,
+      `${brand} helps you find and select ${en.provider.many} in Montenegro.`,
+      `${brand} je servis za pronalaženje i odabir ${me.provider.of} u Crnoj Gori.`,
+    ),
+    "company.services": tr(
+      "Мы помогаем частным лицам и компаниям находить специалистов для решения повседневных, бытовых и профессиональных задач.",
+      "We help individuals and businesses find specialists for everyday tasks, household jobs and professional projects.",
+      "Pomažemo pojedincima i kompanijama da nađu stručnjake za svakodnevne, kućne i profesionalne poslove.",
+    ),
+    "company.goal": tr(
+      "Наша цель — сделать поиск необходимых услуг простым и понятным, независимо от того, в каком городе вы живёте и на каком языке говорите.",
+      "Our goal is to make it easy to find the services you need, wherever you live and whatever language you speak.",
+      "Naš cilj je da lako pronađete potrebne usluge, bez obzira na grad u kojem živite i jezik kojim govorite.",
+    ),
+    "company.process": tr(
+      `Вы рассказываете, что вам необходимо, а мы помогаем найти подходящего ${ru.provider.of} и согласовать условия сотрудничества.`,
+      `Tell us what you need. We help you find a suitable ${en.provider.one} and agree on the terms of the work.`,
+      `Recite nam šta vam je potrebno, a mi ćemo vam pomoći da pronađete odgovarajućeg ${me.provider.of} i dogovorite uslove saradnje.`,
+    ),
+    "company.cost": tr(
+      `Для ${ru.customer.for} услуги по подбору ${ru.provider.for} бесплатны.`,
+      `We match ${en.customer.many} with ${en.provider.many} free of charge.`,
+      `Odabir ${me.provider.of} je besplatan za ${me.customer.audience}.`,
+    ),
     "privacy.demo": tr(
       "В демоверсии тестовые " +
         ru.request.many +
@@ -502,6 +720,9 @@ export function createGlossary(forms = words) {
     forProviders: terms["audience.providers"],
     forCustomers: terms["audience.customers"],
     privacy: terms.privacy,
+    termsOfUse: terms.termsOfUse,
+    safety: terms.safety,
+    aboutCompany: terms.aboutCompany,
     signin: terms["auth.sign_in"],
     logout: terms["auth.sign_out"],
     retryLogout: tr("Повторить выход", "Try signing out again", "Ponovite odjavu"),

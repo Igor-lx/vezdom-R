@@ -10,6 +10,9 @@ import { href, pages, type PageId } from "@/shared/config/routes";
 import { ForCustomersPage } from "@/pages/ForCustomersPage/ForCustomersPage";
 import { ForProvidersPage } from "@/pages/ForProvidersPage/ForProvidersPage";
 import { PrivacyPage } from "@/pages/PrivacyPage/PrivacyPage";
+import { TermsPage } from "@/pages/TermsPage/TermsPage";
+import { SafetyPage } from "@/pages/SafetyPage/SafetyPage";
+import { AboutCompanyPage } from "@/pages/AboutCompanyPage/AboutCompanyPage";
 import { SignInPage } from "@/pages/SignInPage/SignInPage";
 import { AccountPage } from "@/pages/AccountPage/AccountPage";
 import { ManagerPage } from "@/pages/ManagerPage/ManagerPage";
@@ -78,6 +81,9 @@ export const appRoutes: RouteObject[] = [
             pageRoute("company", RentalCompanyPage),
           ]),
           pageRoute("privacy", PrivacyPage),
+          pageRoute("termsOfUse", TermsPage),
+          pageRoute("safety", SafetyPage),
+          pageRoute("aboutCompany", AboutCompanyPage),
           pageRoute("signin", SignInPage),
           pageRoute("manager", ManagerPage),
           pageRoute("office", OfficePage),

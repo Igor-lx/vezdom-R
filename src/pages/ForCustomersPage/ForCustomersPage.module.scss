@@ -7,7 +7,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(var(--space-6), 5vw, var(--space-8));
   }
-  // Запас для прокрутки к последнему якорю остаётся за пределами цветной полосы.
+  // Запас для прокрутки к последнему якорю на высоких экранах.
   .anchorSlot:last-child {
     min-block-size: var(--anchor-space, auto);
   }

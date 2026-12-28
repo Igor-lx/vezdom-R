@@ -5,3 +5,5 @@ export const office = {
   address: "4. Proleterske bb, Budva, Crna Gora",
   timeZone: "Europe/Podgorica",
 } as const;
+
+export const officeEmailLink = "mailto:" + office.email;

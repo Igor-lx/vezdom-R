@@ -28,6 +28,9 @@ it.each([
   ["/_office/rentals", "officeRentals", "forCustomers", "manager"],
   ["/_office/sign-in", "officeLogin", "forCustomers", "public"],
   ["/privacy", "privacy", "forCustomers", "public"],
+  ["/terms", "termsOfUse", "forCustomers", "public"],
+  ["/safety", "safety", "forCustomers", "public"],
+  ["/about", "aboutCompany", "forCustomers", "public"],
 ])("resolves home and access from the real route tree for %s", (path, id, home, access) => {
   const current = page(path);
   expect(current).toMatchObject({ id, home, access });
@@ -87,7 +90,7 @@ it.each([
   const action = primaryAction(page("/provider").id, session);
   const control =
     profile === "suspended"
-      ? { kind: "manager.contact" }
+      ? { kind: "support.contact" }
       : { kind: "provider.profile.edit", target: "profile" };
   expect(action).toEqual({ ...control, label, tone });
   expect(primaryAction("provider", { ...session, displayName: "Updated" })).toBe(action);

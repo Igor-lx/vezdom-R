@@ -1,4 +1,4 @@
-import { names, newTelegramName } from "./data/scenarios";
+import { initialTelegramProfiles, names, newTelegramName } from "./data/scenarios";
 import type {
   LastTelegram,
   PersonalProfile,
@@ -11,17 +11,18 @@ function identity(profile: PersonalProfile): TelegramIdentity {
   return { id: profile === "incomplete" ? "customer" : profile, name: names[profile], profile };
 }
 
-// Seed two previously authorized identities so the demo can show switching immediately.
 export function createTelegramHistory() {
+  const [first, ...others] = initialTelegramProfiles;
+  const initial = identity(first);
+  const seeded = [initial, ...others.map(identity)];
   const known = new Map<TelegramId, TelegramIdentity>();
-  const initial = identity("customer");
-  const second = identity("provider");
   let last: LastTelegram;
+  let added = 0;
 
   function reset() {
     known.clear();
-    known.set(initial.id, initial);
-    known.set(second.id, second);
+    for (const account of seeded) known.set(account.id, account);
+    added = 0;
     last = undefined;
   }
   reset();
@@ -31,7 +32,7 @@ export function createTelegramHistory() {
     return account;
   }
   function next(): TelegramIdentity {
-    const number = known.size + 1;
+    const number = ++added;
     return { id: `tg:${number}`, name: newTelegramName(number), profile: "customer" };
   }
   return {

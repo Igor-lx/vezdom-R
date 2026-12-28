@@ -1,11 +1,11 @@
 import { Mail, MapPin, Phone } from "lucide-react";
-import { office } from "@/shared/config/office";
+import { office, officeEmailLink } from "@/shared/config/office";
 import { words } from "@/shared/i18n/glossary";
 import { memo } from "react";
 import { useStyleMap } from "@/shared/styles";
 import { Button, Link, linkStyles } from "@/shared/ui";
 import type { ContactListProps, SocialChannel } from "./types";
-import styles from "./Footer.module.scss";
+import styles from "./ContactList.module.scss";
 
 const icons = {
   whatsapp: <path d="M3 20l1-4a8 8 0 1 1 3 3zM8 7c0 5 4 9 8 9l1-2-3-2-1 1-2-2 1-1-2-3z" />,
@@ -20,6 +20,7 @@ const icons = {
 };
 
 export const ContactList = memo(function ContactList({
+  showSocial = false,
   onSocialClick,
   classNames,
 }: ContactListProps) {
@@ -57,13 +58,13 @@ export const ContactList = memo(function ContactList({
         <Phone aria-hidden="true" />
         {phone}
       </Link>
-      {social("whatsapp")}
-      {social("telegram")}
-      <Link to={"mailto:" + email} className={s.item}>
+      {showSocial && social("whatsapp")}
+      {showSocial && social("telegram")}
+      <Link to={officeEmailLink} className={s.item}>
         <Mail aria-hidden="true" />
         {email}
       </Link>
-      {social("instagram")}
+      {showSocial && social("instagram")}
       <span className={s.address}>
         <MapPin aria-hidden="true" />
         {address}

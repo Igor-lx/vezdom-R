@@ -3,10 +3,10 @@ import type { Session } from "@/entities/session";
 import type { StatusTone } from "@/shared/ui";
 
 type ProfileStatus = Exclude<Session["providerStatus"], "absent" | "incomplete">;
-type ProfileAction = {
+export type ProfileAction = {
   label: `profile.${ProfileStatus}`;
   tone: StatusTone;
-} & ({ kind: "provider.profile.edit"; target: "profile" } | { kind: "manager.contact" });
+} & ({ kind: "provider.profile.edit"; target: "profile" } | { kind: "support.contact" });
 export type ProfileActions = Record<Session["providerStatus"], ProfileAction | null>;
 
 export type PrimaryAction =
