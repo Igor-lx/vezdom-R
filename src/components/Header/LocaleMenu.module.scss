@@ -1,4 +1,5 @@
 @use "../../shared/styles/toolbar";
+@use "./settings";
 
 @layer vezdom.site {
   .trigger {
@@ -11,11 +12,11 @@
     @include toolbar.icon;
   }
   .label {
-    gap: var(--space-1);
+    gap: settings.$arrow-gap;
   }
   .label .arrow {
-    width: 14px;
-    height: 14px;
+    width: settings.$arrow-size;
+    height: settings.$arrow-size;
   }
   .trigger[aria-expanded="true"] .arrow {
     transform: rotate(180deg);

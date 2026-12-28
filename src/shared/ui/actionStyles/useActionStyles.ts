@@ -1,5 +1,5 @@
 import { useStyleMap } from "@/shared/styles";
-import { BUTTON_PRESS_ENABLED } from "../config/interaction";
+import { BUTTON_PRESS_ENABLED } from "@/shared/config/tuning/controls";
 import type { ActionClasses, ActionPreset } from "./types";
 
 // A complete appearance replaces the default. A partial map decorates it.

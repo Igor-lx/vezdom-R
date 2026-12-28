@@ -1,3 +1,4 @@
+import { apiEndpoints } from "@/shared/config/runtime/api";
 import type { SiteLocale } from "@/shared/config/types";
 import { request } from "./http";
 import {
@@ -19,13 +20,17 @@ function logoutAt(path: string) {
 
 export const api = {
   session: ({ lang, country }: SiteLocale, signal?: AbortSignal) =>
-    request("cabinets?version=2&lang=" + lang + "&country=" + country, sessionSchema, signal),
-  logout: logoutAt("portal/logout"),
-  logoutCompany: logoutAt("rentals/logout"),
-  logoutManager: logoutAt("workflow/admin/logout"),
-  requests: (signal?: AbortSignal) => request("portal/requests", requestsSchema, signal),
+    request(
+      apiEndpoints.session + "?version=2&lang=" + lang + "&country=" + country,
+      sessionSchema,
+      signal,
+    ),
+  logout: logoutAt(apiEndpoints.logout.account),
+  logoutCompany: logoutAt(apiEndpoints.logout.company),
+  logoutManager: logoutAt(apiEndpoints.logout.manager),
+  requests: (signal?: AbortSignal) => request(apiEndpoints.requests, requestsSchema, signal),
   createRequest: (body: CreateRequest) =>
-    request("service-requests", createdRequestSchema, undefined, body),
-  companies: (signal?: AbortSignal) => request("rentals/companies", companiesSchema, signal),
-  bookings: (signal?: AbortSignal) => request("rentals/mine", bookingsSchema, signal),
+    request(apiEndpoints.createRequest, createdRequestSchema, undefined, body),
+  companies: (signal?: AbortSignal) => request(apiEndpoints.companies, companiesSchema, signal),
+  bookings: (signal?: AbortSignal) => request(apiEndpoints.bookings, bookingsSchema, signal),
 };

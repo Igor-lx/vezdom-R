@@ -2,9 +2,15 @@ import type { TranslationTree } from "./types";
 import { expect, it } from "vitest";
 import type { TermKey } from "@/shared/i18n/types";
 import { initI18n, resourcesFor } from "@/shared/i18n";
-import { words, createGlossary, createDevelopmentGlossary } from "@/shared/i18n/glossary";
+import {
+  words,
+  createGlossary,
+  createDevelopmentGlossary,
+  languageCodes,
+} from "@/shared/i18n/glossary";
 import { devResourcesFor } from "@/dev/i18n";
 import { href } from "@/shared/config/routes";
+import { defaultLocale } from "@/shared/config/locale";
 import i18n from "i18next";
 
 function signature(dictionary: TranslationTree): unknown {
@@ -20,11 +26,9 @@ function signature(dictionary: TranslationTree): unknown {
 }
 
 it("keeps application and development translations, placeholders and inline tags in sync", () => {
-  for (const [original, ...others] of [
-    [resourcesFor("ru"), resourcesFor("en"), resourcesFor("me")],
-    [devResourcesFor("ru"), devResourcesFor("en"), devResourcesFor("me")],
-  ] as const) {
-    for (const translated of others) expect(signature(translated)).toEqual(signature(original));
+  for (const getResources of [resourcesFor, devResourcesFor]) {
+    const original = signature(getResources(defaultLocale.lang));
+    for (const lang of languageCodes) expect(signature(getResources(lang))).toEqual(original);
   }
 });
 it("changes all English role labels from one entry without touching routes or other locales", () => {
@@ -70,7 +74,7 @@ it("shares support actions and profile labels across pages and demo scenarios", 
 });
 it("resolves the original flat glossary keys alongside page and service labels", async () => {
   await initI18n("ru");
-  for (const lang of ["ru", "en", "me"] as const) {
+  for (const lang of languageCodes) {
     await i18n.changeLanguage(lang);
     const { terms, translation, services } = resourcesFor(lang);
     expect(i18n.t("forProviders")).toBe(translation.forProviders);

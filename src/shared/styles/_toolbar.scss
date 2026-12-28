@@ -1,11 +1,14 @@
 // Меню и текстовые действия в обоих рядах шапки.
+$icon-size: 17px;
+$icon-gap: var(--toolbar-icon-gap, 6px);
+
 @mixin metrics {
   min-height: var(--action-height, var(--control-sm));
   padding: var(--space-1) var(--toolbar-inset, var(--space-3));
   font-size: var(--toolbar-font, var(--label-size));
   font-weight: var(--strong);
   line-height: var(--control-leading);
-  gap: var(--toolbar-icon-gap, 6px);
+  gap: $icon-gap;
 }
 
 @mixin control {
@@ -23,8 +26,8 @@
 }
 
 @mixin icon($compact: "(width <= 56rem)") {
-  width: 17px;
-  height: 17px;
+  width: $icon-size;
+  height: $icon-size;
   @container #{$compact} {
     width: 15px;
     height: 15px;

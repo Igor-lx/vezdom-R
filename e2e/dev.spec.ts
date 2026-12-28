@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
-import { SESSION_NAME_LIMIT } from "../src/features/session/config";
 import { officeEmailLink } from "../src/shared/config/office";
+import { SESSION_NAME_LIMIT, SHOW_RIGHT_HOME_SEPARATOR } from "../src/shared/config/tuning/layout";
 import { chooseSection, sectionMenu } from "./section";
 
 const clickButton = (page: Page, name: string) =>
@@ -102,11 +102,31 @@ test("the header keeps the request link for customers and links providers to the
   const footer = page.getByRole("contentinfo");
   const request = header.getByRole("link", { name: "Оформить заявку" });
   const edit = header.getByRole("link", { name: "Редактировать профиль" });
+  const home = header.getByRole("navigation").getByRole("link", { name: "На главную" });
+  const homeIcon = home.locator("svg[aria-hidden=true]");
+  const divider = header.locator("nav > [aria-hidden=true]");
+  const accountDivider = header.locator('[data-session] > span[aria-hidden="true"]');
+  const left = (node: Element) => node.getBoundingClientRect().left;
+  const checkRightHome = async () => {
+    if (SHOW_RIGHT_HOME_SEPARATOR) {
+      await expect(divider).toBeVisible();
+      expect(await divider.evaluate(left)).toBe(await accountDivider.evaluate(left));
+    } else {
+      await expect(divider).toHaveCount(0);
+    }
+    const accountIcon = header.locator('[data-session="signedIn"] button:last-child svg');
+    expect(await homeIcon.evaluate(left)).toBe(await accountIcon.evaluate(left));
+  };
+  await checkRightHome();
   await footer.getByRole("link", { name: "Заказчикам", exact: true }).click();
   await expect(request).toHaveAttribute("href", "#request");
+  await expect(divider).toHaveCount(0);
   const original = await request.elementHandle();
   await footer.getByRole("link", { name: "Кабинет заказчика" }).click();
   await expect(page).toHaveURL("/montenegro/ru/account");
+  await expect(home).toHaveAttribute("href", "/montenegro/ru");
+  await expect(homeIcon).toBeVisible();
+  await checkRightHome();
   await expect(request).toHaveAttribute("href", "/montenegro/ru/account/request");
   await expect(header.getByRole("status")).toHaveCount(0);
   expect(await request.evaluate((node, previous) => node === previous, original)).toBe(true);
@@ -117,6 +137,23 @@ test("the header keeps the request link for customers and links providers to the
   await expect(edit).toHaveText("Редактировать");
   await expect(header.getByRole("status")).toHaveText("Профиль: Подтверждён");
   const section = sectionMenu(page);
+  await expect(home).toHaveAttribute("href", "/montenegro/ru/partners");
+  expect(await divider.evaluate(left)).toBe(
+    await section.evaluate(
+      (node) => node.parentElement!.previousElementSibling!.getBoundingClientRect().left,
+    ),
+  );
+  await expect(homeIcon).toBeVisible();
+  const iconMetrics = (node: Element) => {
+    const { left, width, height } = node.getBoundingClientRect();
+    return { left, width, height };
+  };
+  expect(await homeIcon.evaluate(iconMetrics)).toEqual(
+    await section.locator("svg").first().evaluate(iconMetrics),
+  );
+  const sectionText = section.getByText("Исполнителям", { exact: true });
+  const homeText = home.getByText("На главную", { exact: true });
+  expect(await homeText.evaluate(left)).toBe(await sectionText.evaluate(left));
   const controlStyle = (node: Element) => {
     const style = getComputedStyle(node);
     return {
@@ -143,6 +180,38 @@ test("the header keeps the request link for customers and links providers to the
   await expect(header.getByRole("status")).toHaveCount(0);
   await page.goBack();
   await expect(edit).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(divider).toBeHidden();
+  await expect(homeIcon).toBeVisible();
+  await home.click();
+  await expect(page).toHaveURL("/montenegro/ru/partners");
+});
+
+test("the first anchor scrolls smoothly after each return from the cabinet", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/montenegro/ru/dev/mocks");
+  await scenario(page, "Текущая сессия", "customer");
+  const header = page.getByRole("banner");
+  for (let round = 0; round < 2; round++) {
+    await header.getByRole("link", { name: "Личный кабинет" }).click();
+    await header.getByRole("link", { name: "На главную" }).click();
+    await page.locator("#services").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    const firstScroll = page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          window.addEventListener("scroll", () => resolve(scrollY), { once: true });
+        }),
+    );
+    await header.locator('a[href="#services"]').click();
+    const first = await firstScroll;
+    await expect(page.locator("#services h2")).toBeInViewport();
+    expect(first).toBeGreaterThan(0);
+    expect(first).toBeLessThan(await page.evaluate(() => scrollY));
+    await header.locator('a[href="#request"]').click();
+    await expect(page.locator("#request h2")).toBeInViewport();
+  }
 });
 
 test("the customer cabinet opens the shared request form on its own private page", async ({
@@ -305,7 +374,7 @@ test("the profile indicator follows the active Telegram account and locale at co
   await status.getByText("Профиль:", { exact: true }).click();
   await light.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(trigger).toHaveCSS("text-decoration-style", "dotted");
+  await expect(trigger).toHaveCSS("text-decoration-line", "none");
   await trigger.hover();
   await expect(trigger).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(trigger).toHaveCSS("text-decoration-line", "underline");

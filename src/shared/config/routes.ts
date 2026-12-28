@@ -3,6 +3,8 @@ import type { SiteLocale, PageId } from "./types";
 
 export type { Language, PageId, LanguageProps } from "./types";
 
+export const LOCALE_PATH = ":country/:lang";
+
 export const devPaths = { root: "dev", ui: "ui", mocks: "mocks", example: "example" } as const;
 
 export const showcaseSections = {

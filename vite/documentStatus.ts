@@ -4,7 +4,8 @@ import { matchRoutes, type RouteObject } from "react-router-dom";
 import type { RenderDocument } from "./types";
 import type { Connect, Plugin } from "vite";
 import { parseLocale } from "../src/shared/config/locale.ts";
-import { devPaths, pages } from "../src/shared/config/routes.ts";
+import { devPaths, LOCALE_PATH, pages } from "../src/shared/config/routes.ts";
+import { API_PREFIX } from "../src/shared/config/runtime/api.ts";
 import { resolvePageContext } from "../src/shared/navigation/pageContext.ts";
 import { sectionHomes } from "../src/shared/navigation/sections.ts";
 
@@ -19,9 +20,10 @@ const demoRoutes = [
   })),
 ];
 
-const prefix = ":country/:lang";
-const production: RouteObject[] = [{ path: prefix, children: productRoutes }];
-const withTools: RouteObject[] = [{ path: prefix, children: [...productRoutes, ...demoRoutes] }];
+const production: RouteObject[] = [{ path: LOCALE_PATH, children: productRoutes }];
+const withTools: RouteObject[] = [
+  { path: LOCALE_PATH, children: [...productRoutes, ...demoRoutes] },
+];
 
 // A new document starts a fresh, anonymous mock session. SPA navigation is checked in PageBoundary.
 function publicDocument(pathname: string, demo: boolean) {
@@ -29,7 +31,7 @@ function publicDocument(pathname: string, demo: boolean) {
   const match = matchRoutes(demo ? withTools : production, pathname)?.at(-1);
   if (!match || !parseLocale(match.params.country, match.params.lang)) return false;
   const id = match.route.id;
-  if (!id) return demo && match.route.path !== prefix;
+  if (!id) return demo && match.route.path !== LOCALE_PATH;
   const page = resolvePageContext([{ id, handle: undefined, params: match.params }]);
   return page.id !== null && page.access === "public";
 }
@@ -40,7 +42,7 @@ export function documentStatus(demo: boolean): Plugin {
       // Run after Vite's static files and HTML fallback, before its default 200 response.
       if (req.url !== "/index.html" || !req.originalUrl) return next();
       const path = req.originalUrl.split("?")[0];
-      if (!path || path.startsWith("/api/") || publicDocument(path, demo)) return next();
+      if (!path || path.startsWith(API_PREFIX) || publicDocument(path, demo)) return next();
       try {
         const body = await html(req.originalUrl);
         res.writeHead(404, {

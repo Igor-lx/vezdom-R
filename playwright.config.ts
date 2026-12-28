@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
-const baseURL = "http://127.0.0.1:5173";
+import { devServer } from "./src/shared/config/tooling/server";
+
+const baseURL = `http://${devServer.host}:${devServer.port}`;
 export default defineConfig({
   testDir: "e2e",
   use: { baseURL, trace: "retain-on-failure" },

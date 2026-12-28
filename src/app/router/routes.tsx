@@ -6,7 +6,7 @@ import type { Section, SectionHandle } from "@/shared/navigation/types";
 import { AppError } from "../AppError";
 import { RootLayout } from "../layouts/RootLayout";
 import { defaultLocale } from "@/shared/config/locale";
-import { href, pages, type PageId } from "@/shared/config/routes";
+import { href, LOCALE_PATH, pages, type PageId } from "@/shared/config/routes";
 import { ForCustomersPage } from "@/pages/ForCustomersPage/ForCustomersPage";
 import { ForProvidersPage } from "@/pages/ForProvidersPage/ForProvidersPage";
 import { PrivacyPage } from "@/pages/PrivacyPage/PrivacyPage";
@@ -28,7 +28,7 @@ import { OfficeLoginPage } from "@/pages/OfficeLoginPage/OfficeLoginPage";
 import { CustomersPage } from "@/pages/CustomersPage/CustomersPage";
 import { OfficeRentalsPage } from "@/pages/OfficeRentalsPage/OfficeRentalsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
-import { devRoutes, createExampleRoute } from "@/dev/routes";
+import { createDevRoute, createExampleRoute } from "@/dev/routes";
 
 function HomeRedirect() {
   const { search, hash } = useLocation();
@@ -68,7 +68,7 @@ export const appRoutes: RouteObject[] = [
     ErrorBoundary: AppError,
     children: [
       {
-        path: ":country/:lang",
+        path: LOCALE_PATH,
         children: [
           sectionRoutes("customers", ForCustomersPage, [
             pageRoute("account", AccountPage),
@@ -92,7 +92,7 @@ export const appRoutes: RouteObject[] = [
           pageRoute("officeLogin", OfficeLoginPage),
           pageRoute("customers", CustomersPage),
           pageRoute("officeRentals", OfficeRentalsPage),
-          ...(__DEV_TOOLS__ ? [devRoutes] : []),
+          ...(__DEV_TOOLS__ ? [createDevRoute()] : []),
           { path: "*", Component: NotFoundPage },
         ],
       },

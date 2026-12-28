@@ -193,6 +193,8 @@ test("both logos return to the localized customer showcase and its top", async (
   }
   await footer.click();
   await expect(page).toHaveURL("/montenegro/en");
+  // The URL changes before React commits the new showcase and restores scroll.
+  await expect(header).toHaveAttribute("aria-current", "page");
   await expect(header).toBeInViewport();
 
   await footer.focus();

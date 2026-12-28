@@ -16,7 +16,7 @@ import { ForCustomersPage } from "@/pages/ForCustomersPage/ForCustomersPage";
 import { sessionOptions } from "@/entities/session";
 import { sessionFor } from "@/mocks/data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
-import { SHOW_PAGE_COUNTRY } from "@/shared/config/settings";
+import { SHOW_PAGE_COUNTRY } from "@/shared/config/tuning/layout";
 import { SessionControl } from "@/features/session/SessionControl";
 import { initI18n } from "@/shared/i18n";
 import { appRoutes } from "../router/routes";

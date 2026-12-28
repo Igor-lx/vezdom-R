@@ -7,7 +7,7 @@ import type { PaletteProps, SwatchProps } from "./types";
 import { formatTokens } from "./formatTokens";
 import styles from "./Foundations.module.scss";
 
-const tokenSource = "src/shared/styles/tokens.scss";
+const tokenSource = "src/shared/config/tuning/tokens.scss";
 const tones = ["light", "dark"] as const;
 const groups = ["backgrounds", "interactions"] as const;
 const feedback = (["success", "warning", "error"] as const).map((kind) => ({

@@ -19,7 +19,7 @@ export async function request<T>(
   signal?: AbortSignal,
   body?: unknown,
 ) {
-  const response = await apiFetch("/api/" + path, {
+  const response = await apiFetch(path, {
     signal,
     credentials: "same-origin",
     cache: "no-store",

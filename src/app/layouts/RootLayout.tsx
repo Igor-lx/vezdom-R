@@ -2,6 +2,7 @@ import type { RootLayoutProps, SiteLayoutProps } from "./types";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { lazy, memo, useMemo, useRef } from "react";
 import { PageNavigation } from "./PageNavigation";
+import { storageKeys } from "@/shared/config/runtime/storage";
 import { PageBoundary, PageOutlet } from "./PageOutlet";
 import { ScrollRestoration, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,7 @@ import { defaultLocale, htmlLanguage, parseLocale, siteRoot } from "@/shared/con
 import { SiteLocaleContext, useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { usePageContext } from "@/shared/navigation/usePageContext";
 import { devPaths, href } from "@/shared/config/routes";
-import { SHOW_PAGE_COUNTRY } from "@/shared/config/settings";
+import { SHOW_PAGE_COUNTRY } from "@/shared/config/tuning/layout";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { Link } from "@/shared/ui";
 import { PublicPageLinks } from "./PublicPageLinks";
@@ -96,7 +97,7 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
           </Footer>
         </div>
         <PageNavigation main={main} />
-        <ScrollRestoration />
+        <ScrollRestoration storageKey={storageKeys.scrollPositions} />
       </PageBoundary>
     </SiteLocaleContext>
   );

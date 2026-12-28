@@ -4,7 +4,9 @@ import type { StyleProps } from "@/shared/styles";
 import type { Country, LanguageProps } from "@/shared/config/types";
 import type { ProfileAction } from "./model/types";
 
-export type HeaderNavProps = StyleProps<"navigation" | "pageLinks" | "navLink" | "navSeparator">;
+export type HeaderNavProps = StyleProps<
+  "navigation" | "pageLinks" | "navLink" | "navSeparator" | "homeSeparator"
+>;
 export type HeaderProps = HeaderNavProps &
   HeaderActionProps &
   StyleProps<

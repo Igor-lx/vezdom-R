@@ -27,7 +27,7 @@ export const pageRules = {
   officeRentals: { kind: "account", access: "manager" },
 } as const satisfies PageRules;
 
-function isPageId(id: string): id is PageId {
+export function isPageId(id: string): id is PageId {
   return Object.hasOwn(pageRules, id);
 }
 

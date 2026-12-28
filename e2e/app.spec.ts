@@ -1,6 +1,6 @@
 import { brand, glossary } from "../src/shared/i18n/glossary";
-import { SHOW_PAGE_COUNTRY } from "../src/shared/config/settings";
-import { BUTTON_PRESS_ENABLED } from "../src/shared/ui/config/interaction";
+import { SHOW_PAGE_COUNTRY } from "../src/shared/config/tuning/layout";
+import { BUTTON_PRESS_ENABLED } from "../src/shared/config/tuning/controls";
 import { test, expect } from "@playwright/test";
 import { chooseSection, sectionMenu } from "./section";
 
@@ -765,6 +765,31 @@ for (const [width, height] of [
   });
 }
 
+test("reload starts at the top without losing the query or the previous history position", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/montenegro/ru?ref=test#services");
+  await expect(page.locator("#services h2")).toBeInViewport();
+  await page.evaluate(() => document.fonts.ready);
+  const position = await page.evaluate(() => scrollY);
+  await page.locator('header a[href="#request"]').click();
+  await expect(page.locator("#request h2")).toBeInViewport();
+  await page.reload();
+  await expect(page).toHaveURL("/montenegro/ru?ref=test");
+  await expect(page.locator("main h1")).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.goBack();
+  await expect(page).toHaveURL("/montenegro/ru?ref=test#services");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(position);
+  await page.goForward();
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(500);
+  await page.reload();
+  await expect(page.locator("main h1")).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
 test("locale switches keep manual scroll after a section jump and Back restores it", async ({
   page,
 }) => {
@@ -1024,7 +1049,9 @@ test("the primary action follows the section button with independent menu and an
     ["privacy", "Заказчикам", "Исполнителям", "/montenegro/ru/partners"],
   ] as const) {
     await page.goto("/montenegro/ru/" + path);
-    await expect(header.getByRole("navigation").getByRole("link", { name: "На главную" })).toHaveAttribute("href", "/montenegro/ru");
+    await expect(
+      header.getByRole("navigation").getByRole("link", { name: "На главную" }),
+    ).toHaveAttribute("href", "/montenegro/ru");
     await expect(sectionMenu(page)).toHaveText(current);
     await sectionMenu(page).click();
     await expect(header.getByRole("link", { name: target })).toHaveAttribute("href", url);
@@ -1079,11 +1106,14 @@ test("breadcrumbs identify every page and lead to the localized section home", a
     }
     const home = nav.getByRole("link", { name: glossary.terms.home[lang], exact: true });
     await expect(home).toHaveAttribute("href", homePath);
-    const headerHome = page.getByRole("banner").getByRole("link", { name: glossary.translation.backHome[lang], exact: true });
+    const headerHome = page
+      .getByRole("banner")
+      .getByRole("link", { name: glossary.translation.backHome[lang], exact: true });
     if (path === homePath) {
       await expect(headerHome).toHaveCount(0);
     } else {
       await expect(headerHome).toHaveAttribute("href", homePath);
+      await expect(headerHome.locator("svg[aria-hidden=true]")).toBeVisible();
       await expect(headerHome).not.toHaveAttribute("aria-current", "page");
     }
     await expect(home).toHaveCSS("text-decoration-line", "underline");

@@ -1,4 +1,4 @@
-@use "./tokens";
+@use "../config/tuning/tokens";
 @import "./fonts/fonts.css";
 
 // Ordinary, unlayered CSS modules passed through classNames override every built-in layer.
@@ -83,11 +83,13 @@
     flex-shrink: 0;
     stroke-width: 1.75;
   }
-  :root:has(main :target) {
+  :root:has(main[data-anchored]) {
     // При возврате к якорю позицию восстанавливает роутер. Перенос строк
     // после смены языка не должен сдвигать страницу второй раз.
     overflow-anchor: none;
-    @media (prefers-reduced-motion: no-preference) {
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:has(main[data-smooth-anchor]) {
       scroll-behavior: smooth;
     }
   }

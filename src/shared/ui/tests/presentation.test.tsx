@@ -1,4 +1,4 @@
-import { BUTTON_PRESS_ENABLED } from "../config/interaction";
+import { BUTTON_PRESS_ENABLED } from "@/shared/config/tuning/controls";
 import type { MissingStyleContract } from "./types";
 import { afterEach, expect, expectTypeOf, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

@@ -26,6 +26,14 @@ const dependencies: LayerDependencies = {
   mocks: ["shared", "services"],
 };
 
+// Only this standalone file of neutral control defaults is shared with the UI library.
+const controlDefaults = "shared/config/tuning/controls";
+
+it("keeps control defaults independent of the product", () => {
+  const source = readFileSync(`src/${controlDefaults}.ts`, "utf8");
+  expect(preProcessFile(source, true, true).importedFiles).toEqual([]);
+});
+
 it("keeps product layers independent of their consumers and development tools", () => {
   const violations: string[] = [];
   for (const path of globSync("**/*.{ts,tsx}", { cwd: "src" })) {
@@ -47,13 +55,16 @@ it("keeps product layers independent of their consumers and development tools", 
         !dependencies[layer]!.includes(destination);
       const coupledUI =
         isUi &&
+        target !== controlDefaults &&
         /^(?:shared\/(?:config|i18n|navigation)(?:\/|$)|react-i18next$|i18next$|@tanstack\/react-query$)/.test(
           target,
         );
+      const importsTooling = target.startsWith("shared/config/tooling/");
       const bypassesIndex =
         (!isUi && target.startsWith("shared/ui/")) ||
         (!file.startsWith("entities/session/") && target.startsWith("entities/session/"));
-      if (forbiddenLayer || coupledUI || bypassesIndex) violations.push(file + " → " + fileName);
+      if (forbiddenLayer || coupledUI || importsTooling || bypassesIndex)
+        violations.push(file + " → " + fileName);
     }
   }
   expect(violations).toEqual([]);

@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { NavLinks, Separator } from "..";
 
 afterEach(cleanup);
@@ -42,11 +42,15 @@ it("omits an empty list and keeps the focused anchor when items, language and st
   expect(intro.textContent).toBe("Début");
 });
 
-it("uses native fragments, routing, supplied events and genuine disabled links", async () => {
+it("routes fragments with the current query, respects supplied events and disables links", async () => {
+  function CurrentLocation() {
+    const { pathname, search, hash } = useLocation();
+    return <output>{pathname + search + hash}</output>;
+  }
   const user = userEvent.setup();
   const onClick = vi.fn();
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/page?ref=menu"]}>
       <NavLinks
         items={[
           { to: "#overview", label: "Overview", onClick },
@@ -54,7 +58,7 @@ it("uses native fragments, routing, supplied events and genuine disabled links",
           { to: "/next", label: "Next", end: true },
         ]}
       />
-      <div id="overview" />
+      <CurrentLocation />
     </MemoryRouter>,
   );
   const future = screen.getByRole("link", { name: "Future" });
@@ -65,8 +69,7 @@ it("uses native fragments, routing, supplied events and genuine disabled links",
   overview.focus();
   await user.keyboard("{Enter}");
   expect(onClick).toHaveBeenCalledOnce();
-  await vi.waitFor(() => expect(window.location.hash).toBe("#overview"));
-  window.history.replaceState(null, "", window.location.pathname);
+  expect(screen.getByRole("status").textContent).toBe("/page?ref=menu#overview");
   const next = screen.getByRole("link", { name: "Next" });
   await user.click(next);
   expect(next.getAttribute("aria-current")).toBe("page");

@@ -63,8 +63,12 @@
   .section {
     justify-self: start;
   }
-  .separator {
+  .separator,
+  .homeSeparator {
     width: var(--separator-width);
+  }
+  .homeSeparator {
+    display: none;
   }
   .actions {
     grid-column: 4;
@@ -100,13 +104,32 @@
     .pageActions > :is(.navigation, .profileGroup) {
       margin-inline-start: auto;
     }
-    // Сохраняем выравнивание статуса и действия с верхним рядом.
+    .navigation[data-home] {
+      display: flex;
+      align-items: center;
+      gap: var(--toolbar-gap);
+      .homeSeparator {
+        display: inline-block;
+      }
+      .navLink {
+        padding-inline-start: var(--toolbar-inset);
+      }
+    }
+    // Справа повторяем колонку имени или регистрации с учётом поля верхней кнопки.
+    .pageActions:not(:has(.profileGroup)) .navigation[data-home] .pageLinks {
+      min-width: calc(var(--account-column) - var(--toolbar-inset));
+    }
+    // В кабинете исполнителя обе строки используют ширину переключателя раздела.
     .pageActions:has(.profileGroup) {
-      reading-flow: flex-visual;
+      display: grid;
+      grid-template-columns: subgrid;
+      gap: 0;
+      reading-flow: grid-rows;
     }
     .profileGroup + .navigation {
-      order: -1;
-      margin-inline-start: calc(var(--separator-width) + var(--toolbar-gap));
+      grid-column: 1;
+      grid-row: 1;
+      margin-inline-start: 0;
     }
   }
   .pageLinks {
@@ -114,6 +137,12 @@
   }
   .navSeparator {
     color: var(--rule);
+  }
+  .navLink {
+    gap: toolbar.$icon-gap;
+    svg {
+      @include toolbar.icon;
+    }
   }
   .navLink[aria-disabled="true"] {
     color: var(--link);
@@ -156,16 +185,6 @@
   }
   .statusTrigger {
     min-height: var(--space-5);
-    text-underline-offset: 0.2em;
-    text-decoration: underline dotted var(--rule);
-    @media (hover: hover) {
-      &:hover {
-        text-decoration: underline;
-      }
-    }
-    &:focus-visible {
-      text-decoration: underline;
-    }
   }
   .profileLabel {
     font-weight: var(--regular);

@@ -1,4 +1,4 @@
-import { SESSION_NAME_LIMIT } from "./config";
+import { SESSION_NAME_LIMIT } from "@/shared/config/tuning/layout";
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 

@@ -4,6 +4,7 @@ import {
   useHref,
   useInRouterContext,
   useLinkClickHandler,
+  useLocation,
   useMatch,
   useResolvedPath,
 } from "react-router-dom";
@@ -24,17 +25,29 @@ export function Link({ end, preventScrollReset, ...props }: LinkProps) {
 // Keep the same anchor and ref when switching between a local fragment and a route.
 function RouterAnchor({ end = false, preventScrollReset, ...props }: LinkProps) {
   const { to, target, onClick } = props;
-  const href = useHref(to);
-  const path = useResolvedPath(to).pathname;
+  const { pathname, search } = useLocation();
+  // Give fragment visits their own router history entries while retaining the native href.
+  const fragment = to.startsWith("#");
+  const destination = fragment ? pathname + search + to : to;
+  const href = useHref(destination);
+  const path = useResolvedPath(destination).pathname;
   const active = Boolean(useMatch({ path, end: end || path === "/" }));
-  const follow = useLinkClickHandler<HTMLAnchorElement>(to, { target, preventScrollReset });
-  // Let the browser handle fragments, including repeat jumps and query preservation.
-  if (to.startsWith("#")) return <Anchor {...props} />;
+  const follow = useLinkClickHandler<HTMLAnchorElement>(destination, {
+    target,
+    preventScrollReset,
+  });
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
     if (!event.defaultPrevented) follow(event);
   }
-  return <Anchor {...props} to={href} active={active} onClick={handleClick} />;
+  return (
+    <Anchor
+      {...props}
+      to={fragment ? to : href}
+      active={fragment ? undefined : active}
+      onClick={handleClick}
+    />
+  );
 }
 
 function Anchor({

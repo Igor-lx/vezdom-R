@@ -38,7 +38,10 @@ export function PageNavigation({ main }: PageNavigationProps) {
     const content = main.current;
     const target = location.hash && document.getElementById(location.hash.slice(1));
     if (!content) return;
-    if (!target || !content.contains(target)) {
+    // History restores a saved position. Animate only explicit section visits.
+    const anchored = !!target && content.contains(target);
+    content.toggleAttribute("data-smooth-anchor", action !== "POP" && anchored);
+    if (!anchored) {
       // Keep the last section's scroll room while the same page is translated.
       if (previous.current !== current) content.removeAttribute("data-anchored");
       return;
@@ -60,7 +63,7 @@ export function PageNavigation({ main }: PageNavigationProps) {
     return () => {
       active = false;
     };
-  }, [current, location.hash, location.key, main]);
+  }, [action, current, location.hash, location.key, main]);
 
   useIsomorphicLayoutEffect(() => {
     const changed = previous.current !== current;

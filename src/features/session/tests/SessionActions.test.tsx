@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { initI18n } from "@/shared/i18n";
-import { SESSION_NAME_LIMIT } from "../config";
+import { SESSION_NAME_LIMIT } from "@/shared/config/tuning/layout";
 import { formatSessionName } from "../formatSessionName";
 import { SessionActions } from "../SessionActions";
 

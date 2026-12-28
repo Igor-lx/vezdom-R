@@ -4,6 +4,7 @@ import type { SessionResponse } from "@/services/types";
 import type { PageAccess } from "@/shared/navigation/types";
 import { identityLocale, sessionQueryKey } from "@/services/sessionCache";
 import type { SiteLocale } from "@/shared/config/types";
+import { sessionQueryPolicy } from "@/shared/config/runtime/queries";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { guestSession, mapSession } from "../api/mapSession";
 import { canAccess } from "./selectors";
@@ -20,8 +21,7 @@ export function sessionOptions(locale: SiteLocale) {
       return api.session(locale, signal);
     },
     enabled: __DEV_TOOLS__,
-    staleTime: 30_000,
-    refetchOnWindowFocus: true,
+    ...sessionQueryPolicy,
   });
 }
 

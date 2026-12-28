@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { glossary } from "./glossary";
+import { defaultLocale } from "../config/locale";
+import { glossary, languageCodes } from "./glossary";
 import { localize } from "./localize";
 import type { Language, Resources } from "./types";
 
@@ -11,13 +12,12 @@ export function resourcesFor(lang: Language, source = glossary) {
     cities: localize(source.cityNames, lang),
     countries: localize(source.countryNames, lang),
     services: localize(source.serviceNames, lang),
-  };
+  } satisfies Resources[Language];
 }
-const resources = {
-  ru: resourcesFor("ru"),
-  en: resourcesFor("en"),
-  me: resourcesFor("me"),
-} satisfies Resources;
+// languageCodes содержит все ключи языков глоссария.
+const resources = Object.fromEntries(
+  languageCodes.map((lang) => [lang, resourcesFor(lang)]),
+) as Resources;
 // The error screen also needs text if startup fails before React is mounted.
 export function errorLabels(language: Language) {
   const { appError, retry } = resources[language].translation;
@@ -27,10 +27,10 @@ export function errorLabels(language: Language) {
 export function initI18n(lng: Language) {
   return i18n.use(initReactI18next).init({
     resources,
-    ns: ["translation", "terms", "services", "countries", "cities"],
+    ns: Object.keys(resources[defaultLocale.lang]),
     defaultNS: "translation",
     lng,
-    fallbackLng: "ru",
+    fallbackLng: defaultLocale.lang,
     interpolation: { escapeValue: false },
   });
 }

@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { storageKeys } from "@/shared/config/runtime/storage";
 import { useStyleMap } from "@/shared/styles";
 import { Button, Checkbox, Dialog, linkStyles } from "@/shared/ui";
 import type { CookieDraft, CookieSettingsProps } from "./types";
 import styles from "./CookieSettings.module.scss";
 
 // A demo preference only. No tracking script reads it.
-const key = "vezdom.demo.analytics";
-
 function readAnalytics() {
   try {
-    return localStorage.getItem(key) === "true";
+    return localStorage.getItem(storageKeys.analyticsPreference) === "true";
   } catch {
     return false;
   }
@@ -25,7 +24,7 @@ export function CookieSettings({ classNames }: CookieSettingsProps) {
   }
   function save(enabled: boolean) {
     try {
-      localStorage.setItem(key, String(enabled));
+      localStorage.setItem(storageKeys.analyticsPreference, String(enabled));
       setDraft(null);
     } catch {
       setDraft({ analytics: enabled, failed: true });

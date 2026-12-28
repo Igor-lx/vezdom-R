@@ -1,5 +1,6 @@
 import type { Identified } from "./types";
 import { http, HttpResponse, delay } from "msw";
+import { API_PREFIX, apiEndpoints } from "@/shared/config/runtime/api";
 import { defaultLocale, parseLocale } from "@/shared/config/locale";
 import { companies, bookings, examples } from "./data/scenarios";
 import { store } from "./store";
@@ -24,12 +25,12 @@ function list<T extends Identified>(records: T[], samples: T[] = records) {
   }));
 }
 export const handlers = [
-  http.get("/api/cabinets", ({ request }) => {
+  http.get(apiEndpoints.session, ({ request }) => {
     const { searchParams } = new URL(request.url);
     const locale = parseLocale(searchParams.get("country"), searchParams.get("lang"));
     return HttpResponse.json(store.session(locale ?? defaultLocale));
   }),
-  ...["/api/portal/logout", "/api/rentals/logout", "/api/workflow/admin/logout"].map((path) =>
+  ...Object.values(apiEndpoints.logout).map((path) =>
     http.post(path, async ({ request }) => {
       const body = sessionRevisionSchema.safeParse(await request.json().catch(() => null));
       if (!body.success || body.data.session_revision !== store.get().revision)
@@ -39,23 +40,23 @@ export const handlers = [
     }),
   ),
   http.get(
-    "/api/portal/requests",
+    apiEndpoints.requests,
     async () =>
       (await simulate()) ?? HttpResponse.json({ requests: list(store.requests(), examples) }),
   ),
   http.get(
-    "/api/rentals/companies",
+    apiEndpoints.companies,
     async () => (await simulate()) ?? HttpResponse.json({ companies: list(companies) }),
   ),
   http.get(
-    "/api/rentals/mine",
+    apiEndpoints.bookings,
     async () =>
       (await simulate()) ??
       HttpResponse.json({
         bookings: list(store.get().profile === "guest" ? [] : bookings, bookings),
       }),
   ),
-  http.post("/api/service-requests", async ({ request }) => {
+  http.post(apiEndpoints.createRequest, async ({ request }) => {
     const scenario = store.get();
     const error = await simulate();
     if (error) return error;
@@ -75,5 +76,7 @@ export const handlers = [
       ? HttpResponse.json({ id, demo: true }, { status: 201 })
       : HttpResponse.json({ error: "key_conflict" }, { status: 409 });
   }),
-  http.all("/api/*", () => HttpResponse.json({ error: "mock_not_implemented" }, { status: 501 })),
+  http.all(API_PREFIX + "*", () =>
+    HttpResponse.json({ error: "mock_not_implemented" }, { status: 501 }),
+  ),
 ];
