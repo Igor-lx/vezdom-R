@@ -14,20 +14,22 @@ import { linkStyles } from "./styles";
 export function Link({ end, preventScrollReset, ...props }: LinkProps) {
   const inRouter = useInRouterContext();
   const native =
-    /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(props.to) ||
+    /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(props.to) ||
     (props.download != null && props.download !== false) ||
     props.target === "_blank";
   if (!inRouter || native) return <Anchor {...props} />;
   return <RouterAnchor end={end} preventScrollReset={preventScrollReset} {...props} />;
 }
 
-// Keep the same anchor and ref when a routed link temporarily loses its destination.
+// Keep the same anchor and ref when switching between a local fragment and a route.
 function RouterAnchor({ end = false, preventScrollReset, ...props }: LinkProps) {
   const { to, target, onClick } = props;
   const href = useHref(to);
   const path = useResolvedPath(to).pathname;
   const active = Boolean(useMatch({ path, end: end || path === "/" }));
   const follow = useLinkClickHandler<HTMLAnchorElement>(to, { target, preventScrollReset });
+  // Let the browser handle fragments, including repeat jumps and query preservation.
+  if (to.startsWith("#")) return <Anchor {...props} />;
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
     if (!event.defaultPrevented) follow(event);

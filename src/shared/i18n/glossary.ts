@@ -160,6 +160,16 @@ export function createGlossary(forms = words) {
       `Submit a ${en.request.one}`,
       `Pošaljite ${me.request.one}`,
     ),
+    "request.form": tr(
+      `Форма ${ru.request.of}`,
+      `${cap(en.request.one)} form`,
+      `Obrazac za ${me.request.one}`,
+    ),
+    "request.intro": tr(
+      "Расскажите, что нужно сделать и в каком городе. Укажите, как с вами удобнее связаться.",
+      "Tell us what you need done and in which town. Let us know how best to reach you.",
+      "Opišite šta treba uraditi i u kom gradu. Navedite kako vam najviše odgovara da vas kontaktiramo.",
+    ),
     "request.new": tr(`Новая ${ru.request.one}`, `New ${en.request.one}`, `Novi ${me.request.one}`),
     "request.received": tr(
       `${cap(ru.request.one)} принята`,
@@ -750,6 +760,7 @@ export function createGlossary(forms = words) {
     safety: terms.safety,
     aboutCompany: terms.aboutCompany,
     signin: terms["auth.sign_in"],
+    accountRequest: terms["request.submit"],
     logout: terms["auth.sign_out"],
     retryLogout: tr("Повторить выход", "Try signing out again", "Ponovite odjavu"),
     manager: terms.manager,

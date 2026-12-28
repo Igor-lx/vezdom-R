@@ -3,6 +3,7 @@ import { AboutService } from "@/components/AboutService/AboutService";
 import { HowItWorks } from "@/components/HowItWorks/HowItWorks";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
 import { Questions } from "@/components/Questions/Questions";
+import { RequestSection } from "@/components/RequestSection/RequestSection";
 import { ServiceCatalog } from "@/components/ServiceCatalog/ServiceCatalog";
 import { ServiceHero } from "@/components/ServiceHero/ServiceHero";
 import { showcaseSections } from "@/shared/config/routes";
@@ -15,6 +16,7 @@ export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
   const s = useStyleMap(styles, classNames);
   const roadmapClasses = useRootClass(s.roadmap);
   const aboutClasses = useRootClass(s.about);
+  const plainSectionClasses = useRootClass(s.plainSection);
   const questionClasses = useRootClass(s.questions);
   return (
     <>
@@ -24,9 +26,9 @@ export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
       <div className={s.sections}>
         <ServiceHero headingAs="h1" classNames={classNames} />
         <HowItWorks id={showcaseSections.how} classNames={roadmapClasses} />
-        <ServiceCatalog id={showcaseSections.services} />
+        <ServiceCatalog id={showcaseSections.services} classNames={plainSectionClasses} />
         <AboutService id={showcaseSections.about} classNames={aboutClasses} />
-        <div className={s.requestSlot} aria-hidden="true" />
+        <RequestSection id={showcaseSections.request} classNames={plainSectionClasses} />
         <div className={s.anchorSlot}>
           <Questions id={showcaseSections.questions} classNames={questionClasses} />
         </div>

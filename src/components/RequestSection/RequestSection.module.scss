@@ -1,0 +1,46 @@
+@layer vezdom.site {
+  .root {
+    --request-panel-width: 56%;
+    --request-preview-height: 51rem;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--request-panel-width);
+    align-items: start;
+    gap: clamp(var(--space-5), 4vw, var(--space-8));
+    overflow-wrap: anywhere;
+  }
+  .title {
+    font-size: var(--section-title-size);
+    text-wrap: balance;
+  }
+  .description {
+    margin-top: var(--space-4);
+    max-inline-size: 40ch;
+    color: var(--muted);
+    font-size: clamp(var(--text-size), 1.4vw, 1.125rem);
+    text-wrap: pretty;
+  }
+  .panel {
+    background: var(--wash);
+  }
+  // После подключения формы высоту определяет её содержимое.
+  .panel[data-preview] {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--request-preview-height);
+    color: var(--muted);
+    font-weight: var(--strong);
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  @container (width < 44rem) {
+    .intro,
+    .panel {
+      grid-column: 1 / -1;
+    }
+    .panel[data-preview] {
+      min-block-size: min(var(--request-preview-height), 75svh);
+    }
+  }
+}

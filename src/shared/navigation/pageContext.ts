@@ -17,6 +17,7 @@ export const pageRules = {
   rentals: { kind: "catalog", access: "public" },
   fleet: { kind: "catalog", access: "public" },
   account: { kind: "account", access: "account" },
+  accountRequest: { kind: "account", access: "account" },
   provider: { kind: "account", access: "provider" },
   profile: { kind: "account", access: "account" },
   company: { kind: "account", access: "company" },

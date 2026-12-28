@@ -7,13 +7,13 @@
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(var(--space-6), 5vw, var(--space-8));
   }
+  // На основном фоне оставляем воздух под шапкой при переходе к якорю.
+  .plainSection {
+    padding-block-start: var(--space-4);
+  }
   // Запас для прокрутки к последнему якорю на высоких экранах.
   .anchorSlot:last-child {
     min-block-size: var(--anchor-space, auto);
-  }
-  // Временно сохраняем ритм полос до подключения формы заявки.
-  .requestSlot {
-    block-size: var(--space-8);
   }
   .sections .roadmap,
   .sections .about,

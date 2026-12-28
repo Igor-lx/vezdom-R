@@ -93,23 +93,23 @@ test("a selected login scenario survives logout and SPA navigation until reset o
   await expect(preset).toHaveValue("auto");
 });
 
-test("the header keeps the request button for customers and links providers to their profile", async ({
+test("the header keeps the request link for customers and links providers to their profile", async ({
   page,
 }) => {
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Текущая сессия", "provider");
   const header = page.getByRole("banner");
   const footer = page.getByRole("contentinfo");
-  const request = header.getByRole("button", { name: "Оформить заявку" });
+  const request = header.getByRole("link", { name: "Оформить заявку" });
   const edit = header.getByRole("link", { name: "Редактировать профиль" });
   await footer.getByRole("link", { name: "Заказчикам", exact: true }).click();
-  await expect(request).toBeVisible();
-  const button = await request.elementHandle();
+  await expect(request).toHaveAttribute("href", "#request");
+  const original = await request.elementHandle();
   await footer.getByRole("link", { name: "Кабинет заказчика" }).click();
   await expect(page).toHaveURL("/montenegro/ru/account");
-  await expect(request).toBeDisabled();
+  await expect(request).toHaveAttribute("href", "/montenegro/ru/account/request");
   await expect(header.getByRole("status")).toHaveCount(0);
-  expect(await request.evaluate((node, previous) => node === previous, button)).toBe(true);
+  expect(await request.evaluate((node, previous) => node === previous, original)).toBe(true);
   await expect(edit).toHaveCount(0);
   await footer.getByRole("link", { name: "Кабинет исполнителя" }).click();
   await expect(request).toHaveCount(0);
@@ -143,6 +143,36 @@ test("the header keeps the request button for customers and links providers to t
   await expect(header.getByRole("status")).toHaveCount(0);
   await page.goBack();
   await expect(edit).toBeVisible();
+});
+
+test("the customer cabinet opens the shared request form on its own private page", async ({
+  page,
+}) => {
+  await page.goto("/serbia/ru/dev/mocks");
+  await scenario(page, "Текущая сессия", "customer");
+  const header = page.getByRole("banner");
+  await header.getByRole("link", { name: "Личный кабинет" }).click();
+  const action = header.getByRole("link", { name: "Оформить заявку" });
+  await action.press("Enter");
+  await expect(page).toHaveURL("/serbia/ru/account/request");
+  await expect(action).toHaveCount(0);
+  await expect(page.locator("main h1")).toHaveText("Оформить заявку");
+  await expect(page.getByRole("region", { name: "Оформить заявку" })).toContainText("Форма заявки");
+  await expect(page.locator("#questions, #services")).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("link", { name: "Главная" })).toHaveAttribute(
+    "href",
+    "/serbia/ru",
+  );
+  await page.goBack();
+  await expect(page).toHaveURL("/serbia/ru/account");
+  await action.click();
+  await expect(page).toHaveURL("/serbia/ru/account/request");
+  await header.getByRole("button", { name: "Язык Русский" }).click();
+  await header.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/serbia/en/account/request");
+  await expect(page.locator("main h1")).toHaveText("Submit a request");
+  await header.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL("/serbia/en");
 });
 
 test("the session controls keep their position and typography across page layouts", async ({
@@ -763,7 +793,7 @@ test("button and link appearances can be swapped without swapping their behavior
   await expect(action).toHaveCSS("text-decoration-line", "underline");
   await action.click();
   await expect(page.getByLabel("Telegram")).toBeChecked();
-  const home = page.getByRole("link", { name: "На главную" });
+  const home = page.getByRole("main").getByRole("link", { name: "На главную" });
   await expect(home).toHaveAttribute("href", "/montenegro/ru");
   await expect(home).toHaveCSS("background-color", await tokenStyle(page, "--primary"));
   await expect(home).toHaveCSS("min-height", await tokenStyle(page, "--control", "min-height"));
@@ -1215,7 +1245,10 @@ test("the provider showcase updates the primary action after switching Telegram 
   expect(await anchor.boundingBox()).toEqual(before);
   await expect(page).toHaveURL("/montenegro/ru/partners");
   await chooseSection(page, "Заказчикам");
-  await expect(header.getByRole("button", { name: "Оформить заявку" })).toBeDisabled();
+  await expect(header.getByRole("link", { name: "Оформить заявку" })).toHaveAttribute(
+    "href",
+    "#request",
+  );
 });
 
 test("switching to a customer leaves the restricted provider page for its showcase", async ({

@@ -7,7 +7,7 @@ import { href } from "@/shared/config/routes";
 import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
-import { Button, Link, Separator } from "@/shared/ui";
+import { Button, Link, Separator, buttonStyles } from "@/shared/ui";
 import { primaryAction } from "./model/navigation";
 import { ProfileStatus } from "./ProfileStatus";
 import type { HeaderActionProps } from "./types";
@@ -47,7 +47,15 @@ export function HeaderAction({ classNames }: HeaderActionProps) {
       </div>
     );
   }
-  // Layout preview. Keep this disabled until the corresponding flow is available.
+  if (action.kind === "request.submit" && "target" in action) {
+    const to = action.target === "accountRequest" ? href(action.target, locale) : action.target;
+    return (
+      <Link to={to} className={s.primary} classNames={buttonStyles.primary}>
+        {t(action.kind)}
+      </Link>
+    );
+  }
+  // Keep the remaining previews disabled until their flows are available.
   return (
     <Button className={s.primary} disabled>
       {t(action.kind)}

@@ -1,8 +1,16 @@
 import { hasProviderRole, type Session } from "@/entities/session";
+import { requestAnchor } from "@/shared/navigation/anchors";
 import type { PageContext } from "@/shared/navigation/types";
 import type { PrimaryAction, ProfileActions } from "./types";
 
-const submitRequest = { kind: "request.submit" } as const satisfies PrimaryAction;
+const showcaseRequest = {
+  kind: "request.submit",
+  target: requestAnchor,
+} as const satisfies PrimaryAction;
+const accountRequest = {
+  kind: "request.submit",
+  target: "accountRequest",
+} as const satisfies PrimaryAction;
 const editProfile = { kind: "provider.profile.edit", target: "profile" } as const;
 const profileActions = {
   absent: null,
@@ -31,9 +39,10 @@ export function primaryAction(
   service?: PageContext["service"],
 ): PrimaryAction {
   // The page boundary already masks inaccessible cabinets as a missing page.
-  if (id === "forCustomers" || id === "account") return submitRequest;
+  if (id === "forCustomers") return showcaseRequest;
+  if (id === "account") return accountRequest;
   if (id === "provider") return session ? profileActions[session.providerStatus] : null;
-  if (id === "service" && service) return { ...submitRequest, category: service.category };
+  if (id === "service" && service) return { kind: "request.submit", category: service.category };
   if (id !== "forProviders" || !session || hasProviderRole(session)) return null;
   return session.identity === "account" ? providerProfile : providerSignIn;
 }

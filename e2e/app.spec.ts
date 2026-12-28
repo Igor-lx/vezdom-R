@@ -469,6 +469,7 @@ test("anonymous document requests for all private routes match an unknown page",
   });
   for (const path of [
     "account",
+    "account/request",
     "provider",
     "provider/profile",
     "car-rental/company",
@@ -591,7 +592,7 @@ test("the section menu reflects the current route, locale and browser history", 
     "/montenegro/me/partners",
   );
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "Na početnu" }).click();
+  await banner.getByRole("link", { name: "Na početnu" }).click();
   await expect(page).toHaveURL(/\/montenegro\/me$/);
   await expect(title).toHaveText(glossary.terms["hero.title"].me);
 });
@@ -632,7 +633,7 @@ test("the country menu and the label above breadcrumbs follow the URL and histor
   await expectCountry("Черногория");
 });
 
-test("the header keeps locale menus and one primary preview across showcases", async ({ page }) => {
+test("the header keeps locale menus and one primary action across showcases", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto("/montenegro/ru?ref=menu#top");
   const header = page.getByRole("banner");
@@ -647,13 +648,12 @@ test("the header keeps locale menus and one primary preview across showcases", a
   await expect(current).toBeInViewport({ ratio: 1 });
   await page.keyboard.press("Escape");
   await expect(country).toBeFocused();
-  const request = header.getByRole("button", { name: "Оформить заявку" });
-  await expect(request).toBeDisabled();
-  const original = await request.elementHandle();
+  const request = header.getByRole("link", { name: "Оформить заявку" });
+  await expect(request).toHaveAttribute("href", "#request");
   await chooseSection(page, "Исполнителям");
   const become = header.getByRole("button", { name: "Стать исполнителем" });
   await expect(become).toBeDisabled();
-  expect(await become.evaluate((node, initial) => node === initial, original)).toBe(true);
+  await expect(request).toHaveCount(0);
   await language.click();
   await header.getByRole("link", { name: "English" }).click();
   await expect(header.getByRole("button", { name: "Country Montenegro" })).toBeVisible();
@@ -712,7 +712,7 @@ for (const [width, height] of [
     await page.goto("/montenegro/ru#about");
     await page.locator("#about").waitFor();
     await page.evaluate(() => document.fonts.ready);
-    for (const [index, id] of ["about", "how", "services", "questions"].entries()) {
+    for (const [index, id] of ["about", "how", "services", "request", "questions"].entries()) {
       if (index > 0) {
         await page.locator(`header a[href="#${id}"]`).click();
       }
@@ -728,6 +728,17 @@ for (const [width, height] of [
         )
         .toBeLessThan(1);
     }
+    const headingInset = (id: string) =>
+      page
+        .locator("#" + id)
+        .evaluate(
+          (section) =>
+            section.querySelector("h2")!.getBoundingClientRect().top -
+            section.getBoundingClientRect().top,
+        );
+    const catalogInset = await headingInset("services");
+    expect(catalogInset).toBeGreaterThan(0);
+    expect(await headingInset("request")).toBe(catalogInset);
     for (const id of ["how", "about", "questions"]) {
       const edges = await page.locator("#" + id).evaluate((section) => {
         const { left, right } = section.getBoundingClientRect();
@@ -762,13 +773,14 @@ test("locale switches keep manual scroll after a section jump and Back restores 
   await page.goto("/montenegro/ru?ref=menu");
   await page.evaluate(() => document.fonts.ready);
   const header = page.getByRole("banner");
-  const services = header.locator('a[href="#services"]');
-  for (const [menu, option, path] of [
-    ["Страна Черногория", "Сербия", "/serbia/ru"],
-    ["Язык Русский", "English", "/montenegro/en"],
+  for (const [hash, menu, option, path] of [
+    ["#services", "Страна Черногория", "Сербия", "/serbia/ru"],
+    ["#services", "Язык Русский", "English", "/montenegro/en"],
+    ["#request", "Страна Черногория", "Сербия", "/serbia/ru"],
+    ["#request", "Язык Русский", "English", "/montenegro/en"],
   ] as const) {
-    await services.click();
-    await expect(page.locator("#services h2")).toBeInViewport();
+    await header.locator(`a[href="${hash}"]`).click();
+    await expect(page.locator(hash + " h2")).toBeInViewport();
     const position = await page.evaluate(() => {
       window.scrollBy(0, 340);
       return scrollY;
@@ -781,7 +793,7 @@ test("locale switches keep manual scroll after a section jump and Back restores 
     const displacement = async () => Math.abs((await page.evaluate(() => scrollY)) - position);
     expect(await displacement()).toBeLessThanOrEqual(tolerance);
     await page.goBack();
-    await expect(page).toHaveURL("/montenegro/ru?ref=menu#services");
+    await expect(page).toHaveURL("/montenegro/ru?ref=menu" + hash);
     await expect.poll(displacement).toBeLessThanOrEqual(tolerance);
   }
 });
@@ -914,7 +926,7 @@ test("the current section, primary action and anchors stay aligned in every lang
   page,
 }) => {
   const header = page.getByRole("banner");
-  const primary = header.locator("button:disabled");
+  const primary = header.locator('a[href="#request"], button:disabled');
   const links = header.getByRole("navigation").getByRole("link");
   for (const lang of ["ru", "en", "me"] as const) {
     await page.goto("/montenegro/" + lang);
@@ -990,7 +1002,7 @@ test("the primary action follows the section button with independent menu and an
       const section = menus[2]!;
       const marker = section.parentElement!.previousElementSibling!.getBoundingClientRect();
       const country = menus[1]!.getBoundingClientRect();
-      const action = node.querySelector("button:disabled")!.getBoundingClientRect();
+      const action = node.querySelector('a[href="#request"]')!.getBoundingClientRect();
       const [first, second] = Array.from(node.querySelectorAll("nav li a"), (el) =>
         el.getBoundingClientRect(),
       );
@@ -1012,7 +1024,7 @@ test("the primary action follows the section button with independent menu and an
     ["privacy", "Заказчикам", "Исполнителям", "/montenegro/ru/partners"],
   ] as const) {
     await page.goto("/montenegro/ru/" + path);
-    await expect(header.getByRole("navigation")).toHaveCount(0);
+    await expect(header.getByRole("navigation").getByRole("link", { name: "На главную" })).toHaveAttribute("href", "/montenegro/ru");
     await expect(sectionMenu(page)).toHaveText(current);
     await sectionMenu(page).click();
     await expect(header.getByRole("link", { name: target })).toHaveAttribute("href", url);
@@ -1067,6 +1079,13 @@ test("breadcrumbs identify every page and lead to the localized section home", a
     }
     const home = nav.getByRole("link", { name: glossary.terms.home[lang], exact: true });
     await expect(home).toHaveAttribute("href", homePath);
+    const headerHome = page.getByRole("banner").getByRole("link", { name: glossary.translation.backHome[lang], exact: true });
+    if (path === homePath) {
+      await expect(headerHome).toHaveCount(0);
+    } else {
+      await expect(headerHome).toHaveAttribute("href", homePath);
+      await expect(headerHome).not.toHaveAttribute("aria-current", "page");
+    }
     await expect(home).toHaveCSS("text-decoration-line", "underline");
     const current = nav.locator('[aria-current="page"]');
     await expect(current).toHaveCount(1);

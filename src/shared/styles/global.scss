@@ -83,8 +83,11 @@
     flex-shrink: 0;
     stroke-width: 1.75;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    :root:has(main :target) {
+  :root:has(main :target) {
+    // При возврате к якорю позицию восстанавливает роутер. Перенос строк
+    // после смены языка не должен сдвигать страницу второй раз.
+    overflow-anchor: none;
+    @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
     }
   }

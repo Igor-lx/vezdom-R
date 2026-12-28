@@ -44,8 +44,9 @@ test("the navigation column grows with available cabinets and the footer stays b
     await expect(login).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 768, 1280]) {
-      // Leave enough space for the footer to grow upward even on a narrow screen.
-      await page.setViewportSize({ width, height: 800 });
+      // Measure after viewport-relative content (the request preview) reaches its
+      // maximum height, then leave room for the footer to grow upward.
+      await page.setViewportSize({ width, height: 1200 });
       const height = Math.ceil((await geometry()).bottom) + 200;
       await page.setViewportSize({ width, height });
       await expect(account.or(provider)).toHaveCount(0);

@@ -9,6 +9,7 @@ export const showcaseSections = {
   how: "how",
   services: "services",
   about: "about",
+  request: "request",
   questions: "questions",
 } as const;
 
@@ -21,6 +22,7 @@ export const pages = {
   aboutCompany: "about",
   signin: "sign-in",
   account: "account",
+  accountRequest: "account/request",
   manager: "manager",
   provider: "provider",
   profile: "provider/profile",

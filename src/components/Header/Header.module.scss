@@ -100,6 +100,14 @@
     .pageActions > :is(.navigation, .profileGroup) {
       margin-inline-start: auto;
     }
+    // Сохраняем выравнивание статуса и действия с верхним рядом.
+    .pageActions:has(.profileGroup) {
+      reading-flow: flex-visual;
+    }
+    .profileGroup + .navigation {
+      order: -1;
+      margin-inline-start: calc(var(--separator-width) + var(--toolbar-gap));
+    }
   }
   .pageLinks {
     --nav-links-gap: var(--page-links-gap);

@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { matchRoutes } from "react-router-dom";
 import { appRoutes } from "../router/routes";
 import { resolvePageContext } from "@/shared/navigation/pageContext";
-import { pageAnchors } from "@/shared/navigation/anchors";
+import { isPageAnchor, pageAnchors } from "@/shared/navigation/anchors";
 import { primaryAction } from "@/components/Header/model/navigation";
 import { profiles, sessionFor } from "@/mocks/data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
@@ -23,6 +23,7 @@ it.each([
   ["/provider/profile", "profile", "forProviders", "account"],
   ["/car-rental/company", "company", "forProviders", "company"],
   ["/account", "account", "forCustomers", "account"],
+  ["/account/request", "accountRequest", "forCustomers", "account"],
   ["/_office", "office", "forCustomers", "manager"],
   ["/_office/customers", "customers", "forCustomers", "manager"],
   ["/_office/rentals", "officeRentals", "forCustomers", "manager"],
@@ -36,7 +37,7 @@ it.each([
   expect(current).toMatchObject({ id, home, access });
 });
 
-it("keeps requests inside the account without a standalone route", () => {
+it("keeps the request list inside the account without a standalone route", () => {
   expect(page("/requests").id).toBeNull();
 });
 
@@ -48,6 +49,9 @@ it("chooses page anchors independently of the inherited section", () => {
     "#questions",
   ]);
   expect(pageAnchors("forProviders").map(({ to }) => to)).toEqual(["#how"]);
+  expect(isPageAnchor("forCustomers", "#request")).toBe(true);
+  expect(isPageAnchor("account", "#request")).toBe(false);
+  expect(isPageAnchor("forProviders", "#request")).toBe(false);
   for (const path of ["/privacy", "/account", "/provider", "/partners/example", "/missing"]) {
     expect(pageAnchors(page(path).id)).toEqual([]);
   }
@@ -72,7 +76,10 @@ it.each(profiles)("offers personal navigation according to the roles of %s", (pr
 
 it.each(profiles)("computes the primary action for %s without changing the showcase", (profile) => {
   const session = mapSession(sessionFor(profile, defaultLocale));
-  expect(primaryAction(page("").id, session)).toEqual({ kind: "request.submit" });
+  expect(primaryAction(page("").id, session)).toEqual({
+    kind: "request.submit",
+    target: "#request",
+  });
   const target = profile === "customer" ? "profile" : "signin";
   expect(primaryAction(page("/partners").id, session)).toEqual(
     ["incomplete", "pending", "provider", "suspended"].includes(profile)
@@ -96,8 +103,15 @@ it.each([
   expect(primaryAction("provider", { ...session, displayName: "Updated" })).toBe(action);
 });
 
+it("opens a dedicated request page from the cabinet and hides the action there", () => {
+  expect(primaryAction(page("/account").id)).toEqual({
+    kind: "request.submit",
+    target: "accountRequest",
+  });
+  expect(primaryAction(page("/account/request").id)).toBeNull();
+});
+
 it("keeps the profile action hidden without a submitted profile or outside its cabinet", () => {
-  expect(primaryAction(page("/account").id)).toBe(primaryAction(page("").id));
   expect(primaryAction("provider")).toBeNull();
   for (const profile of ["guest", "incomplete", "customer"] as const) {
     expect(primaryAction("provider", mapSession(sessionFor(profile, defaultLocale)))).toBeNull();

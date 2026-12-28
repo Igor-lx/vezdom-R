@@ -15,6 +15,7 @@ import { SafetyPage } from "@/pages/SafetyPage/SafetyPage";
 import { AboutCompanyPage } from "@/pages/AboutCompanyPage/AboutCompanyPage";
 import { SignInPage } from "@/pages/SignInPage/SignInPage";
 import { AccountPage } from "@/pages/AccountPage/AccountPage";
+import { AccountRequestPage } from "@/pages/AccountRequestPage/AccountRequestPage";
 import { ManagerPage } from "@/pages/ManagerPage/ManagerPage";
 import { ProviderPage } from "@/pages/ProviderPage/ProviderPage";
 import { ProviderProfilePage } from "@/pages/ProviderProfilePage/ProviderProfilePage";
@@ -71,6 +72,7 @@ export const appRoutes: RouteObject[] = [
         children: [
           sectionRoutes("customers", ForCustomersPage, [
             pageRoute("account", AccountPage),
+            pageRoute("accountRequest", AccountRequestPage),
             pageRoute("service", ServicePage),
             pageRoute("rentals", RentalsPage),
             pageRoute("fleet", FleetPage),

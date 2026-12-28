@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { initI18n } from "@/shared/i18n";
 import { AboutService } from "@/components/AboutService/AboutService";
 import { HowItWorks } from "@/components/HowItWorks/HowItWorks";
+import { RequestSection } from "@/components/RequestSection/RequestSection";
 import { ServiceHero } from "../ServiceHero";
 
 it("allows independent sections in another order without a router or page heading", async () => {
@@ -33,5 +34,21 @@ it("allows independent sections in another order without a router or page headin
   expect(details[1]?.nextElementSibling?.textContent).toContain("Для заказчика подбор бесплатный.");
   expect(view.getByRole("img").closest("section")?.textContent).not.toContain("подбор бесплатный");
   expect(view.queryByRole("button")).toBeNull();
+  view.unmount();
+});
+
+it("keeps the request heading and accepts form content without imposing controls", async () => {
+  await initI18n("ru");
+  const view = render(<RequestSection />);
+  const section = view.getByRole("region", { name: "Оформить заявку" });
+  expect(view.getByText("Форма заявки")).toBeTruthy();
+  expect(section.querySelector("form, input, button")).toBeNull();
+  view.rerender(
+    <RequestSection>
+      <form aria-label="Заявка" />
+    </RequestSection>,
+  );
+  expect(section.contains(view.getByRole("form"))).toBe(true);
+  expect(view.queryByText("Форма заявки")).toBeNull();
   view.unmount();
 });
