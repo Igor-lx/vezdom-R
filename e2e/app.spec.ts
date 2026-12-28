@@ -297,6 +297,9 @@ test("the session button precedes its label in a single row across languages", a
         expect(before!.x).toBe(language!.x);
       }
       const label = await register.boundingBox();
+      const registrationText = await register
+        .getByText(glossary.terms["auth.register"][lang])
+        .boundingBox();
       const secondary = await register.elementHandle();
       expect(before!.x + before!.width).toBeLessThan(label!.x);
       expect(before!.y).toBe(label!.y);
@@ -321,13 +324,26 @@ test("the session button precedes its label in a single row across languages", a
       expect(exitBounds!.x + exitBounds!.width).toBeLessThan(current!.x);
       expect(name!.x).toBeGreaterThan(current!.x);
       if (width === 1280) {
-        expect(current!.x + current!.width).toBeCloseTo(label!.x + label!.width);
+        const lastLink = await header
+          .getByRole("navigation")
+          .getByRole("link")
+          .last()
+          .boundingBox();
+        const right = lastLink!.x + lastLink!.width;
+        expect(registrationText!.x + registrationText!.width).toBeCloseTo(right, 1);
+        expect(name!.x + name!.width).toBeCloseTo(right, 1);
+        expect(current).toEqual(label);
       } else {
         const cabinet = header.getByRole("link", {
           name: glossary.terms.account[lang],
           exact: true,
         });
-        expect((await cabinet.boundingBox())!.x).toBe(language!.x);
+        expect((await cabinet.boundingBox())!.x).toBeLessThan(exitBounds!.x);
+        const content = await page.getByRole("main").boundingBox();
+        const inset = await switcher.evaluate((node) =>
+          parseFloat(getComputedStyle(node).paddingRight),
+        );
+        expect(current!.x + current!.width - inset).toBeCloseTo(content!.x + content!.width, 1);
       }
       expect(name!.y).toBeLessThan(before!.y + before!.height);
       expect(name!.x + name!.width).toBeLessThanOrEqual(width);

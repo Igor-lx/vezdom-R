@@ -37,8 +37,10 @@ export function Header({ classNames, homeLinkRef, session }: HeaderProps) {
       </div>
       <div className={s.inner}>
         <BrandLink ref={homeLinkRef} background="light" classNames={brandClasses} />
-        <HeaderAction classNames={classNames} />
-        <HeaderNav classNames={classNames} />
+        <div className={s.pageActions}>
+          <HeaderAction classNames={classNames} />
+          <HeaderNav classNames={classNames} />
+        </div>
       </div>
     </header>
   );

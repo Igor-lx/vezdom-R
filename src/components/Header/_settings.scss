@@ -1,0 +1,21 @@
+// Последняя колонка обоих рядов шапки: регистрация, имя, действие с профилем.
+$account-width: 9.5rem;
+$account-compact-width: 8.5rem;
+$account-min-width: 4rem;
+
+// После боковых полей остаётся 90% ширины шапки. Остаток делят имя и соседние кнопки.
+$compact-content: 90cqi;
+$account-neighbors: 16rem;
+$account-neighbors-en: 33.5rem;
+$account-min-width-en: 7rem;
+
+$account-mobile-width: clamp(
+  $account-min-width,
+  $compact-content - $account-neighbors,
+  $account-compact-width
+);
+$account-inline-width-en: clamp(
+  $account-min-width-en,
+  $compact-content - $account-neighbors-en,
+  $account-compact-width
+);

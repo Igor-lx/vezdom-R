@@ -144,6 +144,59 @@ test("the header keeps the request button for customers and links providers to t
   await expect(edit).toBeVisible();
 });
 
+test("the session controls keep their position and typography across page layouts", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru/dev/mocks");
+  await scenario(page, "Текущая сессия", "provider");
+  const header = page.getByRole("banner");
+  const session = header.locator('[data-session="signedIn"]');
+  const measure = () =>
+    session.evaluate((root) => {
+      const metrics = (node: Element) => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return { x, y, width, height, font: getComputedStyle(node).font };
+      };
+      return {
+        menu: metrics(root.previousElementSibling!),
+        logout: metrics(root.querySelector("button")!),
+        divider: metrics(root.querySelector(":scope > span")!),
+        icon: metrics(root.querySelector("button:last-child svg")!),
+        name: metrics(root.querySelector("[dir=auto]")!),
+      };
+    });
+  await page.evaluate(() => document.fonts.ready);
+  const widths = [320, 390, 480, 768, 905, 1040, 1104, 1280];
+  const capture = async () => {
+    const layouts = [];
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 });
+      const layout = await measure();
+      expect(layout.icon.x + layout.icon.width).toBeLessThan(layout.name.x);
+      layouts.push({ width, ...layout });
+    }
+    return layouts;
+  };
+  const footer = page.getByRole("contentinfo");
+  await header.getByRole("link", { name: "VEZDOM" }).click();
+  await expect(page).toHaveURL("/montenegro/ru");
+  const home = await capture();
+  for (const cabinet of ["Кабинет заказчика", "Кабинет исполнителя"]) {
+    await header.getByRole("button", { name: "Личный кабинет" }).click();
+    await header.getByRole("link", { name: cabinet }).click();
+    await expect(page.locator("main h1")).toHaveText(cabinet);
+    expect(await capture(), cabinet).toEqual(home);
+  }
+  await header.getByRole("link", { name: "Редактировать профиль" }).click();
+  await expect(page).toHaveURL("/montenegro/ru/provider/profile");
+  expect(await capture()).toEqual(home);
+  for (const path of ["partners", "privacy"]) {
+    await footer.locator(`a[href="/montenegro/ru/${path}"]`).click();
+    await expect(page).toHaveURL("/montenegro/ru/" + path);
+    expect(await capture(), path).toEqual(home);
+  }
+});
+
 test("the profile indicator follows the active Telegram account and locale at compact widths", async ({
   page,
 }) => {

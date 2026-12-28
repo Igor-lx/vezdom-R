@@ -1,6 +1,6 @@
 import { memo } from "react";
 import clsx from "clsx";
-import { ArrowRightLeft, LogOut, RotateCcw, UserRound } from "lucide-react";
+import { ArrowRightLeft, LogIn, LogOut, RotateCcw, UserRoundPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
 import { Button, Separator } from "@/shared/ui";
@@ -23,7 +23,8 @@ export const SessionActions = memo(function SessionActions({
   const caption = signedIn ? t("logout") : action.loading ? null : label;
   const switchLabel = t("auth.switch", { ns: "terms" });
   const secondary = props.kind === "guest" ? props.onRegister : signedIn && props.onSwitchAccount;
-  const ActionIcon = signedIn ? LogOut : UserRound;
+  const ActionIcon = signedIn ? LogOut : LogIn;
+  const SecondaryIcon = signedIn ? ArrowRightLeft : UserRoundPlus;
   const visibleName = signedIn ? formatSessionName(props.name) : "";
   const name = signedIn && (
     <span className={s.name} title={props.name} dir="auto">
@@ -59,6 +60,7 @@ export const SessionActions = memo(function SessionActions({
           variant="text"
           size="small"
           className={s.secondary}
+          icon={<SecondaryIcon className={signedIn ? s.switchIcon : undefined} />}
           aria-label={signedIn ? switchLabel + " · " + props.name : undefined}
           title={signedIn ? switchLabel : undefined}
           aria-haspopup="dialog"
@@ -66,7 +68,6 @@ export const SessionActions = memo(function SessionActions({
           onClick={secondary}
         >
           {signedIn ? name : t("auth.register", { ns: "terms" })}
-          {signedIn && <ArrowRightLeft className={s.switchIcon} aria-hidden="true" />}
         </Button>
       ) : (
         name

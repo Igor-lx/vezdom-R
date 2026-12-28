@@ -14,6 +14,8 @@
     color: var(--ink);
     background: var(--paper);
     color-scheme: light;
+    // У коротких и длинных страниц одна ширина даже с системной полосой прокрутки.
+    overflow-y: scroll;
   }
   body,
   h1,

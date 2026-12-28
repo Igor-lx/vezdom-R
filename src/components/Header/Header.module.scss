@@ -1,4 +1,5 @@
 @use "../../shared/styles/toolbar";
+@use "./settings";
 
 @layer vezdom.site {
   .bar {
@@ -87,13 +88,17 @@
     min-width: 0;
     font-size: var(--button-sm-size);
   }
+  // Общая сетка задаёт только начало блока. Его содержимое не меняет ширину колонок шапки.
+  .pageActions {
+    grid-column: 2 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--navigation-gap);
+    min-width: 0;
+  }
   @container (width > 62rem) {
-    .navigation {
-      justify-self: end;
-    }
-    .primary + .navigation {
-      grid-column: 3;
-      margin-inline-start: var(--navigation-gap);
+    .pageActions > :is(.navigation, .profileGroup) {
+      margin-inline-start: auto;
     }
   }
   .pageLinks {
@@ -106,22 +111,35 @@
     color: var(--link);
     cursor: default;
   }
-  // Общая ширина имени и действия с профилем при любом статусе.
-  .bar:has(.profileGroup) {
-    --account-column: 14rem;
-    --session-label-align: flex-start;
-    --session-icon-order: -1;
+  // Общая ширина регистрации, имени и действия с профилем. Правый край — по сетке страницы.
+  .utility,
+  .inner {
+    --account-column: #{settings.$account-width};
+    @container (width <= 56rem) {
+      --account-column: #{settings.$account-compact-width};
+    }
+    // В одной строке длинному «For service providers» нужно больше места.
+    @container (45rem < width <= 58rem) {
+      &:lang(en) {
+        --account-column: #{settings.$account-inline-width-en};
+      }
+    }
+    @container (width <= 32rem) {
+      --account-column: #{settings.$account-mobile-width};
+    }
   }
   .profileGroup {
     grid-column: 2 / -1;
     justify-self: end;
     display: flex;
+    justify-content: flex-end;
     align-items: center;
     gap: var(--toolbar-gap);
     margin-inline-end: calc(-1 * var(--toolbar-inset));
   }
   .profileStatus {
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--space-3);
     margin-inline-end: calc(var(--toolbar-inset) - var(--profile-status-shift));
@@ -136,6 +154,7 @@
   }
   .profileLink {
     @include toolbar.metrics;
+    flex: none;
     width: var(--account-column);
     display: inline-flex;
     align-items: center;
@@ -157,6 +176,7 @@
     min-height: 44px;
     font-size: var(--button-sm-size);
     padding-inline: var(--space-4);
+    flex: none;
     &:disabled {
       background: var(--primary);
       border-color: var(--primary);
@@ -165,9 +185,6 @@
     }
   }
   @container (width <= 68rem) {
-    .bar:has(.profileGroup) :is(.utility, .inner) {
-      --account-column: 9.5rem;
-    }
     .inner {
       --page-links-gap: 20px;
       min-height: 72px;
@@ -187,14 +204,11 @@
     .primary {
       --primary-width: 13.5rem;
     }
-    .primary + .navigation {
-      margin-inline-start: calc(var(--navigation-gap) / 2);
+    .pageActions {
+      gap: calc(var(--navigation-gap) / 2);
     }
   }
   @container (width <= 56rem) {
-    .bar:has(.profileGroup) :is(.utility, .inner) {
-      --account-column: 8.5rem;
-    }
     .utility,
     .inner {
       --toolbar-gap: var(--space-1);
@@ -206,13 +220,13 @@
       --toolbar-padding: var(--space-1);
     }
   }
-  // В одной строке длинному «For service providers» нужно больше места.
-  @container (45rem < width <= 58rem) {
-    .bar:has(.profileGroup):lang(en) :is(.utility, .inner) {
-      --account-column: clamp(7rem, 90cqi - 33.5rem, 8.5rem);
-    }
-  }
   @container (width <= 62rem) {
+    .pageActions {
+      display: contents;
+    }
+    .primary {
+      grid-column: 2 / -1;
+    }
     .navigation {
       grid-column: 1 / -1;
     }
@@ -226,7 +240,10 @@
     .actions {
       grid-column: 2 / -2;
     }
-    .actions {
+    .actions:has([data-session="signedIn"]) {
+      position: relative;
+    }
+    .actions:not(:has([data-session="signedIn"])) {
       justify-self: start;
       margin-inline: calc(-1 * var(--toolbar-inset)) 0;
     }
@@ -235,17 +252,7 @@
       max-width: 100%;
     }
     .primary {
-      grid-column: 2 / -1;
       max-width: calc(100% - var(--section-inset));
-    }
-    .bar:has(.profileGroup) {
-      .locale {
-        display: flex;
-      }
-      .actions {
-        justify-self: end;
-        margin-inline: 0 calc(-1 * var(--toolbar-inset));
-      }
     }
   }
   @container (width <= 38rem) {
@@ -256,9 +263,6 @@
     }
   }
   @container (width <= 32rem) {
-    .bar:has(.profileGroup) :is(.utility, .inner) {
-      --account-column: clamp(4rem, 90cqi - 16rem, 8.5rem);
-    }
     .profileLink {
       width: var(--action-height);
       margin-inline-end: calc(var(--account-column) - var(--action-height));
@@ -313,7 +317,7 @@
     }
   }
   @container (width < 22rem) {
-    .bar:has(.profileGroup) .brand {
+    .brand {
       width: 80px;
     }
   }
@@ -333,8 +337,9 @@
       width: calc(100% - var(--space-5));
       margin-inline: auto;
     }
-    .actions {
+    .actions:not(:has([data-session="signedIn"])) {
       justify-content: flex-start;
+      margin-inline: auto;
     }
     .region {
       margin: 0;
@@ -344,8 +349,11 @@
       display: none;
     }
 
+    .actions:has([data-session="signedIn"]) {
+      justify-content: flex-end;
+      margin-inline: auto;
+    }
     .bar:has(.profileGroup) {
-      .actions,
       .inner {
         justify-content: flex-end;
         margin-inline: auto;

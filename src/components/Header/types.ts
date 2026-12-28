@@ -9,6 +9,7 @@ export type HeaderProps = HeaderNavProps &
   StyleProps<
     | "bar"
     | "inner"
+    | "pageActions"
     | "brand"
     | "actions"
     | "utility"

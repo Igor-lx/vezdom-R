@@ -96,6 +96,16 @@
       display: none;
     }
   }
+  @container (width <= 24.25rem) {
+    // Меню раскрывается в границах всей группы, даже если у кнопки скрыта подпись.
+    .cabinet .root {
+      position: static;
+    }
+    .cabinet .options:not([hidden]) {
+      left: auto;
+      right: 0;
+    }
+  }
   @container (width < 19rem) {
     .cabinet .root {
       position: relative;
