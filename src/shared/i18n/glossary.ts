@@ -1,4 +1,4 @@
-import type { Language, CountryNames } from "./types";
+import type { Language, CountryNames, Label } from "./types";
 
 // Edit copy here. Language codes, routes, API identifiers and user data stay independent.
 export const brand = "VEZDOM";
@@ -43,9 +43,13 @@ export const words = {
     manager: {
       one: "менеджер",
       of: "менеджера",
-      with: "менеджером",
+      to: "менеджеру",
     },
+    support: { one: "поддержка", with: "поддержкой" },
+    account: "аккаунт",
+    accountOf: "аккаунта",
     profile: "профиль",
+    profileOf: "профиля",
     dashboard: "кабинет",
     company: "компании",
     proposal: "предложение",
@@ -67,6 +71,7 @@ export const words = {
       many: "requests",
     },
     manager: "manager",
+    support: "support",
     profile: "profile",
     dashboard: "dashboard",
     company: "company",
@@ -104,10 +109,13 @@ export const words = {
       of: "menadžera",
       to: "menadžeru",
     },
+    support: { one: "podrška", object: "podršku" },
     profile: "profil",
+    profileOf: "profila",
     dashboard: "panel",
     company: "kompanije",
     account: "nalog",
+    accountIn: "nalogu",
     proposal: { one: "ponuda", object: "ponudu" },
     response: { one: "prijava za posao", object: "prijavu" },
     rentalCompany: { one: "agencija za iznajmljivanje", many: "agencije za iznajmljivanje" },
@@ -131,6 +139,18 @@ export function createGlossary(forms = words) {
   const { ru, en, me, telegram, email } = forms;
   const emailMethod = cap(email);
   const edit = tr("Редактировать", "Edit", "Uredite");
+  const profileTitle = tr(cap(ru.profile), cap(en.profile), cap(me.profile));
+  const contactSupport = tr(
+    `Связаться с ${ru.support.with}`,
+    `Contact ${en.support}`,
+    `Kontaktirajte ${me.support.object}`,
+  );
+  const contactUs = tr("свяжитесь с нами", "contact us", "kontaktirajte nas");
+  const signIn = tr("Войти", "Sign in", "Prijavite se");
+  const termsOfUse = tr("Условия использования", "Terms of use", "Uslovi korišćenja");
+  const privacyTitle = tr("Политика конфиденциальности", "Privacy Policy", "Politika privatnosti");
+  const continueWith = (method: string) =>
+    tr(`Продолжить с ${method}`, `Continue with ${method}`, `Nastavite putem ${method}a`);
   const terms = {
     customer: tr(cap(ru.customer.one), cap(en.customer.one), cap(me.customer.one)),
     provider: tr(cap(ru.provider.one), cap(en.provider.one), cap(me.provider.one)),
@@ -162,8 +182,8 @@ export function createGlossary(forms = words) {
       `${edit.en} ${en.profile}`,
       `${edit.me} ${me.profile}`,
     ),
-    "profile.label": tr(`${cap(ru.profile)}:`, `${cap(en.profile)}:`, `${cap(me.profile)}:`),
-    "profile.title": tr(cap(ru.profile), cap(en.profile), cap(me.profile)),
+    "profile.label": tr(`${profileTitle.ru}:`, `${profileTitle.en}:`, `${profileTitle.me}:`),
+    "profile.title": profileTitle,
     "profile.pending": tr("На проверке", "Under review", "Na provjeri"),
     "profile.approved": tr("Подтверждён", "Verified", "Potvrđen"),
     "profile.suspended": tr("Приостановлен", "Suspended", "Suspendovan"),
@@ -183,9 +203,9 @@ export function createGlossary(forms = words) {
       `Privremeno ne možete pregledati ni prihvatati ${me.request.objects}. Jedan od mogućih razloga je kršenje pravila servisa.`,
     ),
     "profile.help": tr(
-      "Проверка затянулась или остались вопросы? Поддержка уточнит статус, объяснит причину приостановки и подскажет, как восстановить доступ.",
-      "Have questions or still waiting? Support can check your status, explain a suspension and help you regain access.",
-      "Imate pitanja ili provjera traje predugo? Podrška može provjeriti status, objasniti razlog suspenzije i pomoći vam da ponovo dobijete pristup.",
+      `Проверка затянулась или остались вопросы? ${cap(ru.support.one)} уточнит статус, объяснит причину приостановки и подскажет, как восстановить доступ.`,
+      `Have questions or still waiting? ${cap(en.support)} can check your status, explain a suspension and help you regain access.`,
+      `Imate pitanja ili provjera traje predugo? ${cap(me.support.one)} može provjeriti status, objasniti razlog suspenzije i pomoći vam da ponovo dobijete pristup.`,
     ),
     account: tr(`Личный ${ru.dashboard}`, `My ${en.account}`, `Moj ${me.account}`),
     "account.customer": tr(
@@ -210,7 +230,7 @@ export function createGlossary(forms = words) {
       "My details and reminders",
       "Moji podaci i podsjetnici",
     ),
-    "auth.sign_in": tr("Войти", "Sign in", "Prijavite se"),
+    "auth.sign_in": signIn,
     "auth.register": tr("Регистрация", "Registration", "Registracija"),
     "auth.register_provider": tr(
       `Зарегистрироваться как ${cap(ru.provider.one)}`,
@@ -222,19 +242,19 @@ export function createGlossary(forms = words) {
       `After registration, you can complete your ${en.provider.short} ${en.profile}.`,
       `Nakon registracije možete popuniti ${me.profile} ${me.provider.of}.`,
     ),
-    "auth.switch": tr("Сменить аккаунт", `Switch ${en.account}`, `Promijeni ${me.account}`),
+    "auth.switch": tr(`Сменить ${ru.account}`, `Switch ${en.account}`, `Promijeni ${me.account}`),
     "auth.other": tr(
-      "Войти в другой аккаунт",
-      `Sign in with another ${en.account}`,
-      `Prijavite se na drugi ${me.account}`,
+      `${signIn.ru} в другой ${ru.account}`,
+      `${signIn.en} with another ${en.account}`,
+      `${signIn.me} na drugi ${me.account}`,
     ),
     "auth.choose_account": tr(
-      "Выберите аккаунт для входа",
+      `Выберите ${ru.account} для входа`,
       `Choose an ${en.account} to sign in`,
       `Izaberite ${me.account} za prijavu`,
     ),
     "auth.current_account": tr("Текущий", "Current", "Trenutni"),
-    "auth.sign_in_title": tr("Вход", "Sign in", "Prijava"),
+    "auth.sign_in_title": tr("Вход", signIn.en, "Prijava"),
     "auth.unnamed": tr("Вы вошли", "Signed in", "Prijavljeni ste"),
     "auth.unavailable": tr(
       "Вход и регистрация пока недоступны.",
@@ -242,19 +262,11 @@ export function createGlossary(forms = words) {
       "Prijava i registracija još nijesu dostupne.",
     ),
     "auth.sign_out": tr("Выйти", "Sign out", "Odjavite se"),
-    "auth.telegram": tr(
-      `Продолжить с ${telegram}`,
-      `Continue with ${telegram}`,
-      `Nastavite putem ${telegram}a`,
-    ),
-    "auth.email": tr(
-      `Продолжить с ${emailMethod}`,
-      `Continue with ${emailMethod}`,
-      `Nastavite putem ${emailMethod}a`,
-    ),
+    "auth.telegram": continueWith(telegram),
+    "auth.email": continueWith(emailMethod),
     "auth.or": tr("или", "or", "ili"),
     "auth.email_label": tr(emailMethod, emailMethod, "E-pošta"),
-    "auth.email_code": tr("Код из письма", "Email code", "Kod iz poruke"),
+    "auth.email_code": tr("Код из письма", `${emailMethod} code`, "Kod iz poruke"),
     "auth.wrong_code": tr("Неверный код", "Incorrect code", "Pogrešan kod"),
     "auth.change_email": tr(`Изменить ${email}`, `Change ${email}`, "Promijenite adresu e-pošte"),
     "auth.load_failed": tr(
@@ -263,12 +275,12 @@ export function createGlossary(forms = words) {
       "Obrazac nije učitan. Osvježite stranicu i pokušajte ponovo.",
     ),
     "auth.existing": tr(
-      "Если аккаунт уже есть, вы просто войдёте",
+      `Если ${ru.account} уже есть, вы просто войдёте`,
       `If you already have an ${en.account}, you will sign in`,
       `Ako već imate ${me.account}, samo ćete se prijaviti`,
     ),
     manager: tr(cap(ru.manager.one), cap(en.manager), cap(me.manager.one)),
-    "support.contact": tr("Связаться с поддержкой", "Contact support", "Kontaktirajte podršku"),
+    "support.contact": contactSupport,
     "request.publish": tr("Опубликовать", "Publish", "Objavite"),
     "request.summary": tr(
       `Краткая суть для ${ru.provider.for}`,
@@ -319,44 +331,44 @@ export function createGlossary(forms = words) {
     "catalog.group.specialists": tr("Специалисты", "Specialists", "Stručnjaci"),
     "catalog.group.other": tr("Другое", "Other", "Ostalo"),
     "catalog.home-repair": tr(
-      "Сантехника, электрика, сборка мебели и ремонт жилья.",
-      "Plumbing, electrical work, furniture assembly and renovations.",
-      "Vodoinstalaterski i električarski radovi, montaža namještaja i renoviranje.",
+      "Сантехника, электрика, сборка мебели, отделочные работы, обработка от плесени.",
+      "Plumbing, electrical work, furniture assembly, decorating, mould treatment.",
+      "Vodoinstalaterski radovi, elektroinstalacije, montaža namještaja, završni radovi, tretman protiv buđi.",
     ),
     "catalog.air-conditioning-appliances": tr(
-      "Установка и чистка кондиционеров, ремонт бытовой техники.",
-      "AC installation and cleaning, repairs for household appliances.",
-      "Ugradnja i čišćenje klima-uređaja, popravka kućnih aparata.",
+      "Установка и обслуживание кондиционеров, чистка фильтров, ремонт бытовой техники.",
+      "AC installation and maintenance, filter cleaning, home appliance repairs.",
+      "Ugradnja i servis klima-uređaja, čišćenje filtera, popravka kućnih aparata.",
     ),
     "catalog.cleaning": tr(
-      "Уборка по графику или после ремонта, химчистка мебели.",
-      "Scheduled or post-renovation cleaning and upholstery care.",
-      "Redovno čišćenje ili čišćenje nakon radova, dubinsko pranje namještaja.",
+      "Регулярная уборка, уборка после ремонта, мытьё окон, химчистка мягкой мебели.",
+      "Regular cleaning, post-renovation cleanups, window washing, upholstery cleaning.",
+      "Redovno čišćenje, čišćenje nakon radova, pranje prozora, dubinsko pranje namještaja.",
     ),
     "catalog.property-care": tr(
-      "Подготовка квартиры к приезду, передача ключей и уборка между гостями.",
-      "Preparing your home for guests, handing over keys and cleaning between stays.",
-      "Priprema stana za dolazak gostiju, predaja ključeva i čišćenje između boravaka.",
+      "Подготовка жилья к приезду, передача ключей, уборка между заездами.",
+      "Preparing your home for guests, handing over keys, cleaning between stays.",
+      "Priprema smještaja za dolazak gostiju, predaja ključeva, čišćenje između boravaka.",
     ),
     "catalog.rentals": tr(
-      "Квартира или дом на несколько дней, на месяц или на год.",
-      "An apartment or house for a few days, a month or a year.",
-      "Stan ili kuća na nekoliko dana, mjesec ili godinu.",
+      "Подбор квартир и домов на несколько дней или на длительный срок.",
+      "Apartments and houses for short stays or long-term rental.",
+      "Stanovi i kuće za kraći boravak ili dugoročni najam.",
     ),
     "catalog.moving-delivery": tr(
-      "Перевозка вещей, мебели и техники, помощь грузчиков.",
-      "Transport for furniture, appliances and belongings, with help loading and unloading.",
-      "Prevoz stvari, namještaja i tehnike uz pomoć pri utovaru i istovaru.",
+      "Перевозка вещей и мебели, доставка техники, помощь грузчиков.",
+      "Furniture transport, appliance delivery, help with loading and unloading.",
+      "Prevoz stvari i namještaja, dostava tehnike, pomoć pri utovaru i istovaru.",
     ),
     "catalog.car-service": tr(
-      "Диагностика, ремонт, шиномонтаж и уход за автомобилем.",
-      "Diagnostics, repairs, tyre fitting and car care.",
-      "Dijagnostika, popravke, montaža guma i održavanje automobila.",
+      "Диагностика и ремонт, замена масла, шиномонтаж, уход за автомобилем.",
+      "Diagnostics and repairs, oil changes, tyre fitting, car care.",
+      "Dijagnostika i popravke, zamjena ulja, montaža guma, njega vozila.",
     ),
     "catalog.car-sale-assistance": tr(
-      "Подготовка объявления, общение с покупателями и организация показов.",
-      "Listing your car, answering buyers’ questions and arranging viewings.",
-      "Priprema oglasa, komunikacija sa kupcima i organizacija pregleda vozila.",
+      "Подготовка объявления, общение с покупателями, организация показов.",
+      "Writing the listing, answering buyers’ questions, arranging viewings.",
+      "Priprema oglasa, komunikacija sa kupcima, dogovaranje termina za razgledanje vozila.",
     ),
     "catalog.car-rental": tr(
       "Выберите компанию и автомобиль на нужные даты.",
@@ -364,9 +376,9 @@ export function createGlossary(forms = words) {
       "Izaberite agenciju i automobil za željeni period.",
     ),
     "catalog.residence-visas-documents": tr(
-      "Консультации по ВНЖ и визам, перевод и подготовка документов.",
-      "Advice on residence permits and visas, document translation and preparation.",
-      "Savjeti o boravku i vizama, prevod i priprema dokumenata.",
+      "Консультации по ВНЖ и визам, подготовка документов, перевод справок.",
+      "Advice on residence permits and visas, document preparation, translations.",
+      "Savjeti o boravku i vizama, priprema dokumenata, prevod potvrda.",
     ),
     "catalog.business-support": tr(
       "Поиск бухгалтера, переводчика и других специалистов для компании.",
@@ -374,19 +386,19 @@ export function createGlossary(forms = words) {
       "Pronađite računovođu, prevodioca ili drugog stručnjaka za svoju firmu.",
     ),
     "catalog.staff-recruitment": tr(
-      "Подбор сотрудников для постоянной или сезонной работы.",
-      "Recruitment for permanent and seasonal positions.",
-      "Pronalaženje radnika za stalne i sezonske poslove.",
+      "Подбор сотрудников в штат, на сезон, на время проекта.",
+      "Recruitment for permanent roles, seasonal work and individual projects.",
+      "Pronalaženje radnika za stalni posao, sezonski rad i pojedinačne projekte.",
     ),
     "catalog.tailoring": tr(
-      "Пошив одежды по меркам, подгонка по фигуре и мелкий ремонт.",
-      "Made-to-measure clothing, alterations and minor repairs.",
-      "Šivenje odjeće po mjeri, prepravke i manje popravke.",
+      "Пошив одежды, подгонка по фигуре, мелкий ремонт, замена молний, подшив штор.",
+      "Sewing, alterations and minor repairs, from replacing a zip to hemming curtains.",
+      "Šivenje odjeće, prepravke, sitne popravke poput zamjene rajsferšlusa, porubljivanje zavjesa.",
     ),
     "catalog.tutoring": tr(
-      "Индивидуальные занятия по школьным предметам, иностранные языки и подготовка к экзаменам.",
-      "One-to-one lessons in school subjects, foreign languages and exam preparation.",
-      "Individualni časovi iz školskih predmeta, strani jezici i priprema za ispite.",
+      "Школьные предметы, иностранные языки, уроки музыки, рисования, творческие занятия.",
+      "School subjects, foreign languages, music lessons, drawing and other creative activities.",
+      "Školski predmeti, strani jezici, časovi muzike, crtanja, kreativne radionice.",
     ),
     "catalog.other-services": tr(
       "Опишите, что вам нужно. Уточним детали и подскажем, чем можем помочь.",
@@ -468,6 +480,16 @@ export function createGlossary(forms = words) {
       `The ${en.provider.one} pays ${brand}’s commission. You don’t pay to send a ${en.request.one} or for the ${en.manager}’s help finding a match. You agree on the service price and any additional costs in advance.`,
       `Proviziju ${brand}-u plaća ${me.provider.one}. Ne plaćate slanje ${me.request.of} ni rad ${me.manager.of} na pronalaženju ${me.provider.of}. Cijenu usluge i dodatne troškove dogovarate unaprijed.`,
     ),
+    "faq.rematch": tr(
+      `Что делать, если предложенный ${ru.provider.one} мне не подходит?`,
+      `What if the ${en.provider.one} you suggest isn’t right for me?`,
+      `Šta ako mi predloženi ${me.provider.one} ne odgovara?`,
+    ),
+    "faq.rematch.answer": tr(
+      `Расскажите ${ru.manager.to}, что именно вам не подошло. Мы учтём ваши пожелания и предложим другого ${ru.provider.of}.`,
+      `Tell your ${en.manager} what didn’t work for you. We’ll take your preferences into account and suggest another ${en.provider.one}.`,
+      `Recite ${me.manager.to} šta vam nije odgovaralo. Uzećemo u obzir vaše želje i predložiti drugog ${me.provider.of}.`,
+    ),
     "faq.payment": tr(
       "Кто выполняет работу и кому я плачу?",
       "Who does the work, and who do I pay?",
@@ -498,7 +520,11 @@ export function createGlossary(forms = words) {
       `You can choose any city or area in the selected country. Your ${en.manager} will check which ${en.provider.many} are available and whether they can travel to your address.`,
       `Možete navesti bilo koji grad ili područje u izabranoj zemlji. ${cap(me.manager.one)} će provjeriti koji su ${me.provider.many} dostupni i mogu li doći na vašu adresu.`,
     ),
-    "faq.contact": tr("Как со мной свяжутся?", "How will you contact me?", "Kako ćete me kontaktirati?"),
+    "faq.contact": tr(
+      "Как со мной свяжутся?",
+      "How will you contact me?",
+      "Kako ćete me kontaktirati?",
+    ),
     "faq.contact.answer": tr(
       `${cap(ru.manager.one)} свяжется с вами по контактным данным из ${ru.request.of}. Укажите в ${ru.request.in} удобное время для связи, а для срочной задачи — желаемый срок. Доступность ${ru.provider.of} подтвердим отдельно.`,
       `Your ${en.manager} will use the contact details in your ${en.request.one}. Include a convenient time to reach you and, for urgent tasks, your preferred deadline. We’ll confirm ${en.provider.one} availability separately.`,
@@ -510,9 +536,9 @@ export function createGlossary(forms = words) {
       "Šta ako postoji problem sa obavljenim poslom?",
     ),
     "faq.result.answer": tr(
-      `Свяжитесь с ${ru.manager.with} ${brand} и опишите, о чём вы договорились и чем отличается результат. Условия гарантии и исправления недостатков лучше согласовать с ${ru.provider.as} до начала работ.`,
-      `Contact your ${brand} ${en.manager} and explain what was agreed and how the result differs. Agree on any warranty and correction terms with the ${en.provider.one} before work starts.`,
-      `Kontaktirajte ${me.manager.of} ${brand}-a i objasnite šta ste dogovorili i po čemu se rezultat razlikuje. Garanciju i uslove ispravke dogovorite sa ${me.provider.with} prije početka rada.`,
+      `Свяжитесь с ${ru.support.with} и опишите, о чём вы договорились и чем отличается результат. Условия гарантии и исправления недостатков лучше согласовать с ${ru.provider.as} до начала работ.`,
+      `${contactSupport.en} and explain what was agreed and how the result differs. Agree on any warranty and correction terms with the ${en.provider.one} before work starts.`,
+      `${contactSupport.me} i objasnite šta ste dogovorili i po čemu se rezultat razlikuje. Garanciju i uslove ispravke dogovorite sa ${me.provider.with} prije početka rada.`,
     ),
     "faq.cancel": tr(
       `Можно ли отменить ${ru.request.object}?`,
@@ -520,19 +546,19 @@ export function createGlossary(forms = words) {
       `Mogu li otkazati ${me.request.one}?`,
     ),
     "faq.cancel.answer": tr(
-      `Чтобы остановить подбор, свяжитесь с ${ru.manager.with} ${brand}. Если вы уже согласовали работы с ${ru.provider.as}, порядок отмены зависит от ваших договорённостей.`,
-      `Contact your ${brand} ${en.manager} to stop the search. If you’ve already agreed on the work, cancellation depends on the terms you agreed with the ${en.provider.one}.`,
-      `Kontaktirajte ${me.manager.of} ${brand}-a da zaustavite potragu. Ako je posao već dogovoren, otkazivanje zavisi od uslova dogovorenih sa ${me.provider.with}.`,
+      `Да. Нажмите «${contactSupport.ru}» и попросите остановить подбор. Если вы уже согласовали работы с ${ru.provider.as}, порядок отмены зависит от ваших договорённостей.`,
+      `${contactSupport.en} to stop the search. If you’ve already agreed on the work, cancellation depends on the terms you agreed with the ${en.provider.one}.`,
+      `${contactSupport.me} da zaustavite potragu. Ako je posao već dogovoren, otkazivanje zavisi od uslova dogovorenih sa ${me.provider.with}.`,
     ),
     "faq.more": tr("Остались вопросы?", "Still have questions?", "Imate još pitanja?"),
     "faq.help": tr(
-      "Если вы не нашли нужную информацию, свяжитесь с нами.",
-      "If you couldn’t find the information you need, get in touch.",
-      "Ako nijeste pronašli potrebne informacije, javite nam se.",
+      `Если вы не нашли нужную информацию, ${contactUs.ru}.`,
+      `If you couldn’t find the information you need, ${contactUs.en}.`,
+      `Ako nijeste pronašli potrebne informacije, ${contactUs.me}.`,
     ),
     privacy: tr("Конфиденциальность", "Privacy", "Privatnost"),
-    "privacy.title": tr("Политика конфиденциальности", "Privacy Policy", "Politika privatnosti"),
-    termsOfUse: tr("Условия использования", "Terms of use", "Uslovi korišćenja"),
+    "privacy.title": privacyTitle,
+    termsOfUse,
     "terms.general": tr("Общие положения", "General provisions", "Opšte odredbe"),
     "terms.purpose": tr(
       `${brand} предоставляет пользователям возможность размещать ${ru.request.many}, находить ${ru.provider.for} и согласовывать условия оказания услуг.`,
@@ -540,9 +566,9 @@ export function createGlossary(forms = words) {
       `${brand} omogućava korisnicima da objavljuju ${me.request.objects}, pronalaze ${me.provider.audience} i dogovaraju uslove pružanja usluga.`,
     ),
     "terms.acceptance": tr(
-      "Используя сервис, вы соглашаетесь с настоящими Условиями использования и ознакомлены с <policy>Политикой конфиденциальности</policy>.",
-      "By using the service, you agree to these Terms of Use and acknowledge that you have read the <policy>Privacy Policy</policy>.",
-      "Korišćenjem servisa prihvatate ove Uslove korišćenja i potvrđujete da ste se upoznali sa <policy>Politikom privatnosti</policy>.",
+      `Используя сервис, вы принимаете ${termsOfUse.ru} и подтверждаете, что ознакомились с документом «<policy>${privacyTitle.ru}</policy>».`,
+      `By using the service, you agree to these ${termsOfUse.en} and acknowledge that you have read the <policy>${privacyTitle.en}</policy>.`,
+      `Korišćenjem servisa prihvatate dokument „${termsOfUse.me}“ i potvrđujete da ste pročitali dokument „<policy>${privacyTitle.me}</policy>“.`,
     ),
     "terms.use": tr("Использование сервиса", "Using the service", "Korišćenje servisa"),
     "terms.conduct": tr(
@@ -620,9 +646,9 @@ export function createGlossary(forms = words) {
       "Izbjegavajte plaćanje punog iznosa unaprijed bez opravdanog razloga.",
     ),
     "safety.report": tr(
-      "Если вы столкнулись с подозрительным поведением или нарушением договорённостей, свяжитесь с нами.",
-      "Contact us if you notice suspicious behaviour or someone breaks an agreement.",
-      "Ako primijetite sumnjivo ponašanje ili kršenje dogovora, kontaktirajte nas.",
+      `Если вы столкнулись с подозрительным поведением или нарушением договорённостей, ${contactUs.ru}.`,
+      `${cap(contactUs.en)} if you notice suspicious behaviour or someone breaks an agreement.`,
+      `Ako primijetite sumnjivo ponašanje ili kršenje dogovora, ${contactUs.me}.`,
     ),
     aboutCompany: tr("О компании", "About the company", "O kompaniji"),
     "company.intro": tr(
@@ -796,7 +822,7 @@ export function createGlossary(forms = words) {
     ),
     "business-support": tr("Помощь бизнесу", "Business support", "Podrška poslovanju"),
     "staff-recruitment": tr("Поиск сотрудников", "Find employees", "Pronalaženje zaposlenih"),
-    tailoring: tr("Услуги швеи", "Tailoring services", "Krojačke usluge"),
+    tailoring: tr("Услуги портного", "Tailoring services", "Krojačke usluge"),
     tutoring: tr("Услуги репетитора", "Private tutoring", "Privatni časovi"),
     "other-services": tr(
       "Помощь с персональной задачей",
@@ -811,6 +837,12 @@ export const glossary = createGlossary();
 // Only development components register this namespace.
 export function createDevelopmentGlossary({ forms, terms } = glossary) {
   const { ru, en, me, telegram, email } = forms;
+  const providerScenario = (status: Label) =>
+    tr(
+      `${terms.provider.ru} · ${status.ru.toLowerCase()}`,
+      `${cap(en.provider.short)} · ${status.en.toLowerCase()}`,
+      `${terms.provider.me} · ${status.me.toLowerCase()}`,
+    );
   return {
     pages: tr("Страницы", "Pages", "Stranice"),
     demoCode: tr("Демо-код {{code}}", "Demo code {{code}}", "Demo kod {{code}}"),
@@ -967,7 +999,7 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
       session: tr("Сессия", "Session", "Sesija"),
     },
     profiles: {
-      auto: tr("По данным аккаунта", "Use account roles", "Prema nalogu"),
+      auto: tr(`По данным ${ru.accountOf}`, `Use ${en.account} roles`, `Prema ${me.accountIn}`),
       guest: tr("Гость", "Guest", "Gost"),
       history: tr(
         `Гость с ${ru.request.with}`,
@@ -976,21 +1008,11 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
       ),
       customer: terms.customer,
       provider: terms.provider,
-      incomplete: tr(
-        `${cap(ru.provider.one)} · без профиля`,
-        `${cap(en.provider.short)} · no profile`,
-        `${cap(me.provider.one)} · bez profila`,
+      incomplete: providerScenario(
+        tr(`без ${ru.profileOf}`, `no ${en.profile}`, `bez ${me.profileOf}`),
       ),
-      pending: tr(
-        `${cap(ru.provider.one)} · на проверке`,
-        `${cap(en.provider.short)} · under review`,
-        `${cap(me.provider.one)} · na provjeri`,
-      ),
-      suspended: tr(
-        `${cap(ru.provider.one)} · приостановка`,
-        `${cap(en.provider.short)} · suspended`,
-        `${cap(me.provider.one)} · obustava`,
-      ),
+      pending: providerScenario(terms["profile.pending"]),
+      suspended: providerScenario(terms["profile.suspended"]),
       company: tr(cap(ru.rentalCompany.one), `Rental ${en.company}`, cap(me.rentalCompany.one)),
       admin: terms.manager,
     },

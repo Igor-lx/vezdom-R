@@ -1,49 +1,47 @@
 @layer vezdom.site {
   .root {
     container-type: inline-size;
-    max-width: 56rem;
-    margin-inline: auto;
-    padding-block: var(--space-3) var(--space-4);
+    --question-rule: color-mix(in srgb, var(--primary) 15%, transparent);
+    --question-inset: var(--space-2);
+    --question-contact-gap: var(--space-9); // Отступ перед «Остались вопросы?»
+    background: var(--wash);
+    border-radius: var(--radius);
+    padding: var(--space-5);
     overflow-wrap: anywhere;
   }
   .title {
     font-size: var(--section-title-size);
-    text-align: center;
     text-wrap: balance;
   }
   .accordion {
-    margin-block: clamp(var(--space-5), 4cqi, var(--space-7));
-    border-top: 1px solid var(--line);
+    margin-block-start: clamp(var(--space-5), 3cqi, var(--space-6));
+    margin-block-end: var(--question-contact-gap);
+    border-top: 1px solid var(--question-rule);
+  }
+  .item {
+    border-color: var(--question-rule);
   }
   .summary {
-    padding-block: var(--space-4);
+    padding: var(--space-4) var(--question-inset);
+    min-height: var(--space-8);
     color: var(--primary);
     font-size: clamp(var(--text-size), 2.1cqi, 1.125rem);
     line-height: var(--control-leading);
+    transition: background-color var(--motion);
   }
   .summary .icon {
     flex: none;
-    width: var(--space-6);
-    height: var(--space-6);
-    padding: 6px;
-    border-radius: 50%;
-    color: var(--secondary);
-    transition: transform var(--motion), background-color var(--motion), color var(--motion);
-  }
-  .item[open] .icon,
-  .summary:focus-visible .icon {
-    color: var(--primary);
-    background: var(--wash);
+    transition: transform var(--motion);
   }
   @media (hover: hover) {
-    .summary:hover .icon {
-      color: var(--on-primary);
-      background: var(--primary);
+    .summary:hover {
+      background: color-mix(in srgb, var(--primary) 6%, transparent);
     }
   }
   .content {
-    max-width: 72ch;
-    padding-block: 0 var(--space-5);
+    max-width: 78ch;
+    padding-block: var(--space-2) var(--space-5);
+    padding-inline-start: var(--question-inset);
     padding-inline-end: var(--space-7);
     color: var(--muted);
     line-height: 1.65;
@@ -51,13 +49,13 @@
   }
   .contact {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--space-4);
-    padding: clamp(var(--space-4), 3.5cqi, var(--space-6));
-    border-radius: var(--radius);
-    background: var(--wash);
+    h3 {
+      font-size: var(--h2-size);
+    }
   }
   .contact > div {
     flex: 1 1 22rem;
@@ -67,15 +65,18 @@
     color: var(--muted);
     text-wrap: pretty;
   }
-  @container (width < 40rem) {
-    .title {
-      text-align: start;
-    }
+  @container (width < 42rem) {
     .content {
       padding-inline-end: 0;
     }
     .support {
       width: 100%;
+    }
+  }
+  @container (width < 20rem) {
+    .support {
+      padding-inline: var(--space-2);
+      font-size: var(--button-sm-size);
     }
   }
 }

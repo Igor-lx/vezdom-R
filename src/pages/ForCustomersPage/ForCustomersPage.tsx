@@ -26,6 +26,7 @@ export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
         <HowItWorks id={showcaseSections.how} classNames={roadmapClasses} />
         <ServiceCatalog id={showcaseSections.services} />
         <AboutService id={showcaseSections.about} classNames={aboutClasses} />
+        <div className={s.requestSlot} aria-hidden="true" />
         <div className={s.anchorSlot}>
           <Questions id={showcaseSections.questions} classNames={questionClasses} />
         </div>

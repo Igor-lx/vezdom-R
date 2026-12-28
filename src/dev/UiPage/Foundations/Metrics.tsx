@@ -5,7 +5,6 @@ import type { MetricsProps } from "./types";
 import { formatTokens } from "./formatTokens";
 import styles from "./Foundations.module.scss";
 
-const spaces = Array.from({ length: 8 }, (_, i) => `--space-${i + 1}`);
 const measures = ["--icon-sm", "--icon", "--control-sm", "--control"];
 const shapes = ["--radius-sm", "--radius", "--round", "--shadow", "--shadow-raised"].map(
   (name) => ({
@@ -19,6 +18,9 @@ const shapes = ["--radius-sm", "--radius", "--round", "--shadow", "--shadow-rais
 export function Metrics({ values, classNames }: MetricsProps) {
   const { t } = useTranslation("dev");
   const s = useStyleMap(styles, classNames);
+  const spaces = Object.keys(values)
+    .filter((name) => /^--space-\d+$/.test(name))
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   const measure = (name: string) => {
     const style = { width: `var(${name})` };
     return (

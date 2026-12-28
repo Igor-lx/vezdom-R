@@ -47,6 +47,27 @@ it("changes all English role labels from one entry without touching routes or ot
   );
   expect(href("provider", { country: "montenegro", lang: "en" })).toBe("/montenegro/en/provider");
 });
+it("shares support actions and profile labels across pages and demo scenarios", () => {
+  const source = createGlossary({
+    ...words,
+    ru: { ...words.ru, support: { one: "служба заботы", with: "службой заботы" } },
+    en: { ...words.en, support: "help desk" },
+    me: { ...words.me, support: { one: "pomoć", object: "pomoć" } },
+  });
+  const development = createDevelopmentGlossary(source);
+  for (const lang of ["ru", "en", "me"] as const) {
+    const { terms } = resourcesFor(lang, source);
+    const { profiles } = devResourcesFor(lang, development);
+    expect(terms["support.contact"]).not.toBe(resourcesFor(lang).terms["support.contact"]);
+    expect(terms["faq.cancel.answer"]).toContain(terms["support.contact"]);
+    expect(terms["profile.help"].toLowerCase()).toContain(
+      lang === "en" ? source.forms.en.support : source.forms[lang].support.one,
+    );
+    expect(terms["profile.label"]).toBe(terms["profile.title"] + ":");
+    for (const status of ["pending", "suspended"] as const)
+      expect(profiles[status]).toContain(terms[`profile.${status}`].toLowerCase());
+  }
+});
 it("resolves the original flat glossary keys alongside page and service labels", async () => {
   await initI18n("ru");
   for (const lang of ["ru", "en", "me"] as const) {

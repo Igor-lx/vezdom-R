@@ -32,6 +32,8 @@ npm run dev
 
 Для типовой страницы услуги добавьте `slug` и `category` в [services.ts](src/shared/config/services.ts). Адрес `/:country/:lang/services/:slug` уже обслуживает общий `ServicePage`. Для карточки добавьте запись в `catalog` с таким же `id`, как `slug`, и контур в [icons.ts](src/components/ServiceCatalog/icons.ts). В [глоссарии](src/shared/i18n/glossary.ts) названия страниц лежат в `serviceNames`, описания в `catalog.<id>`, подписи разделов в `catalog.group.<section>`. Для перехода на отдельную страницу укажите `page`, `label`, `description` и `icon` по образцу проката авто.
 
+В конце витрины [Questions](src/components/Questions/Questions.tsx) выводит общий [Accordion](src/shared/ui/Accordion/Accordion.tsx) и [SupportContact](src/components/SupportContact/SupportContact.tsx). Ссылка «Вопросы» ведёт на `#questions`. Порядок вопросов задаёт `topics`, тексты находятся в `faq.*`. Для другого набора вопросов передайте `items` со стабильными идентификаторами. Перед секцией оставлен пустой `requestSlot` под будущую форму заявки.
+
 По умолчанию заголовок `ServiceHero` имеет уровень `h2`. На витрине заказчиков он становится единственным `h1` через `headingAs="h1"`. Здесь `PageTitle` с `showHeading={false}` сохраняет название раздела «Заказчикам» в крошках и во вкладке браузера. Оплата работы и стоимость подбора описаны отдельными пунктами в `AboutService`.
 
 ### Навигация в шапке
@@ -207,6 +209,8 @@ return <Input label={t("city")} placeholder={placeholders.city} />;
 ## Глоссарий
 
 [glossary.ts](src/shared/i18n/glossary.ts) содержит подписи сайта, названия услуг и языков, бренд и тексты служебных страниц. Язык задаёт адрес. Для изменения названия роли на английском достаточно отредактировать одну запись `words.en.provider`. Например, для перехода на «partner» укажите `{ one: "partner", many: "partners", short: "partner" }`. Формы в других языках редактируются независимо. Если меняется смысл или грамматический род, проверьте согласование полных фраз в том же файле.
+
+Для одного действия используйте общий ключ во всех местах. Например, `support.contact` задаёт подпись кнопок и заголовок окна поддержки. Если текст называет кнопку, в него подставляется та же фраза `contactSupport`. Для других грамматических форм используйте `words` соответствующего языка.
 
 - `terms` хранит термины и фразы из исходного глоссария VEZDOM. Ключи с точками сохраняются, например `t("request.submit", { ns: "terms" })`.
 - `translation` связывает надписи интерфейса с терминами. Для витрины используйте `t("forProviders")`.

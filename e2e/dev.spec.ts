@@ -50,7 +50,7 @@ test("a selected login scenario survives logout and SPA navigation until reset o
     "Исполнитель",
     "Исполнитель · без профиля",
     "Исполнитель · на проверке",
-    "Исполнитель · приостановка",
+    "Исполнитель · приостановлен",
   ]);
   await preset.selectOption("incomplete");
   await expect(current).toHaveValue("guest");

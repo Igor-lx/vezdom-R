@@ -26,7 +26,7 @@ test("the app opens the home page directly with no development UI", async ({ pag
   await expect(page.getByText("Сценарии")).toHaveCount(0);
   await page.goto("/montenegro/ru/sign-in");
   await expect(page).toHaveURL(/\/montenegro\/ru\/sign-in$/);
-  await expect(page.locator("h1")).toHaveText("Войти");
+  await expect(page.locator("h1")).toHaveText("Вход");
   await page.getByRole("banner").getByRole("link", { name: "VEZDOM", exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Найдём специалиста");
   expect(tools).toEqual([]);
@@ -674,7 +674,7 @@ test("the header links only to sections mounted on the current showcase", async 
             ["Как это работает", "#how"],
             ["Услуги", "#services"],
             ["О сервисе", "#about"],
-            ["Вопросы", null],
+            ["Вопросы", "#questions"],
           ] as const)
         : ([["Как это работает", null]] as const);
     await expect(nav.getByRole("link")).toHaveText(anchors.map(([name]) => name));
@@ -705,14 +705,14 @@ for (const [width, height] of [
   [768, 1024],
   [390, 844],
 ] as const) {
-  test(`showcase anchors meet the header and both bands span the viewport at ${width}px`, async ({
+  test(`showcase anchors meet the header and bands span the viewport at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/montenegro/ru#about");
     await page.locator("#about").waitFor();
     await page.evaluate(() => document.fonts.ready);
-    for (const [index, id] of ["about", "how", "services", "about"].entries()) {
+    for (const [index, id] of ["about", "how", "services", "questions"].entries()) {
       if (index > 0) {
         await page.locator(`header a[href="#${id}"]`).click();
       }
@@ -728,7 +728,7 @@ for (const [width, height] of [
         )
         .toBeLessThan(1);
     }
-    for (const id of ["how", "about"]) {
+    for (const id of ["how", "about", "questions"]) {
       const edges = await page.locator("#" + id).evaluate((section) => {
         const { left, right } = section.getBoundingClientRect();
         const { clientWidth, scrollWidth } = document.documentElement;
@@ -738,7 +738,15 @@ for (const [width, height] of [
       });
       expect(edges).toEqual([0, 0, 0, 0]);
     }
-    const gapBeforeFooter = await page.locator("#about").evaluate((section) => {
+    const rowsAlign = await page.locator("#questions details").evaluateAll((items) =>
+      items.every((item) => {
+        const divider = item.getBoundingClientRect();
+        const row = item.querySelector("summary")!.getBoundingClientRect();
+        return row.left === divider.left && row.right === divider.right;
+      }),
+    );
+    expect(rowsAlign).toBe(true);
+    const gapBeforeFooter = await page.locator("#questions").evaluate((section) => {
       const footer = document.querySelector("footer")!.getBoundingClientRect();
       return footer.top - section.getBoundingClientRect().bottom;
     });
@@ -778,13 +786,43 @@ test("locale switches keep manual scroll after a section jump and Back restores 
   }
 });
 
+test("questions support keyboard input, language changes and the shared support dialog", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru#questions");
+  const section = page.locator("#questions");
+  await expect(section).toHaveAccessibleName("Частые вопросы");
+  const rows = section.locator("summary");
+  await expect(rows).toHaveCount(8);
+  await expect(rows.nth(1)).toHaveText(glossary.terms["faq.rematch"].ru);
+  await rows.first().hover();
+  await expect(rows.first()).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await rows.first().press("Enter");
+  await rows.nth(1).press("Space");
+  const expanded = section.locator("details[open]");
+  await expect(expanded).toHaveCount(2);
+  await expect(expanded.nth(1)).toContainText(glossary.terms["faq.rematch.answer"].ru);
+  await page.getByRole("contentinfo").getByRole("link", { name: "English" }).click();
+  await expect(section).toHaveAccessibleName("Frequently asked questions");
+  await expect(expanded).toHaveCount(2);
+  await expect(expanded.nth(1)).toContainText(glossary.terms["faq.rematch.answer"].en);
+  await page.setViewportSize({ width: 320, height: 780 });
+  const name = glossary.terms["support.contact"].en;
+  const support = section.getByRole("button", { name });
+  await support.click();
+  await expect(page.getByRole("dialog", { name })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(support).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 test("country changes keep scroll room below the final section on tall screens", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 1440 });
-  await page.goto("/montenegro/ru#about");
-  await expect(page.locator("#about h2")).toBeInViewport();
+  await page.goto("/montenegro/ru#questions");
+  await expect(page.locator("#questions h2")).toBeInViewport();
   await page.evaluate(() => document.fonts.ready);
   const position = await page.evaluate(() => {
     window.scrollBy(0, -130);
@@ -851,7 +889,7 @@ test("the grouped catalog follows the selected country and opens both kinds of d
   await expect(page).toHaveURL(/\/serbia\/ru#services$/);
   const auto = catalog.getByRole("list", { name: "Автомобиль" });
   for (const [label, slug] of [
-    ["Услуги швеи", "tailoring"],
+    ["Услуги портного", "tailoring"],
     ["Услуги репетитора", "tutoring"],
   ] as const) {
     await catalog.getByRole("link", { name: label }).click();
