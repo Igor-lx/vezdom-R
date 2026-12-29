@@ -72,6 +72,29 @@ test("the first access dialog waits for its whole form before opening", async ({
   await expect(trigger).toBeFocused();
 });
 
+test("the request prompt opens the shared dialogs and follows the session", async ({ page }) => {
+  const url = "/montenegro/ru#request";
+  await page.goto(url);
+  const request = page.getByRole("region", { name: "Оформить заявку" });
+  const login = request.getByRole("button", { name: "войдите" });
+  const register = request.getByRole("button", { name: "зарегистрируйтесь" });
+  const dialog = page.getByRole("dialog");
+  await register.click();
+  await expect(dialog).toHaveAccessibleName("Регистрация");
+  await expect(dialog.getByRole("checkbox")).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(register).toBeFocused();
+  await login.click();
+  await expect(dialog).toHaveAccessibleName("Вход");
+  await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(request.getByRole("button")).toHaveCount(0);
+  await expect(page).toHaveURL(url);
+  await page.getByRole("button", { name: "Выйти" }).click();
+  await expect(login).toBeVisible();
+  await expect(register).toBeVisible();
+});
+
 test("sign-in and registration use one dialog and keep the current page", async ({ page }) => {
   const url = "/montenegro/ru/partners?from=test#top";
   await page.goto(url);
@@ -148,10 +171,13 @@ test("registration keeps the provider choice through email verification and upgr
   const submit = dialog.getByRole("button", { name: "Продолжить с Email", exact: true });
   const buttonBox = await submit.boundingBox();
   const noteBox = await note.boundingBox();
-  const privacyBox = await dialog.getByRole("link").boundingBox();
+  const privacyBox = await dialog
+    .getByRole("link", { name: "Политика конфиденциальности", exact: true })
+    .boundingBox();
   if (!buttonBox || !noteBox || !privacyBox) throw new Error("Missing registration controls");
   expect(noteBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
   expect(privacyBox.y).toBeGreaterThanOrEqual(noteBox.y + noteBox.height);
+  expect(privacyBox.x + privacyBox.width).toBeCloseTo(buttonBox.x + buttonBox.width, 0);
   expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await page.keyboard.press("Escape");
   await register.click();
@@ -166,16 +192,23 @@ test("registration keeps the provider choice through email verification and upgr
   const code = dialog.getByLabel("Код из письма");
   await expect(code).toBeVisible();
   await expect(dialog.getByRole("link")).toHaveCount(0);
+  const registrationBounds = await dialog.boundingBox();
   await code.fill("000000");
   await code.press("Enter");
   await expect(dialog.getByText("Неверный код")).toBeVisible();
+  expect(await dialog.boundingBox()).toEqual(registrationBounds);
   await expect(page).toHaveURL(source);
-  const codeBounds = await dialog.boundingBox();
-  await option.uncheck();
-  await expect(note).toBeHidden();
-  expect(await dialog.boundingBox()).toEqual(codeBounds);
-  await expect(code).toHaveValue("000000");
-  await option.check();
+  await expect(option).toHaveCount(0);
+  await expect(note).toHaveCount(0);
+  await expect(dialog).not.toContainText("Если аккаунт уже есть");
+  await expect(
+    dialog.getByRole("button", { name: "Зарегистрироваться", exact: true }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Изменить email" }).click();
+  await expect(option).toBeChecked();
+  await submit.click();
+  await expect(code).toHaveValue("");
+  await expect(code).not.toBeFocused();
   await code.fill("  123456\u00a0 ");
   await code.press("Enter");
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
@@ -428,7 +461,7 @@ test("mobile email demo validates the code, allows editing and resets on close",
   const dialog = page.getByRole("dialog");
   await open.click();
   await dialog.getByLabel("Email").fill("check@example.com");
-  const privacy = dialog.getByRole("link", { name: "Конфиденциальность" });
+  const privacy = dialog.getByRole("link", { name: "Политика конфиденциальности", exact: true });
   await expect(privacy).toBeVisible();
   const request = dialog.getByRole("button", { name: "Продолжить с Email", exact: true });
   await request.click();
@@ -436,16 +469,20 @@ test("mobile email demo validates the code, allows editing and resets on close",
   await dialog.getByRole("button", { name: "Изменить email" }).click();
   await expect(privacy).toBeVisible();
   await expect(dialog.getByLabel("Email")).toHaveValue("check@example.com");
-  await expect(dialog.getByLabel("Email")).toBeFocused();
+  await expect(dialog.getByLabel("Email")).not.toBeFocused();
   await request.click();
   const code = dialog.getByLabel("Код из письма");
+  await expect(code).toBeVisible();
+  const loginBounds = await dialog.boundingBox();
   await code.fill("123 456");
+  await expect(code).toHaveCSS("outline-style", "none");
   await code.press("Enter");
   await expect(dialog.getByRole("alert")).toHaveText("Неверный код");
+  expect(await dialog.boundingBox()).toEqual(loginBounds);
   await dialog.getByRole("button", { name: "Закрыть" }).click();
   await expect(open).toBeFocused();
   await open.click();
-  await expect(dialog.getByLabel("Email")).toHaveValue("demo@example.com");
+  await expect(dialog.getByLabel("Email")).toHaveValue("darth@example.com");
   await request.click();
   await code.fill("  123456\u00a0 ");
   await dialog.getByRole("button", { name: "Войти", exact: true }).click();

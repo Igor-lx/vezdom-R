@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ComponentType, ReactNode, Ref } from "react";
 import type { LogoutScope, SessionSelection } from "@/entities/session";
 import type { RegistrationIntent } from "@/services/types";
 import type { StyleProps } from "@/shared/styles";
@@ -6,6 +6,7 @@ import type { StyleProps } from "@/shared/styles";
 type SessionStyles = StyleProps<"root" | "action" | "retry" | "secondary" | "name" | "switchIcon">;
 
 export type GuestControls = { kind: "guest"; onSignIn: () => void; onRegister: () => void };
+export type GuestAccess = GuestControls | null;
 export type SessionControls =
   | GuestControls
   | { kind: "loading" }
@@ -20,6 +21,7 @@ export type SessionControls =
     };
 export type SessionActionsProps = SessionControls &
   SessionStyles & { actionRef?: Ref<HTMLButtonElement> };
+export type SessionActionsValue = SessionActionsProps | null;
 
 export type SessionAction = {
   label: "signin" | "logout" | "retryLogout" | "retry" | "loading";
@@ -48,22 +50,24 @@ export type DialogFrame = DialogStyles & {
   mode: AccessMode | "switchTelegram";
   onClose: () => void;
 };
+type RegistrationContent = { options: ReactNode; hint: ReactNode };
 export type AccessDialogProps = DialogFrame & {
   loadFailed?: boolean;
-  children?: (intent: RegistrationIntent, afterSubmit: ReactNode) => ReactNode;
+  children?: (intent: RegistrationIntent, registration?: RegistrationContent) => ReactNode;
 };
-type AccessRenderer = { children?: (props: DialogFrame) => ReactNode };
+type AccessRenderer = { dialog?: ComponentType<DialogFrame> };
 export type PageAccessProps = DialogFrame & AccessRenderer;
-export type SessionControlProps = SessionStyles & DialogStyles & AccessRenderer;
+export type SessionControlProps = SessionStyles &
+  DialogStyles &
+  AccessRenderer & { children: ReactNode };
 
-export type AccessStep = "email" | "code" | "editEmail";
+export type AccessStep = "email" | "code";
 export type AccessFields = { email: string; code: string };
 export type AccessMethodsProps = StyleProps<
-  "form" | "telegram" | "divider" | "afterSubmit" | "link"
+  "form" | "telegram" | "divider" | "afterSubmit" | "changeEmail" | "link" | "input"
 > & {
-  afterSubmit?: ReactNode;
+  registration?: RegistrationContent;
   defaultEmail?: string;
-  codeHint?: string;
   onTelegram: () => void;
   onEmail: (fields: AccessFields) => boolean;
 };

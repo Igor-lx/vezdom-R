@@ -9,9 +9,8 @@ import type { AccessFields, AccessMethodsProps, AccessStep } from "./types";
 import styles from "./AccessMethods.module.scss";
 
 export function AccessMethods({
-  afterSubmit,
+  registration,
   defaultEmail = "",
-  codeHint,
   onTelegram,
   onEmail,
   classNames,
@@ -22,6 +21,7 @@ export function AccessMethods({
   const locale = useSiteLocale();
   const [step, setStep] = useState<AccessStep>("email");
   const enterCode = step === "code";
+  const submitLabel = enterCode ? (registration ? "auth.sign_up" : "auth.sign_in") : "auth.email";
   const {
     register,
     handleSubmit,
@@ -37,52 +37,56 @@ export function AccessMethods({
   });
 
   return (
-    <form className={s.form} onSubmit={submit} autoComplete="off">
-      {enterCode ? (
-        <Input
-          key="code"
-          label={t("auth.email_code")}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          autoFocus
-          required
-          hint={codeHint}
-          error={errors.code && t("auth.wrong_code")}
-          {...register("code")}
-        />
-      ) : (
-        <>
-          <Button className={s.telegram} onClick={onTelegram}>
-            {t("auth.telegram")}
-          </Button>
-          <LabeledDivider classNames={dividerClasses}>{t("auth.or")}</LabeledDivider>
+    <>
+      {!enterCode && registration?.options}
+      <form className={s.form} data-step={step} onSubmit={submit} autoComplete="off">
+        {enterCode ? (
           <Input
-            key="email"
-            autoFocus={step === "editEmail"}
-            label={t("auth.email_label")}
-            type="email"
+            key="code"
+            label={t("auth.email_code")}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            reserveMessage
+            className={s.input}
             required
-            {...register("email")}
+            error={errors.code && t("auth.wrong_code")}
+            {...register("code")}
           />
-        </>
-      )}
-      <Button type="submit">{t(enterCode ? "auth.sign_in" : "auth.email")}</Button>
-      {afterSubmit && <div className={s.afterSubmit}>{afterSubmit}</div>}
-      {enterCode ? (
-        <Button
-          classNames={linkStyles}
-          onClick={() => {
-            resetField("code");
-            setStep("editEmail");
-          }}
-        >
-          {t("auth.change_email")}
-        </Button>
-      ) : (
-        <Link to={href("privacy", locale)} target="_blank" className={s.link}>
-          {t("privacy", { ns: "translation" })}
-        </Link>
-      )}
-    </form>
+        ) : (
+          <>
+            <Button className={s.telegram} onClick={onTelegram}>
+              {t("auth.telegram")}
+            </Button>
+            <LabeledDivider classNames={dividerClasses}>{t("auth.or")}</LabeledDivider>
+            <Input
+              key="email"
+              className={s.input}
+              label={t("auth.email_label")}
+              type="email"
+              required
+              {...register("email")}
+            />
+          </>
+        )}
+        <Button type="submit">{t(submitLabel)}</Button>
+        {!enterCode && registration && <div className={s.afterSubmit}>{registration.hint}</div>}
+        {enterCode ? (
+          <Button
+            className={s.changeEmail}
+            classNames={linkStyles}
+            onClick={() => {
+              resetField("code");
+              setStep("email");
+            }}
+          >
+            {t("auth.change_email")}
+          </Button>
+        ) : (
+          <Link to={href("privacy", locale)} target="_blank" className={s.link}>
+            {t("privacy.title")}
+          </Link>
+        )}
+      </form>
+    </>
   );
 }

@@ -31,6 +31,12 @@ it("keeps application and development translations, placeholders and inline tags
     for (const lang of languageCodes) expect(signature(getResources(lang))).toEqual(original);
   }
 });
+it("keeps demo notices out of all public translations", () => {
+  for (const lang of languageCodes) {
+    const copy = JSON.stringify(resourcesFor(lang));
+    expect(copy).not.toMatch(/демо|\bdemo\b|\bprobn[aioe]\b/iu);
+  }
+});
 it("changes all English role labels from one entry without touching routes or other locales", () => {
   const source = createGlossary({
     ...words,

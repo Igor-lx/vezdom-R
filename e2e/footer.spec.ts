@@ -204,6 +204,30 @@ test("both logos return to the localized customer showcase and its top", async (
   await expect(header).toBeFocused();
 });
 
+test("the footer logo returns instantly with or without a preceding anchor visit", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/montenegro/ru");
+  const logo = page.getByRole("contentinfo").getByRole("link", { name: "VEZDOM", exact: true });
+  for (const anchored of [false, true]) {
+    if (anchored) {
+      await page.locator('header a[href="#request"]').click();
+      await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+    }
+    const top = await logo.evaluate((link) => {
+      if (!(link instanceof HTMLAnchorElement)) throw new Error("Missing footer link");
+      link.scrollIntoView({ behavior: "instant" });
+      const before = window.scrollY;
+      link.click();
+      return { before, after: window.scrollY };
+    });
+    expect(top.before).toBeGreaterThan(0);
+    expect(top.after).toBe(0);
+    await expect(page).toHaveURL("/montenegro/ru");
+  }
+});
+
 test("a footer language switch keeps the footer in view after an anchor jump", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/montenegro/ru#how");

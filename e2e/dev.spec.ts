@@ -71,11 +71,13 @@ test("a selected login scenario survives logout and SPA navigation until reset o
   await expect(preset).toHaveValue("incomplete");
   await clickButton(page, "Готово");
   await header.getByRole("link", { name: "VEZDOM" }).click();
+  // The URL changes before the showcase commits. A route change closes the previous page's dialog.
+  await expect(page.locator("#request h2")).toBeVisible();
   await clickButton(page, "Регистрация");
   await dialog.getByRole("checkbox").check();
   await clickButton(page, "Продолжить с Email");
   await dialog.getByLabel("Код из письма").fill("123456");
-  await dialog.getByRole("button", { name: "Войти", exact: true }).click();
+  await dialog.getByRole("button", { name: "Зарегистрироваться", exact: true }).click();
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
   await clickButton(page, "Выйти");
   await expect(page).toHaveURL("/montenegro/ru/partners");
@@ -601,9 +603,9 @@ test("mock data, error, role switch and reset stay in the browser", async ({ pag
   await page.getByLabel("Источник").selectOption("session");
   await expect(page.locator("pre")).toContainText("/montenegro/ru/provider");
   await page.getByLabel("Источник").selectOption("companies");
-  await expect(page.locator("pre")).toContainText("Demo Rent");
+  await expect(page.locator("pre")).toContainText("Adria Rent");
   await page.getByLabel("Источник").selectOption("bookings");
-  await expect(page.locator("pre")).toContainText("Demo Compact");
+  await expect(page.locator("pre")).toContainText("City Compact");
   await expect(
     page.getByRole("banner").getByRole("button", { name: /Anakin Skywalker/ }),
   ).toBeVisible();
@@ -625,7 +627,7 @@ test("a guest can preview long lists without changing the saved data", async ({ 
   await scenario(page, "Ответ API", "many");
   await expect(page.locator("pre")).toContainText("BULK-30");
   await page.getByLabel("Источник").selectOption("bookings");
-  await expect(page.locator("pre")).toContainText("Demo Compact");
+  await expect(page.locator("pre")).toContainText("City Compact");
   await expect(page.locator("pre")).toContainText("BULK-30");
   await scenario(page, "Ответ API", "normal");
   await expect(page.getByText("Нет данных")).toBeVisible();
@@ -1067,7 +1069,7 @@ test("language changes keep an authorized page mounted and logout clears both lo
 for (const [profile, name, path, logout, home] of [
   ["customer", "Darth Vaider", "account", "/api/portal/logout", "/montenegro/ru"],
   ["customer", "Darth Vaider", "provider/profile", "/api/portal/logout", "/montenegro/ru/partners"],
-  ["company", "Demo Rent", "car-rental/company", "/api/rentals/logout", "/montenegro/ru/partners"],
+  ["company", "Adria Rent", "car-rental/company", "/api/rentals/logout", "/montenegro/ru/partners"],
   ["admin", "Елена Орлова", "_office", "/api/workflow/admin/logout", "/montenegro/ru"],
   ["admin", "Елена Орлова", "_office/customers", "/api/workflow/admin/logout", "/montenegro/ru"],
   ["admin", "Елена Орлова", "_office/rentals", "/api/workflow/admin/logout", "/montenegro/ru"],

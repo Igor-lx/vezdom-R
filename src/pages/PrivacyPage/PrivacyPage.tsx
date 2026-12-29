@@ -11,7 +11,6 @@ export function PrivacyPage({ classNames }: InformationStyles) {
     <InformationLayout heading={t("privacy.title")} classNames={s}>
       <h2>{t("privacy.summary")}</h2>
       <p>{t("privacy.matching")}</p>
-      <p>{t("privacy.demo")}</p>
       <h2>{t("cookie.settings")}</h2>
       <p>{t("cookie.description")}</p>
     </InformationLayout>

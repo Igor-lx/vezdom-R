@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { usePageAccess } from "@/entities/session";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
 import { resolvePageContext } from "@/shared/navigation/pageContext";
+import type { VisiblePage } from "@/shared/navigation/types";
 import { href } from "@/shared/config/routes";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { SiteLocaleContext, useSiteLocale } from "@/shared/navigation/useSiteLocale";
@@ -20,20 +21,14 @@ import type { DeniedEntryProps, PageBoundaryProps } from "./types";
 export function PageBoundary({ children }: PageBoundaryProps) {
   const matches = useMatches();
   const locale = useContext(SiteLocaleContext);
-  const page = useMemo(
-    () => ({
-      ...resolvePageContext(locale ? matches : []),
-      status: "ready" as const,
-    }),
-    [locale, matches],
-  );
-  const access = usePageAccess(page.access);
-  const visible =
-    access.status === "ready" && access.value
-      ? page
-      : access.status === "ready"
-        ? missingPage
-        : { ...missingPage, ...access };
+  // The router also replaces matches on a fragment change. Only publish page facts.
+  const { id, kind, section, home, service, access } = resolvePageContext(locale ? matches : []);
+  const permission = usePageAccess(access);
+  const visible = useMemo<VisiblePage>(() => {
+    if (permission.status !== "ready") return { ...missingPage, ...permission };
+    if (!permission.value) return missingPage;
+    return { id, kind, section, home, service, access, status: "ready" };
+  }, [id, kind, section, home, service, access, permission]);
   return <VisiblePageContext value={visible}>{children}</VisiblePageContext>;
 }
 

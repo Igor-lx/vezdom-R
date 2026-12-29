@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { mapSession } from "@/entities/session";
 import { AccessDialog } from "@/features/session/AccessDialog";
 import { AccessMethods } from "@/features/session/AccessMethods";
@@ -9,11 +8,9 @@ import { store } from "@/mocks/store";
 import { useDemoSignIn } from "@/mocks/useScenario";
 import type { RegistrationIntent } from "@/services/types";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
-import { registerDevTranslations } from "../i18n";
 import { TelegramPicker } from "./TelegramPicker";
-import type { DemoAccessDialogProps, DemoAccessFormProps } from "./types";
+import type { DemoAccessDialogProps } from "./types";
 
-registerDevTranslations();
 const demoCode = "123456";
 
 export default function DemoAccessDialog({ onConfirmed, ...frame }: DemoAccessDialogProps) {
@@ -40,27 +37,18 @@ export default function DemoAccessDialog({ onConfirmed, ...frame }: DemoAccessDi
   }
   return (
     <AccessDialog {...frame}>
-      {(intent, afterSubmit) => (
-        <DemoAccessForm afterSubmit={afterSubmit} confirm={(login) => confirm(login, intent)} />
+      {(intent, registration) => (
+        <AccessMethods
+          registration={registration}
+          defaultEmail={defaultEmail}
+          onTelegram={() => confirm({ method: "telegram" }, intent)}
+          onEmail={({ email, code }) => {
+            if (code !== demoCode) return false;
+            confirm({ method: "email", email }, intent);
+            return true;
+          }}
+        />
       )}
     </AccessDialog>
-  );
-}
-
-function DemoAccessForm({ afterSubmit, confirm, classNames }: DemoAccessFormProps) {
-  const { t } = useTranslation("dev");
-  return (
-    <AccessMethods
-      afterSubmit={afterSubmit}
-      classNames={classNames}
-      defaultEmail={defaultEmail}
-      codeHint={t("demoCode", { code: demoCode })}
-      onTelegram={() => confirm({ method: "telegram" })}
-      onEmail={({ email, code }) => {
-        if (code !== demoCode) return false;
-        confirm({ method: "email", email });
-        return true;
-      }}
-    />
   );
 }

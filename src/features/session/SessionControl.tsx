@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useContext, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { useSessionSelection } from "@/entities/session";
@@ -6,6 +6,7 @@ import { pageIdentity } from "@/shared/config/locale";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import styles from "./SessionControl.module.scss";
 import { AccessDialog } from "./AccessDialog";
+import { GuestAccessContext, SessionActionsContext } from "./accessContext";
 import { selectActiveSession, sessionControls } from "./model";
 import { SessionActions } from "./SessionActions";
 import type {
@@ -13,13 +14,14 @@ import type {
   PageAccessProps,
   DialogMode,
   GuestControls,
+  SessionActionsProps,
   SessionControlProps,
 } from "./types";
 import { useLogout } from "./useLogout";
 import { useSessionFocus } from "./useSessionFocus";
 
 // This scope mounts before the lazy form. Only an open/pending dialog observes navigation.
-function PageAccessDialog({ children, ...props }: PageAccessProps) {
+function PageAccessDialog({ dialog: Dialog = AccessDialog, ...props }: PageAccessProps) {
   const { t } = useTranslation();
   const current = pageIdentity(useLocation().pathname);
   const [origin] = useState(current);
@@ -36,19 +38,24 @@ function PageAccessDialog({ children, ...props }: PageAccessProps) {
         </span>
       }
     >
-      {children ? children(props) : <AccessDialog {...props} />}
+      <Dialog {...props} />
     </Suspense>
   );
 }
 
-export function SessionControl({ classNames, children }: SessionControlProps) {
+export function SessionButtons() {
+  const actions = useContext(SessionActionsContext);
+  return actions && <SessionActions {...actions} />;
+}
+
+export function SessionControl({ classNames, children, dialog }: SessionControlProps) {
   const { t } = useTranslation("terms");
   const state = useSessionSelection(selectActiveSession);
   const active = state.status === "ready" ? state.value : null;
-  const logout = useLogout(active);
+  const { mutate, isPending, isError } = useLogout(active);
   const [mode, setMode] = useState<DialogMode>(null);
   const { actionRef, requestFocus } = useSessionFocus(
-    mode !== null || state.status === "loading" || logout.isPending,
+    mode !== null || state.status === "loading" || isPending,
   );
 
   const close = useCallback(() => setMode(null), []);
@@ -64,7 +71,6 @@ export function SessionControl({ classNames, children }: SessionControlProps) {
     };
   }, [requestFocus]);
 
-  const { mutate } = logout;
   const onSignOut = useCallback(() => {
     if (!active) return;
     requestFocus();
@@ -74,27 +80,51 @@ export function SessionControl({ classNames, children }: SessionControlProps) {
   const openSwitch = useCallback(() => {
     if (revision !== undefined) setMode({ kind: "switchTelegram", revision });
   }, [revision]);
-  const actions = sessionControls(
-    state,
-    guest,
-    logout,
-    onSignOut,
-    requestFocus,
-    t("auth.unnamed"),
-    children && revision !== undefined ? openSwitch : undefined,
+  const onSwitchAccount = dialog && revision !== undefined ? openSwitch : undefined;
+  const fallbackName = t("auth.unnamed");
+  // Dialog visibility is local. Publish only inputs that affect the session controls.
+  const actions = useMemo<SessionActionsProps>(
+    () => ({
+      ...sessionControls(
+        state,
+        guest,
+        { isPending, isError },
+        onSignOut,
+        requestFocus,
+        fallbackName,
+        onSwitchAccount,
+      ),
+      actionRef,
+      classNames,
+    }),
+    [
+      state,
+      guest,
+      isPending,
+      isError,
+      onSignOut,
+      requestFocus,
+      fallbackName,
+      onSwitchAccount,
+      actionRef,
+      classNames,
+    ],
   );
   if (mode?.kind === "switchTelegram") {
     if (mode.revision !== revision || !active?.canSwitchTelegram) setMode(null);
   } else if (mode && actions.kind !== "guest") setMode(null);
 
   return (
-    <>
-      <SessionActions {...actions} actionRef={actionRef} classNames={classNames} />
+    <GuestAccessContext value={actions.kind === "guest" ? guest : null}>
+      <SessionActionsContext value={actions}>{children}</SessionActionsContext>
       {mode && (
-        <PageAccessDialog mode={mode.kind} onClose={close} classNames={classNames}>
-          {children}
-        </PageAccessDialog>
+        <PageAccessDialog
+          mode={mode.kind}
+          onClose={close}
+          classNames={classNames}
+          dialog={dialog}
+        />
       )}
-    </>
+    </GuestAccessContext>
   );
 }

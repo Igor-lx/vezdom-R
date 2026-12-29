@@ -20,7 +20,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
-    "dev:headless": "vite"
+    "dev:headless": "vite",
+    "dev:e2e": "vite --mode e2e"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",

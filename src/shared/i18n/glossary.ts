@@ -147,6 +147,7 @@ export function createGlossary(forms = words) {
   );
   const contactUs = tr("свяжитесь с нами", "contact us", "kontaktirajte nas");
   const signIn = tr("Войти", "Sign in", "Prijavite se");
+  const signUp = tr("Зарегистрироваться", "Register", "Registrujte se");
   const termsOfUse = tr("Условия использования", "Terms of use", "Uslovi korišćenja");
   const privacyTitle = tr("Политика конфиденциальности", "Privacy Policy", "Politika privatnosti");
   const continueWith = (method: string) =>
@@ -169,6 +170,11 @@ export function createGlossary(forms = words) {
       "Расскажите, что нужно сделать и в каком городе. Укажите, как с вами удобнее связаться.",
       "Tell us what you need done and in which town. Let us know how best to reach you.",
       "Opišite šta treba uraditi i u kom gradu. Navedite kako vam najviše odgovara da vas kontaktiramo.",
+    ),
+    "request.access": tr(
+      `Чтобы оформить ${ru.request.object},<br/><login>войдите</login> или <register>зарегистрируйтесь</register>.`,
+      `To submit a ${en.request.one},<br/><login>${signIn.en.toLowerCase()}</login> or <register>create an account</register>.`,
+      `Da biste poslali ${me.request.one},<br/><login>${signIn.me.toLowerCase()}</login> ili <register>se registrujte</register>.`,
     ),
     "request.new": tr(`Новая ${ru.request.one}`, `New ${en.request.one}`, `Novi ${me.request.one}`),
     "request.received": tr(
@@ -241,11 +247,12 @@ export function createGlossary(forms = words) {
       "Moji podaci i podsjetnici",
     ),
     "auth.sign_in": signIn,
+    "auth.sign_up": signUp,
     "auth.register": tr("Регистрация", "Registration", "Registracija"),
     "auth.register_provider": tr(
-      `Зарегистрироваться как ${cap(ru.provider.one)}`,
-      `Register as a ${en.provider.one}`,
-      `Registrujte se kao ${me.provider.one}`,
+      `${signUp.ru} как ${cap(ru.provider.one)}`,
+      `${signUp.en} as a ${en.provider.one}`,
+      `${signUp.me} kao ${me.provider.one}`,
     ),
     "auth.provider_next": tr(
       `После регистрации Вы сможете заполнить ${ru.profile} ${cap(ru.provider.of)}.`,
@@ -343,7 +350,7 @@ export function createGlossary(forms = words) {
     "catalog.home-repair": tr(
       "Сантехника, электрика, сборка мебели, отделочные работы, обработка от плесени.",
       "Plumbing, electrical work, furniture assembly, decorating, mould treatment.",
-      "Vodoinstalaterski radovi, elektroinstalacije, montaža namještaja, završni radovi, tretman protiv buđi.",
+      "Vodovod, struja, montaža, krečenje, uklanjanje buđi.",
     ),
     "catalog.air-conditioning-appliances": tr(
       "Установка и обслуживание кондиционеров, чистка фильтров, ремонт бытовой техники.",
@@ -686,15 +693,6 @@ export function createGlossary(forms = words) {
       `We match ${en.customer.many} with ${en.provider.many} free of charge.`,
       `Odabir ${me.provider.of} je besplatan za ${me.customer.audience}.`,
     ),
-    "privacy.demo": tr(
-      "В демоверсии тестовые " +
-        ru.request.many +
-        " хранятся в памяти вкладки до перезагрузки. Используйте вымышленные данные.",
-      "Demo " + en.request.many + " stay in this tab until you reload it. Use fictional details.",
-      "Probni " +
-        me.request.many +
-        " ostaju u ovoj kartici do ponovnog učitavanja. Koristite izmišljene podatke.",
-    ),
     "privacy.matching": tr(
       "Подходящие " +
         ru.provider.many +
@@ -712,9 +710,9 @@ export function createGlossary(forms = words) {
       "Kako koristimo vaše podatke",
     ),
     "cookie.description": tr(
-      "Ваш выбор сохраняется в этом браузере. В демоверсии аналитика отключена при любом выборе.",
-      "Your choice is saved in this browser. Analytics is off in the demo and no visit data is sent.",
-      "Izbor se čuva u ovom pregledaču. Analitika je isključena u demo verziji i podaci o posjetama se ne šalju.",
+      "Ваш выбор сохраняется в этом браузере. Вы можете изменить его в любое время.",
+      "Your choice is saved in this browser. You can change it at any time.",
+      "Vaš izbor se čuva u ovom pregledaču. Možete ga promijeniti u bilo kom trenutku.",
     ),
     "cookie.analytics": tr("Разрешить аналитику", "Allow analytics", "Dozvoli analitiku"),
     "cookie.save": tr("Сохранить выбор", "Save preferences", "Sačuvaj izbor"),
@@ -856,7 +854,6 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
     );
   return {
     pages: tr("Страницы", "Pages", "Stranice"),
-    demoCode: tr("Демо-код {{code}}", "Demo code {{code}}", "Demo kod {{code}}"),
     ui: tr("Компоненты", "Components", "Komponente"),
     palette: tr("Палитра", "Palette", "Paleta"),
     colourDetails: tr("Цвета интерфейса", "Interface colours", "Boje interfejsa"),

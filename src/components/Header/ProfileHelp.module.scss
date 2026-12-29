@@ -1,5 +1,6 @@
 @layer vezdom.site {
   .root {
+    --profile-title-offset: 10px;
     width: min(32rem, calc(100% - var(--space-6)));
   }
   .content {
@@ -9,7 +10,7 @@
   .list {
     display: grid;
     gap: var(--space-4);
-    margin: 0;
+    margin: var(--profile-title-offset) 0 0;
     dt {
       display: flex;
       color: var(--primary);

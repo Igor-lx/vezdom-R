@@ -86,7 +86,8 @@
   }
   .signIn {
     // Дополнительный отступ между заголовком «Вход» и Telegram. 0px — штатный зазор.
-    --sign-in-telegram-offset: var(--space-4);
+    --sign-in-telegram-offset: 26px;
+    --sign-in-privacy-offset: 17px; // Дополнительный отступ от Email до политики
   }
   @container (width < 15rem) {
     .root {

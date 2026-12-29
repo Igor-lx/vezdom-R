@@ -27,7 +27,7 @@ export const names: ProfileNames = {
   pending: "Иван Петров",
   provider: "Luke Skywalker",
   suspended: "Anakin Skywalker",
-  company: "Demo Rent",
+  company: "Adria Rent",
   admin: "Елена Орлова",
 };
 export const initialTelegramProfiles = [
@@ -40,7 +40,7 @@ export function newTelegramName(number: number) {
   return number === 1 ? "Obi-Wan Kenobi" : `Alex #${number}`;
 }
 
-export const defaultEmail = "demo@example.com";
+export const defaultEmail = "darth@example.com";
 
 function profileStatus(profile: Profile): SessionResponse["provider_state"] {
   switch (profile) {
@@ -91,18 +91,18 @@ export function isPersonal(profile: Profile): profile is PersonalProfile {
 export const responseModes = ["normal", "empty", "many", "error", "forbidden", "offline"] as const;
 export const initial: Scenario = { revision: 0, profile: "guest", mode: "normal", delay: 150 };
 export const companies = [
-  { id: "demo-rent", name: "Demo Rent", city: "Budva" },
+  { id: "demo-rent", name: names.company, city: "Budva" },
   { id: "test-cars", name: "Test Cars", city: "Kotor" },
 ];
 export const bookings = [
   {
     id: "DEMO-01",
-    title: "Demo Compact",
+    title: "City Compact",
     state: "confirmed",
     start: "2027-05-01",
     end: "2027-05-07",
     total: 24000,
-    company: "Demo Rent",
+    company: names.company,
   },
 ];
 export const examples = [

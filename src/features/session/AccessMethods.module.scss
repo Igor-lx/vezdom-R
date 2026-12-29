@@ -3,10 +3,16 @@
     // Полные отступы сверху. Можно указать токен или своё значение в px.
     --telegram-divider-gap: calc(var(--space-4) + var(--space-1)); // Telegram → ИЛИ
     --after-submit-gap: var(--space-4); // Кнопка подтверждения → пояснение
-    --privacy-gap: var(--space-4); // Последняя строка формы → Конфиденциальность
+    --privacy-gap: var(--space-4); // Последняя строка формы → Политика конфиденциальности
+    --change-email-gap: 29px; // Кнопка подтверждения → Изменить email
+    // Дополнительный отступ от заголовка диалога на шаге ввода кода.
+    --code-top-offset: var(--space-5);
 
     display: grid;
     min-width: 0;
+    &[data-step="code"] {
+      margin-block-start: var(--code-top-offset);
+    }
     > .telegram {
       margin-block-start: var(--sign-in-telegram-offset, 0px);
     }
@@ -19,12 +25,27 @@
     > .afterSubmit {
       margin-block-start: var(--after-submit-gap);
     }
+    > .changeEmail {
+      margin-block-start: var(--change-email-gap);
+    }
     > .link {
-      margin-block-start: var(--privacy-gap);
+      margin-block-start: calc(var(--privacy-gap) + var(--sign-in-privacy-offset, 0px));
+    }
+  }
+  @media (forced-colors: none) {
+    .input:focus {
+      --input-focus: var(--primary);
+      outline: none;
+      border-color: var(--input-focus);
+      box-shadow: inset 0 0 0 1px var(--input-focus);
+      &[aria-invalid="true"] {
+        --input-focus: var(--error);
+      }
     }
   }
   .link {
     font-size: var(--label-size);
-    justify-self: center;
+    justify-self: end;
+    text-align: end;
   }
 }

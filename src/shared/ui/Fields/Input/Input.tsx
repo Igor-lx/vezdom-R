@@ -6,6 +6,7 @@ export function Input({
   label,
   error,
   hint,
+  reserveMessage,
   id,
   className,
   classNames,
@@ -13,7 +14,7 @@ export function Input({
   "aria-invalid": invalid,
   ...props
 }: InputProps) {
-  const field = { label, error, hint, id, classNames, invalid, describedBy };
+  const field = { label, error, hint, reserveMessage, id, classNames, invalid, describedBy };
   return (
     <Field {...field}>
       {(attributes, classes) => (

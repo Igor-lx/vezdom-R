@@ -1,9 +1,33 @@
-import { useId } from "react";
-import { useTranslation } from "react-i18next";
+import { useContext, useId } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { GuestAccessContext } from "@/features/session/accessContext";
 import { useStyleMap } from "@/shared/styles";
-import { Card } from "@/shared/ui";
-import type { RequestSectionProps } from "./types";
+import { Button, Card, linkStyles } from "@/shared/ui";
+import type { RequestAccessProps, RequestSectionProps } from "./types";
 import styles from "./RequestSection.module.scss";
+
+function RequestAccess({ classNames }: RequestAccessProps) {
+  const guest = useContext(GuestAccessContext);
+  if (!guest) return null;
+
+  const action = {
+    classNames: linkStyles,
+    className: classNames?.action,
+    "aria-haspopup": "dialog",
+  } as const;
+  return (
+    <p className={classNames?.access}>
+      <Trans
+        ns="terms"
+        i18nKey="request.access"
+        components={{
+          login: <Button {...action} onClick={guest.onSignIn} />,
+          register: <Button {...action} onClick={guest.onRegister} />,
+        }}
+      />
+    </p>
+  );
+}
 
 export function RequestSection({
   id,
@@ -22,6 +46,7 @@ export function RequestSection({
           {t("request.submit")}
         </Heading>
         <p className={s.description}>{t("request.intro")}</p>
+        <RequestAccess classNames={s} />
       </div>
       <Card className={s.panel} data-preview={children == null ? "" : undefined}>
         {children ?? t("request.form")}

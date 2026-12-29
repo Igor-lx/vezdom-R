@@ -7,6 +7,7 @@ export function Select({
   label,
   error,
   hint,
+  reserveMessage,
   id,
   className,
   classNames,
@@ -14,7 +15,7 @@ export function Select({
   "aria-invalid": invalid,
   ...props
 }: SelectProps) {
-  const field = { label, error, hint, id, classNames, invalid, describedBy };
+  const field = { label, error, hint, reserveMessage, id, classNames, invalid, describedBy };
   return (
     <Field {...field}>
       {(attributes, classes) => (

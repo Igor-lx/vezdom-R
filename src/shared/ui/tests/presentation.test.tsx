@@ -282,6 +282,19 @@ it("preserves link targets, click cancellation and disabled behavior with a butt
   expect(click).toHaveBeenCalledTimes(1);
 });
 it.each([Input, Select, Textarea])(
+  "reserves space without announcing an empty field error for %s",
+  (Control) => {
+    const { rerender } = render(<Control label="Code" reserveMessage />);
+    const field = screen.getByLabelText("Code");
+    expect(field.hasAttribute("aria-describedby")).toBe(false);
+    expect(field.getAttribute("aria-invalid")).toBe("false");
+    expect(screen.queryByRole("alert")).toBeNull();
+    rerender(<Control label="Code" reserveMessage error="Incorrect code" />);
+    expect(screen.getByLabelText("Code")).toBe(field);
+    expect(field.getAttribute("aria-describedby")).toBe(screen.getByRole("alert").id);
+  },
+);
+it.each([Input, Select, Textarea])(
   "keeps a visible field error authoritative for %s",
   (Control) => {
     render(

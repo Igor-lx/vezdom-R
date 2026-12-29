@@ -3,6 +3,7 @@ import { useId } from "react";
 import { X } from "lucide-react";
 import { useStyleMap } from "@/shared/styles";
 import { Button } from "../Button";
+import { useDialogBackdrop } from "./useDialogBackdrop";
 import { useModalDialog } from "./useModalDialog";
 import styles from "./Dialog.module.scss";
 
@@ -16,6 +17,7 @@ export function Dialog({
   classNames,
 }: DialogProps) {
   const ref = useModalDialog(open);
+  const backdrop = useDialogBackdrop(open, onClose);
   const id = useId();
   const classes = useStyleMap(styles, classNames);
   return (
@@ -27,9 +29,7 @@ export function Dialog({
         event.preventDefault();
         onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      {...backdrop}
     >
       <div className={classes.content}>
         <div className={classes.header}>

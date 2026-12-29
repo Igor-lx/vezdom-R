@@ -2,7 +2,12 @@ import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { documentStatus } from "./vite/documentStatus.ts";
-import { devServer, previewServer } from "./src/shared/config/tooling/server.ts";
+import {
+  devServer,
+  e2eServer,
+  e2eCacheDir,
+  previewServer,
+} from "./src/shared/config/tooling/server.ts";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
@@ -26,12 +31,15 @@ function mockWorker(): Plugin {
 }
 
 export default defineConfig(({ command, mode, isPreview }) => {
-  const devTools = mode === "demo" || (command === "serve" && !isPreview && mode === "development");
+  const serving = command === "serve" && !isPreview;
+  const e2e = serving && mode === "e2e";
+  const devTools = mode === "demo" || e2e || (serving && mode === "development");
   return {
     plugins: [react(), devTools && mockWorker(), documentStatus(devTools)],
     define: { __DEV_TOOLS__: JSON.stringify(devTools) },
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-    server: devServer,
+    server: e2e ? e2eServer : devServer,
+    cacheDir: e2e ? e2eCacheDir : undefined,
     preview: previewServer,
     build: { outDir: mode === "demo" ? "dist-demo" : "dist" },
   };

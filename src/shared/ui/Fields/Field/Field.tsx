@@ -8,6 +8,7 @@ export function Field({
   label,
   error,
   hint,
+  reserveMessage,
   classNames,
   children,
   invalid,
@@ -31,6 +32,11 @@ export function Field({
           "aria-describedby": description,
         },
         classes,
+      )}
+      {reserveMessage && !message && (
+        <small className={classes.hint} aria-hidden="true">
+          {"\u00a0"}
+        </small>
       )}
       {Boolean(message) && (
         <small

@@ -25,11 +25,28 @@ export function AccessDialog({
   const registering = mode === "register";
   const [asProvider, setAsProvider] = useState(false);
   const descriptionId = useId();
-  const providerHint = registering && (
-    <p id={descriptionId} className={s.description} aria-hidden={!asProvider}>
-      {t("auth.provider_next")}
-    </p>
-  );
+  const registration = registering
+    ? {
+        options: (
+          <>
+            <p className={s.hint}>{t("auth.existing")}</p>
+            <div className={s.option}>
+              <Checkbox
+                label={t("auth.register_provider")}
+                checked={asProvider}
+                onChange={(event) => setAsProvider(event.currentTarget.checked)}
+                aria-describedby={asProvider ? descriptionId : undefined}
+              />
+            </div>
+          </>
+        ),
+        hint: (
+          <p id={descriptionId} className={s.description} aria-hidden={!asProvider}>
+            {t("auth.provider_next")}
+          </p>
+        ),
+      }
+    : undefined;
   return (
     <Dialog
       open
@@ -39,22 +56,7 @@ export function AccessDialog({
       onClose={onClose}
     >
       {children ? (
-        <>
-          {registering && (
-            <>
-              <p className={s.hint}>{t("auth.existing")}</p>
-              <div className={s.option}>
-                <Checkbox
-                  label={t("auth.register_provider")}
-                  checked={asProvider}
-                  onChange={(event) => setAsProvider(event.currentTarget.checked)}
-                  aria-describedby={asProvider ? descriptionId : undefined}
-                />
-              </div>
-            </>
-          )}
-          {children(registering && asProvider ? "provider" : "customer", providerHint)}
-        </>
+        children(registering && asProvider ? "provider" : "customer", registration)
       ) : (
         <p role={loadFailed ? "alert" : "status"}>
           {t(loadFailed ? "auth.load_failed" : "auth.unavailable")}

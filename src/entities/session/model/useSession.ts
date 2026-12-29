@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import type { SessionResponse } from "@/services/types";
 import type { PageAccess } from "@/shared/navigation/types";
 import { identityLocale, sessionQueryKey } from "@/services/sessionCache";
@@ -33,17 +33,21 @@ export function useSessionSelection<T>(
   const project = useCallback((data: SessionResponse) => select(mapSession(data)), [select]);
   // Identity and permissions belong to the market. Language only changes legacy destinations.
   // Share one cache entry across translations, even while the first request is pending.
-  const query = useQuery({
+  const enabled = __DEV_TOOLS__ && subscribe;
+  const { status, data, refetch } = useQuery({
     ...sessionOptions(identityLocale(locale)),
-    enabled: __DEV_TOOLS__ && subscribe,
+    enabled,
     subscribed: subscribe,
     select: project,
   });
-  // Production has no authentication server yet. A failed request is never a guest session.
-  if (!subscribe || !__DEV_TOOLS__) return { status: "ready", value: select(guestSession) };
-  if (query.isError) return { status: "error", retry: () => void query.refetch() };
-  if (query.isPending) return { status: "loading" };
-  return { status: "ready", value: query.data };
+  // Preserve the selected value's identity across unrelated renders of its owner.
+  return useMemo<SessionSelection<T>>(() => {
+    // Production has no authentication server yet. A failed request is never a guest session.
+    if (!enabled) return { status: "ready", value: select(guestSession) };
+    if (status === "error") return { status: "error", retry: () => void refetch() };
+    if (status === "pending") return { status: "loading" };
+    return { status: "ready", value: data };
+  }, [enabled, select, status, data, refetch]);
 }
 
 const wholeSession = (session: Session) => session;

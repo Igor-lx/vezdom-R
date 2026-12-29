@@ -5,6 +5,7 @@ export type FieldProps<Extra extends string = never> = {
   label: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
+  reserveMessage?: boolean;
 } & StyleProps<FieldPart | Extra>;
 type Attributes = {
   id: string;
