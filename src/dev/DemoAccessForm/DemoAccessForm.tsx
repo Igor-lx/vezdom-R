@@ -3,6 +3,7 @@ import { mapSession } from "@/entities/session";
 import { AccessDialog } from "@/features/session/AccessDialog";
 import { AccessMethods } from "@/features/session/AccessMethods";
 import { defaultEmail } from "@/mocks/data/scenarios";
+import { confirmEmailCode, requestEmailCode } from "@/mocks/emailCode";
 import type { DemoLogin } from "@/mocks/data/types";
 import { store } from "@/mocks/store";
 import { useDemoSignIn } from "@/mocks/useScenario";
@@ -10,8 +11,6 @@ import type { RegistrationIntent } from "@/services/types";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { TelegramPicker } from "./TelegramPicker";
 import type { DemoAccessDialogProps } from "./types";
-
-const demoCode = "123456";
 
 export default function DemoAccessDialog({ onConfirmed, ...frame }: DemoAccessDialogProps) {
   const locale = useSiteLocale();
@@ -41,9 +40,10 @@ export default function DemoAccessDialog({ onConfirmed, ...frame }: DemoAccessDi
         <AccessMethods
           registration={registration}
           defaultEmail={defaultEmail}
+          onRequestCode={requestEmailCode}
           onTelegram={() => confirm({ method: "telegram" }, intent)}
           onEmail={({ email, code }) => {
-            if (code !== demoCode) return false;
+            if (!confirmEmailCode(email, code)) return false;
             confirm({ method: "email", email }, intent);
             return true;
           }}

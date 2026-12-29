@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode, Ref } from "react";
 import type { LogoutScope, SessionSelection } from "@/entities/session";
-import type { RegistrationIntent } from "@/services/types";
+import type { EmailCodeReceipt, RegistrationIntent } from "@/services/types";
+import type { UseFormRegisterReturn } from "react-hook-form";
 import type { StyleProps } from "@/shared/styles";
 
 type SessionStyles = StyleProps<"root" | "action" | "retry" | "secondary" | "name" | "switchIcon">;
@@ -61,13 +62,35 @@ export type SessionControlProps = SessionStyles &
   DialogStyles &
   AccessRenderer & { children: ReactNode };
 
-export type AccessStep = "email" | "code";
 export type AccessFields = { email: string; code: string };
-export type AccessMethodsProps = StyleProps<
-  "form" | "telegram" | "divider" | "afterSubmit" | "changeEmail" | "link" | "input"
-> & {
-  registration?: RegistrationContent;
-  defaultEmail?: string;
-  onTelegram: () => void;
-  onEmail: (fields: AccessFields) => boolean;
+type VerificationStyles = StyleProps<
+  "delivery" | "address" | "changeEmail" | "input" | "help" | "resend" | "failure"
+>;
+export type CodeDelivery = EmailCodeReceipt & { email: string; resent: boolean };
+export type ActiveDelivery = CodeDelivery | null;
+export type ResendCodeProps = {
+  resendAt: number;
+  pending: boolean;
+  onResend: () => void;
+  className?: string;
 };
+export type EmailCodeStepProps = VerificationStyles & {
+  delivery: CodeDelivery;
+  field: UseFormRegisterReturn<"code">;
+  invalid: boolean;
+  submitLabel: string;
+  pending: boolean;
+  failed: boolean;
+  onChangeEmail: () => void;
+  onResend: () => void;
+};
+export type AccessMethodsProps = StyleProps<
+  "form" | "telegram" | "divider" | "afterSubmit" | "link"
+> &
+  VerificationStyles & {
+    registration?: RegistrationContent;
+    defaultEmail?: string;
+    onTelegram: () => void;
+    onRequestCode: (email: string) => Promise<EmailCodeReceipt>;
+    onEmail: (fields: AccessFields) => boolean;
+  };

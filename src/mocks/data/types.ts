@@ -8,6 +8,7 @@ export type TelegramId = Exclude<PersonalProfile, "incomplete"> | `tg:${number}`
 export type TelegramChoice = TelegramId | "new";
 export type TelegramIdentity = { id: TelegramId; name: string; profile: PersonalProfile };
 export type LastTelegram = TelegramIdentity | undefined;
+export type PendingEmailCode = { address: string; resendAt: number } | undefined;
 export type TelegramAccount = Pick<TelegramIdentity, "id" | "name"> & { current: boolean };
 export type DemoLogin =
   { method: "telegram"; account?: TelegramChoice } | { method: "email"; email: string };

@@ -283,7 +283,38 @@ export function createGlossary(forms = words) {
     "auth.email": continueWith(emailMethod),
     "auth.or": tr("или", "or", "ili"),
     "auth.email_label": tr(emailMethod, emailMethod, "E-pošta"),
-    "auth.email_code": tr("Код из письма", `${emailMethod} code`, "Kod iz poruke"),
+    "auth.code_sent": tr(
+      "Мы отправили код подтверждения на адрес",
+      "We sent a verification code to",
+      "Poslali smo kod za potvrdu na adresu",
+    ),
+    "auth.code_resent": tr(
+      "Мы повторно отправили код на адрес",
+      "We sent another code to",
+      "Ponovo smo poslali kod na adresu",
+    ),
+    "auth.email_code": tr(
+      "Введите 6-значный код из письма",
+      "Enter the 6-digit code from the email",
+      "Unesite šestocifreni kod iz poruke",
+    ),
+    "auth.no_email": tr("Письмо не пришло?", "Didn’t get the email?", "Poruka nije stigla?"),
+    "auth.check_spam": tr(
+      "Проверьте указанный адрес и загляните в папку «Спам».",
+      "Double-check your email address and look in your spam folder.",
+      "Provjerite adresu e-pošte i pogledajte da li je poruka u neželjenoj pošti.",
+    ),
+    "auth.resend_wait": tr(
+      "Повторная отправка доступна через {{time}}",
+      "You can resend the code in {{time}}",
+      "Kod možete ponovo poslati za {{time}}",
+    ),
+    "auth.resend": tr("Отправить код ещё раз", "Resend code", "Pošalji kod ponovo"),
+    "auth.send_failed": tr(
+      "Не удалось отправить код. Попробуйте ещё раз.",
+      "We couldn’t send the code. Please try again.",
+      "Slanje koda nije uspjelo. Pokušajte ponovo.",
+    ),
     "auth.wrong_code": tr("Неверный код", "Incorrect code", "Pogrešan kod"),
     "auth.change_email": tr(`Изменить ${email}`, `Change ${email}`, "Promijenite adresu e-pošte"),
     "auth.load_failed": tr(

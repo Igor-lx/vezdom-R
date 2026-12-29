@@ -1,17 +1,20 @@
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { href } from "@/shared/config/routes";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useRootClass, useStyleMap } from "@/shared/styles";
-import { Button, Input, LabeledDivider, Link, linkStyles } from "@/shared/ui";
-import type { AccessFields, AccessMethodsProps, AccessStep } from "./types";
+import { Button, Input, LabeledDivider, Link } from "@/shared/ui";
+import { EmailCodeStep } from "./EmailCodeStep";
+import type { AccessFields, AccessMethodsProps, ActiveDelivery } from "./types";
 import styles from "./AccessMethods.module.scss";
 
 export function AccessMethods({
   registration,
   defaultEmail = "",
   onTelegram,
+  onRequestCode,
   onEmail,
   classNames,
 }: AccessMethodsProps) {
@@ -19,9 +22,7 @@ export function AccessMethods({
   const s = useStyleMap(styles, classNames);
   const dividerClasses = useRootClass(s.divider);
   const locale = useSiteLocale();
-  const [step, setStep] = useState<AccessStep>("email");
-  const enterCode = step === "code";
-  const submitLabel = enterCode ? (registration ? "auth.sign_up" : "auth.sign_in") : "auth.email";
+  const [delivery, setDelivery] = useState<ActiveDelivery>(null);
   const {
     register,
     handleSubmit,
@@ -30,31 +31,51 @@ export function AccessMethods({
     formState: { errors },
   } = useForm<AccessFields>({ defaultValues: { email: defaultEmail, code: "" } });
 
-  const submit = handleSubmit((fields) => {
-    if (!enterCode) setStep("code");
-    else if (!onEmail({ ...fields, code: fields.code.trim() }))
+  const request = useMutation({
+    mutationFn: onRequestCode,
+    retry: false,
+    onSuccess(receipt, email) {
+      if (delivery) resetField("code");
+      setDelivery({ ...receipt, email, resent: Boolean(delivery) });
+    },
+  });
+  const submit = handleSubmit(({ email, code }) => {
+    if (request.isPending) return;
+    if (!delivery) request.mutate(email.trim());
+    else if (!onEmail({ email: delivery.email, code: code.trim() }))
       setError("code", { type: "validate" }, { shouldFocus: true });
   });
 
+  function changeEmail() {
+    request.reset();
+    resetField("code");
+    setDelivery(null);
+  }
+
   return (
     <>
-      {!enterCode && registration?.options}
-      <form className={s.form} data-step={step} onSubmit={submit} autoComplete="off">
-        {enterCode ? (
-          <Input
-            key="code"
-            label={t("auth.email_code")}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            reserveMessage
-            className={s.input}
-            required
-            error={errors.code && t("auth.wrong_code")}
-            {...register("code")}
+      {!delivery && registration?.options}
+      <form
+        className={s.form}
+        data-step={delivery ? "code" : "email"}
+        onSubmit={submit}
+        autoComplete="off"
+      >
+        {delivery ? (
+          <EmailCodeStep
+            delivery={delivery}
+            field={register("code")}
+            invalid={Boolean(errors.code)}
+            pending={request.isPending}
+            failed={request.isError}
+            submitLabel={t(registration ? "auth.sign_up" : "auth.sign_in")}
+            onChangeEmail={changeEmail}
+            onResend={() => request.mutate(delivery.email)}
+            classNames={classNames}
           />
         ) : (
           <>
-            <Button className={s.telegram} onClick={onTelegram}>
+            <Button className={s.telegram} onClick={onTelegram} disabled={request.isPending}>
               {t("auth.telegram")}
             </Button>
             <LabeledDivider classNames={dividerClasses}>{t("auth.or")}</LabeledDivider>
@@ -63,28 +84,24 @@ export function AccessMethods({
               className={s.input}
               label={t("auth.email_label")}
               type="email"
+              autoComplete="email"
+              readOnly={request.isPending}
               required
               {...register("email")}
             />
+            {request.isError && (
+              <p role="alert" className={s.failure}>
+                {t("auth.send_failed")}
+              </p>
+            )}
+            <Button type="submit" loading={request.isPending}>
+              {t("auth.email")}
+            </Button>
+            {registration && <div className={s.afterSubmit}>{registration.hint}</div>}
+            <Link to={href("privacy", locale)} target="_blank" className={s.link}>
+              {t("privacy.title")}
+            </Link>
           </>
-        )}
-        <Button type="submit">{t(submitLabel)}</Button>
-        {!enterCode && registration && <div className={s.afterSubmit}>{registration.hint}</div>}
-        {enterCode ? (
-          <Button
-            className={s.changeEmail}
-            classNames={linkStyles}
-            onClick={() => {
-              resetField("code");
-              setStep("email");
-            }}
-          >
-            {t("auth.change_email")}
-          </Button>
-        ) : (
-          <Link to={href("privacy", locale)} target="_blank" className={s.link}>
-            {t("privacy.title")}
-          </Link>
         )}
       </form>
     </>

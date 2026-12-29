@@ -4,14 +4,16 @@
     --telegram-divider-gap: calc(var(--space-4) + var(--space-1)); // Telegram → ИЛИ
     --after-submit-gap: var(--space-4); // Кнопка подтверждения → пояснение
     --privacy-gap: var(--space-4); // Последняя строка формы → Политика конфиденциальности
-    --change-email-gap: 29px; // Кнопка подтверждения → Изменить email
-    // Дополнительный отступ от заголовка диалога на шаге ввода кода.
-    --code-top-offset: var(--space-5);
+    --code-top-offset: var(--space-2); // Дополнительный отступ после заголовка
+    --code-field-gap: var(--space-4); // Адрес → поле кода
+    --code-help-gap: var(--space-3); // Изменить email → разделитель
+    --code-extra-space: 6px; // Прибавка к вертикальным интервалам только на шаге кода
 
     display: grid;
     min-width: 0;
     &[data-step="code"] {
-      margin-block-start: var(--code-top-offset);
+      margin-block-start: calc(var(--code-top-offset) + var(--code-extra-space));
+      row-gap: var(--code-extra-space);
     }
     > .telegram {
       margin-block-start: var(--sign-in-telegram-offset, 0px);
@@ -25,12 +27,78 @@
     > .afterSubmit {
       margin-block-start: var(--after-submit-gap);
     }
-    > .changeEmail {
-      margin-block-start: var(--change-email-gap);
+    > .delivery + * {
+      margin-block-start: var(--code-field-gap);
+    }
+    > .help {
+      margin-block-start: var(--code-help-gap);
     }
     > .link {
       margin-block-start: calc(var(--privacy-gap) + var(--sign-in-privacy-offset, 0px));
     }
+  }
+  .delivery,
+  .help {
+    min-width: 0;
+    text-wrap: balance;
+    color: var(--muted);
+    font-size: var(--footer-size);
+    line-height: var(--control-leading);
+  }
+  .address {
+    display: block;
+    margin-block-start: calc(var(--space-1) + var(--code-extra-space));
+    color: var(--primary);
+    font-size: var(--text-size);
+    overflow-wrap: anywhere;
+  }
+  .link,
+  .changeEmail {
+    font-size: var(--label-size);
+    justify-self: end;
+    text-align: end;
+  }
+  .link,
+  .changeEmail:enabled,
+  .resend:enabled {
+    text-decoration: underline;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+  .changeEmail {
+    min-height: var(--space-6);
+  }
+  .resend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-start: calc(var(--space-2) + var(--code-extra-space));
+    // На узком экране таймер занимает две строки. При разблокировке высота не меняется.
+    min-block-size: 2lh;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--label-size);
+    text-align: start;
+    font-weight: var(--medium);
+    svg {
+      width: var(--text-size);
+      height: var(--text-size);
+    }
+  }
+  .help {
+    border-block-start: 1px solid var(--line);
+    padding-block-start: calc(var(--space-4) + var(--code-extra-space));
+    strong {
+      color: var(--ink);
+    }
+    p {
+      margin-block-start: calc(var(--space-1) + var(--code-extra-space));
+      font-size: var(--label-size);
+    }
+  }
+  .failure {
+    color: var(--error);
+    font-size: var(--label-size);
   }
   @media (forced-colors: none) {
     .input:focus {
@@ -42,10 +110,5 @@
         --input-focus: var(--error);
       }
     }
-  }
-  .link {
-    font-size: var(--label-size);
-    justify-self: end;
-    text-align: end;
   }
 }

@@ -1,5 +1,53 @@
 import { expect, test } from "@playwright/test";
 
+test("email delivery follows the submitted address and resets the code only on success", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/montenegro/ru");
+  await page.getByRole("banner").getByRole("button", { name: "Регистрация" }).click();
+  const dialog = page.getByRole("dialog");
+  const provider = dialog.getByRole("checkbox");
+  await provider.check();
+  const email = dialog.getByLabel("Email", { exact: true });
+  const send = dialog.getByRole("button", { name: "Продолжить с Email" });
+  const change = dialog.getByRole("button", { name: "Изменить email" });
+  const wait = dialog.getByRole("button", { name: /Повторная отправка доступна через/ });
+  const resend = dialog.getByRole("button", { name: "Отправить код ещё раз" });
+  const code = dialog.getByLabel("Код из письма");
+  await email.fill("first@example.com");
+  await send.click();
+  await expect(code).toHaveAccessibleDescription(/first@example.com/);
+  await expect(wait).toBeDisabled();
+  await page.clock.fastForward(35_000);
+  await change.click();
+  await expect(provider).toBeChecked();
+  await send.click();
+  await expect(wait).toHaveText(/0:2\d/);
+  await change.click();
+  await email.fill("corrected@example.com");
+  await send.click();
+  await expect(code).toHaveAccessibleDescription(/corrected@example.com/);
+  await expect(dialog).not.toContainText("first@example.com");
+  await expect(wait).toHaveText(/1:00|0:59/);
+  await code.fill("000000");
+  await code.press("Enter");
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await page.clock.fastForward(30_000);
+  await expect(wait).toBeDisabled();
+  await expect(code).toHaveValue("000000");
+  await page.clock.fastForward(30_000);
+  await expect(resend).toBeEnabled();
+  await resend.click();
+  await expect(dialog.getByRole("status")).toContainText("повторно отправили");
+  await expect(wait).toBeDisabled();
+  await expect(code).toHaveValue("");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await code.fill(" 123456 ");
+  await code.press("Enter");
+  await expect(page).toHaveURL("/montenegro/ru/provider/profile");
+});
+
 for (const trigger of ["Войти", "Регистрация"]) {
   test(`${trigger}: dragging a code selection across the dialog edge keeps the form open`, async ({
     page,
