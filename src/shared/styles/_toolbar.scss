@@ -2,12 +2,16 @@
 $icon-size: 17px;
 $icon-gap: var(--toolbar-icon-gap, 6px);
 
-@mixin metrics {
-  min-height: var(--action-height, var(--control-sm));
-  padding: var(--space-1) var(--toolbar-inset, var(--space-3));
+@mixin typography {
   font-size: var(--toolbar-font, var(--label-size));
   font-weight: var(--strong);
   line-height: var(--control-leading);
+}
+
+@mixin metrics {
+  @include typography;
+  min-height: var(--action-height, var(--control-sm));
+  padding: var(--space-1) var(--toolbar-inset, var(--space-3));
   gap: $icon-gap;
 }
 

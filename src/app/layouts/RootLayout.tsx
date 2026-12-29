@@ -8,6 +8,7 @@ import { ScrollRestoration, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageCountry } from "@/components/PageCountry/PageCountry";
 import { Header } from "@/components/Header/Header";
+import { alignStaticName } from "@/components/Header/alignStaticName";
 import { Footer } from "@/components/Footer/Footer";
 import { AccessDialog } from "@/features/session/AccessDialog";
 import type { DialogFrame } from "@/features/session/types";
@@ -57,7 +58,10 @@ const SiteLayout = memo(function SiteLayout({ locale, classNames }: SiteLayoutPr
         {locale && <PublicPageLinks />}
         <SessionControl dialog={SiteAccessDialog}>
           <div className={s.layout}>
-            <Header homeLinkRef={homeLinkRef} session={<SessionButtons />} />
+            <Header
+              homeLinkRef={homeLinkRef}
+              session={<SessionButtons staticNameRef={alignStaticName} />}
+            />
             {SHOW_PAGE_COUNTRY && <PageCountry classNames={countryClasses} />}
             <main ref={main} tabIndex={-1} className={s.main}>
               {locale ? <PageOutlet /> : <NotFoundPage />}

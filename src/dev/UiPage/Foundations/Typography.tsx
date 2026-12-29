@@ -7,7 +7,7 @@ import styles from "./Foundations.module.scss";
 
 const sizeSample = (name: string) => ({ name, style: { fontSize: `var(--${name}-size)` } });
 const headings = ["hero-title", "h1", "section-title", "h2", "h3"].map(sizeSample);
-const weights = ["regular", "medium", "strong"].map((name) => ({
+const weights = ["regular", "medium", "menu-selected-weight", "strong"].map((name) => ({
   name,
   style: { fontWeight: `var(--${name})` },
 }));

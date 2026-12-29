@@ -15,6 +15,7 @@ import type {
   DialogMode,
   GuestControls,
   SessionActionsProps,
+  SessionButtonsProps,
   SessionControlProps,
 } from "./types";
 import { useLogout } from "./useLogout";
@@ -43,9 +44,9 @@ function PageAccessDialog({ dialog: Dialog = AccessDialog, ...props }: PageAcces
   );
 }
 
-export function SessionButtons() {
+export function SessionButtons({ staticNameRef }: SessionButtonsProps) {
   const actions = useContext(SessionActionsContext);
-  return actions && <SessionActions {...actions} />;
+  return actions && <SessionActions {...actions} staticNameRef={staticNameRef} />;
 }
 
 export function SessionControl({ classNames, children, dialog }: SessionControlProps) {

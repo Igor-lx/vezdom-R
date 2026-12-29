@@ -6,7 +6,6 @@
     text-decoration: none;
     text-underline-offset: 0.2em;
     &:is(:disabled, [aria-disabled="true"]) {
-      cursor: not-allowed;
       color: var(--disabled-text);
     }
     &:not(:disabled, [aria-disabled="true"]):hover {

@@ -24,6 +24,8 @@ export function Questions({ id, items, classNames }: QuestionsProps) {
   const accordionClasses = useMemo(
     () => ({
       root: s.accordion,
+      header: s.accordionHeader,
+      collapseAll: s.collapseAll,
       item: s.item,
       summary: s.summary,
       content: s.content,
@@ -42,10 +44,17 @@ export function Questions({ id, items, classNames }: QuestionsProps) {
 
   return (
     <section id={id} className={s.root} aria-labelledby={titleId}>
-      <h2 id={titleId} className={s.title}>
-        {t("faq.title")}
-      </h2>
-      <Accordion items={questions} multiple classNames={accordionClasses} />
+      <Accordion
+        heading={
+          <h2 id={titleId} className={s.title}>
+            {t("faq.title")}
+          </h2>
+        }
+        collapseAllLabel={t("collapseAll")}
+        items={questions}
+        multiple
+        classNames={accordionClasses}
+      />
       <div className={s.contact}>
         <div>
           <h3>{t("faq.more")}</h3>

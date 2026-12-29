@@ -4,11 +4,13 @@ import { createRoot } from "react-dom/client";
 import { AppError } from "./app/AppError";
 import App from "./app/App";
 import { defaultLocale, localeFromUrl } from "./shared/config/locale";
+import { UI_TEXT_SELECTION_ENABLED } from "./shared/config/tuning/controls";
 import { initI18n } from "./shared/i18n";
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Missing #root");
 
+document.documentElement.toggleAttribute("data-lock-ui-selection", !UI_TEXT_SELECTION_ENABLED);
 const root = createRoot(container);
 
 async function start() {

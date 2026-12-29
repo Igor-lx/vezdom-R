@@ -283,6 +283,21 @@ export function createGlossary(forms = words) {
     "auth.email": continueWith(emailMethod),
     "auth.or": tr("или", "or", "ili"),
     "auth.email_label": tr(emailMethod, emailMethod, "E-pošta"),
+    "auth.email_required": tr(
+      `Введите ${email}`,
+      "Enter your email address",
+      "Unesite adresu e-pošte",
+    ),
+    "auth.invalid_email": tr(
+      `Некорректный формат ${email}`,
+      `Invalid ${email} format`,
+      "Neispravan format adrese e-pošte",
+    ),
+    "auth.code_required": tr(
+      "Введите код из письма",
+      "Enter the code from the email",
+      "Unesite kod iz poruke",
+    ),
     "auth.code_sent": tr(
       "Мы отправили код подтверждения на адрес",
       "We sent a verification code to",
@@ -302,7 +317,7 @@ export function createGlossary(forms = words) {
     "auth.check_spam": tr(
       "Проверьте указанный адрес и загляните в папку «Спам».",
       "Double-check your email address and look in your spam folder.",
-      "Provjerite adresu e-pošte i pogledajte da li je poruka u neželjenoj pošti.",
+      "Provjerite adresu e-pošte i folder „Neželjena pošta“.",
     ),
     "auth.resend_wait": tr(
       "Повторная отправка доступна через {{time}}",
@@ -517,6 +532,7 @@ export function createGlossary(forms = words) {
       `Navedite grad ili naselje. ${cap(me.manager.one)} će provjeriti ko od stručnjaka može doći na vašu adresu.`,
     ),
     questions: tr("Вопросы", "Questions", "Pitanja"),
+    collapseAll: tr("Свернуть всё", "Collapse all", "Skupi sve"),
     "faq.title": tr("Частые вопросы", "Frequently asked questions", "Česta pitanja"),
     "faq.cost": tr(
       "Почему подбор для меня бесплатный?",
@@ -1020,6 +1036,7 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
       "Na primjer, sastaviti ormar",
     ),
     add: tr("Добавить", "Add", "Dodaj"),
+    requestRequired: tr("Опишите задачу", "Describe the task", "Opišite zadatak"),
     createError: tr(
       `Не удалось создать ${ru.request.object}`,
       `Could not create ${en.request.one}`,

@@ -3,6 +3,8 @@
     container-type: inline-size;
     --question-rule: color-mix(in srgb, var(--primary) 15%, transparent);
     --question-inset: var(--space-2);
+    --collapse-all-x: 0px; // От оси стрелок. Плюс вправо, минус влево.
+    --collapse-all-y: 0px; // От центра заголовка. Плюс вниз, минус вверх.
     --question-contact-gap: var(--space-9); // Отступ перед «Остались вопросы?»
     background: var(--wash);
     border-radius: var(--radius);
@@ -14,9 +16,18 @@
     text-wrap: balance;
   }
   .accordion {
-    margin-block-start: clamp(var(--space-5), 3cqi, var(--space-6));
     margin-block-end: var(--question-contact-gap);
-    border-top: 1px solid var(--question-rule);
+  }
+  .accordionHeader {
+    padding-block-end: clamp(var(--space-5), 3cqi, var(--space-6));
+    border-bottom: 1px solid var(--question-rule);
+  }
+  .collapseAll {
+    --close-hover-background: color-mix(in srgb, var(--primary) 8%, transparent);
+    margin-inline-end: calc(var(--question-inset) + (var(--icon-sm) - var(--control-sm)) / 2);
+    position: relative;
+    left: var(--collapse-all-x);
+    top: var(--collapse-all-y);
   }
   .item {
     border-color: var(--question-rule);

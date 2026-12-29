@@ -12,7 +12,7 @@ export function PageCountry({ classNames }: PageCountryProps) {
   const { t } = useTranslation("countries");
   if (!locale) return null;
   return (
-    <p className={s.root} data-country={locale.country}>
+    <p className={s.root} data-country={locale.country} data-selection="ui">
       <Separator />
       {t(locale.country)}
     </p>

@@ -1,4 +1,31 @@
+@use "../../styles/hover";
+
 @layer vezdom.ui {
+  .header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .header > .collapseAll {
+    --collapse-all-fade: 320ms;
+    --close-border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    flex: none;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    margin-inline-start: auto;
+    padding: 0;
+    transition:
+      opacity var(--collapse-all-fade) ease-in-out,
+      visibility var(--collapse-all-fade);
+    @include hover.close;
+  }
+  // Keep the heading in place when the last panel closes.
+  .root:not(:has(> details[open])) > .header > .collapseAll {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    interactivity: inert;
+  }
   .item {
     border-bottom: 1px solid var(--line);
     .summary {
@@ -13,7 +40,7 @@
     .summary::-webkit-details-marker {
       display: none;
     }
-    &[open] .icon {
+    &[open] > .summary > .icon {
       transform: rotate(180deg);
     }
     .content {

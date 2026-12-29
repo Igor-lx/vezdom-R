@@ -452,6 +452,105 @@ test("personal navigation keeps requests inside the customer cabinet when switch
   await expect(account.or(menu)).toHaveCount(0);
 });
 
+test("header menus mark the current destination only when there is a selection", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru");
+  const header = page.getByRole("banner");
+  const dialog = page.getByRole("dialog");
+  const cabinet = header.getByRole("button", { name: "Личный кабинет" });
+  const customer = header.getByRole("link", { name: "Кабинет заказчика" });
+  const provider = header.getByRole("link", { name: "Кабинет исполнителя" });
+  await header.getByRole("button", { name: "Войти", exact: true }).click();
+  await dialog.getByRole("button", { name: /Telegram/ }).click();
+  await expect(header.getByRole("link", { name: "Личный кабинет" })).toBeVisible();
+  await expect(cabinet).toHaveCount(0);
+  await header.getByRole("button", { name: /Сменить аккаунт/ }).click();
+  await dialog.getByRole("button", { name: /Luke Skywalker/ }).click();
+  await cabinet.click();
+  await expect(customer.locator("svg")).toHaveCount(0);
+  await expect(provider.locator("svg")).toHaveCount(0);
+  await provider.click();
+  await expect(page).toHaveURL("/montenegro/ru/provider");
+  const weight = await page
+    .locator("html")
+    .evaluate((root) => getComputedStyle(root).getPropertyValue("--menu-selected-weight").trim());
+  for (const [trigger, selected] of [
+    ["Язык Русский", "Русский"],
+    ["Страна Черногория", "Черногория"],
+    ["Раздел Исполнителям", "Исполнителям"],
+    ["Личный кабинет", "Кабинет исполнителя"],
+  ] as const) {
+    await header.getByRole("button", { name: trigger }).click();
+    const option = header.getByRole("link", { name: selected, exact: true });
+    await expect(option.locator("svg")).toBeVisible();
+    await expect(option).toHaveCSS("font-weight", weight);
+  }
+  await expect(customer.locator("svg")).toHaveCount(0);
+  await customer.click();
+  await expect(page).toHaveURL("/montenegro/ru/account");
+  await cabinet.click();
+  await expect(customer.locator("svg")).toBeVisible();
+  await expect(provider.locator("svg")).toHaveCount(0);
+});
+
+test("email aligns the name and anchors without shifting Telegram controls", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 850 });
+  await page.goto("/montenegro/ru");
+  const header = page.getByRole("banner");
+  const open = header.getByRole("button", { name: "Войти", exact: true });
+  const exit = header.getByRole("button", { name: "Выйти", exact: true });
+  const dialog = page.getByRole("dialog");
+  const name = header.locator('[dir="auto"][title]');
+  const nameFont = () => name.evaluate((node) => getComputedStyle(node).font);
+  const divider = header.locator('[data-session] > [aria-hidden="true"]');
+  const anchors = header.getByRole("navigation").getByRole("link");
+  const last = anchors.last();
+  const alignment = async () =>
+    (await last.evaluate((el) => el.getBoundingClientRect().right)) -
+    (await name.evaluate((el) => el.getBoundingClientRect().right));
+  const telegram = async () => {
+    await open.click();
+    await dialog.getByRole("button", { name: /Telegram/ }).click();
+    const switcher = header.getByRole("button", { name: /Сменить аккаунт/ });
+    await expect(switcher).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(alignment).toBeCloseTo(0, 1);
+    return {
+      icon: await switcher.locator("svg").boundingBox(),
+      font: await nameFont(),
+      name: await name.boundingBox(),
+      divider: await divider.boundingBox(),
+      exit: await exit.boundingBox(),
+      last: await last.boundingBox(),
+    };
+  };
+  const original = await telegram();
+  await exit.click();
+  for (const address of ["darth@example.com", "a@b.co", "extremelylongname@example.com"]) {
+    await open.click();
+    const email = dialog.getByLabel("Email", { exact: true });
+    await email.fill(address);
+    await email.press("Enter");
+    const code = dialog.getByLabel("Код из письма");
+    await code.fill("123456");
+    await code.press("Enter");
+    await expect(exit).toBeVisible();
+    await expect.poll(alignment).toBeCloseTo(0, 1);
+    expect(await divider.boundingBox()).toEqual(original.divider);
+    expect(await exit.boundingBox()).toEqual(original.exit);
+    expect((await name.boundingBox())?.x).toBe(original.icon?.x);
+    expect(await nameFont()).toBe(original.font);
+    for (const width of [320, 390, 1008, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    await expect.poll(alignment).toBeCloseTo(0, 1);
+    await exit.click();
+  }
+  expect(await telegram()).toEqual(original);
+});
+
 test("mobile email demo validates the code, allows editing and resets on close", async ({
   page,
 }) => {
@@ -869,8 +968,15 @@ test("questions support keyboard input, language changes and the shared support 
   const rows = section.locator("summary");
   await expect(rows).toHaveCount(8);
   await expect(rows.nth(1)).toHaveText(glossary.terms["faq.rematch"].ru);
+  const collapse = section.getByTitle(glossary.terms.collapseAll.ru);
+  await expect(collapse).toBeHidden();
   await rows.first().hover();
   await expect(rows.first()).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await rows.first().press("Enter");
+  await expect(collapse).toBeVisible();
+  await expect(collapse).toHaveCSS("cursor", "pointer");
+  await rows.first().press("Enter");
+  await expect(collapse).toBeHidden();
   await rows.first().press("Enter");
   await rows.nth(1).press("Space");
   const expanded = section.locator("details[open]");
@@ -881,6 +987,12 @@ test("questions support keyboard input, language changes and the shared support 
   await expect(expanded).toHaveCount(2);
   await expect(expanded.nth(1)).toContainText(glossary.terms["faq.rematch.answer"].en);
   await page.setViewportSize({ width: 320, height: 780 });
+  const collapseEn = section.getByRole("button", { name: glossary.terms.collapseAll.en });
+  await expect(collapseEn).toBeVisible();
+  await collapseEn.press("Enter");
+  await expect(expanded).toHaveCount(0);
+  await expect(collapseEn).toBeHidden();
+  await expect(rows.first()).toBeFocused();
   const name = glossary.terms["support.contact"].en;
   const support = section.getByRole("button", { name });
   await support.click();

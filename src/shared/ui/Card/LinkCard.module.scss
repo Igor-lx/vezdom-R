@@ -76,7 +76,6 @@
     }
   }
   .root[aria-disabled="true"] {
-    cursor: not-allowed;
     color: var(--disabled-text);
     .arrow {
       visibility: hidden;

@@ -30,12 +30,6 @@
       display: inline-flex;
       align-items: center;
     }
-    .options:not([hidden]) {
-      width: max-content;
-    }
-    .link[aria-current="page"] {
-      background-color: var(--wash);
-    }
   }
   @container (45rem < width <= 64rem) or (width <= 24.25rem) {
     .caption {
@@ -60,13 +54,11 @@
     left: 0;
     right: auto;
     top: calc(100% + var(--space-1));
-  }
-  .options:not([hidden]):has(.check) {
     width: max-content;
     min-width: max(100%, 11rem);
   }
   .link:has(.check) {
-    font-weight: var(--strong);
+    font-weight: var(--menu-selected-weight);
     background-color: var(--wash);
   }
   .link .check {

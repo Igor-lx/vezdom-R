@@ -104,6 +104,23 @@
     .pageActions > :is(.navigation, .profileGroup) {
       margin-inline-start: auto;
     }
+    // У имени без кнопки нет значка. Свободное место справа повторяем под ним,
+    // но при нехватке ширины сначала отдаём это место самим ссылкам.
+    .bar:has([data-static-name]) .navigation:not([data-home]) {
+      display: flex;
+      .pageLinks {
+        flex-shrink: 0;
+        max-width: 100%;
+      }
+      &::after {
+        content: "";
+        width: max(
+          0px,
+          var(--account-column) - 2 *
+            var(--toolbar-inset) - var(--static-name-width, var(--account-column))
+        );
+      }
+    }
     .navigation[data-home] {
       display: flex;
       align-items: center;
@@ -146,7 +163,6 @@
   }
   .navLink[aria-disabled="true"] {
     color: var(--link);
-    cursor: default;
   }
   // Общая ширина регистрации, имени и действия с профилем. Правый край — по сетке страницы.
   .utility,
@@ -225,7 +241,6 @@
       background: var(--primary);
       border-color: var(--primary);
       color: var(--on-primary);
-      cursor: default;
     }
   }
   @container (width <= 68rem) {

@@ -126,8 +126,17 @@ it("applies part styles to the actual DOM and combines external descriptions wit
           Item
         </Dropdown>
         <Accordion
+          heading={<h3>Topics</h3>}
+          collapseAllLabel="Collapse all"
           items={[{ id: "item", label: "Header", content: "Content" }]}
-          classNames={{ item: "item", summary: "summary", icon: "marker", content: "body" }}
+          classNames={{
+            header: "topics",
+            collapseAll: "collapse",
+            item: "item",
+            summary: "summary",
+            icon: "marker",
+            content: "body",
+          }}
         />
         <Dialog
           open={false}
@@ -164,6 +173,8 @@ it("applies part styles to the actual DOM and combines external descriptions wit
     ".dropdown button.trigger.customTrigger .triggerLabel .arrow",
     ".trigger .icon",
     ".dropdown .panel",
+    ".topics h3",
+    ".topics button.collapse",
     "details.item .summary .marker",
     "details.item .body",
     "dialog.modal .frame .header .close.customClose",

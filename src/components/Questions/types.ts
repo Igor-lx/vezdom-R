@@ -8,6 +8,8 @@ export type QuestionsProps = StyleProps<
   | "description"
   | "support"
   | "accordion"
+  | "accordionHeader"
+  | "collapseAll"
   | "item"
   | "summary"
   | "content"

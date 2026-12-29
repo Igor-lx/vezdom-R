@@ -198,6 +198,35 @@ it("reports accordion transitions with the caller's item id", async () => {
   expect(change).toHaveBeenCalledTimes(2);
 });
 
+it("collapses only its own panels and reports each transition once", async () => {
+  const change = vi.fn();
+  const user = userEvent.setup();
+  const nested = <Accordion items={[{ id: "inside", label: "Nested", content: "Details" }]} />;
+  render(
+    <Accordion
+      multiple
+      collapseAllLabel="Collapse all"
+      items={[
+        { id: "first", label: "First", content: nested },
+        { id: "second", label: "Second", content: "Text" },
+      ]}
+      onItemToggle={change}
+    />,
+  );
+  const first = screen.getByText("First");
+  const inner = screen.getByText("Nested");
+  await user.click(first);
+  await user.click(inner);
+  await user.click(screen.getByText("Second"));
+  await waitFor(() => expect(change).toHaveBeenCalledTimes(2));
+  await user.click(screen.getByRole("button", { name: "Collapse all" }));
+  await waitFor(() => expect(change).toHaveBeenCalledTimes(4));
+  expect(change).toHaveBeenCalledWith("first", false);
+  expect(change).toHaveBeenCalledWith("second", false);
+  expect(inner.closest("details")?.open).toBe(true);
+  expect(document.activeElement).toBe(first);
+});
+
 it("notifies dropdown callers once per transition, including Escape and disable", async () => {
   const changed = vi.fn();
   const user = userEvent.setup();

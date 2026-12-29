@@ -1,3 +1,9 @@
+@mixin access-copy {
+  font-size: calc(var(--label-size) * var(--access-font-scale, 1));
+  font-weight: var(--regular);
+  line-height: var(--control-leading);
+}
+
 @mixin position {
   // Смещение от центра. Минус поднимает окно, плюс опускает.
   --session-dialog-offset: -36px;

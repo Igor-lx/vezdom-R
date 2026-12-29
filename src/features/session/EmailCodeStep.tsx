@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { useStyleMap } from "@/shared/styles";
+import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Button, Input, linkStyles } from "@/shared/ui";
 import { ResendCode } from "./ResendCode";
 import type { EmailCodeStepProps } from "./types";
@@ -9,7 +9,7 @@ import styles from "./AccessMethods.module.scss";
 export function EmailCodeStep({
   delivery,
   field,
-  invalid,
+  error,
   submitLabel,
   pending,
   failed,
@@ -19,13 +19,14 @@ export function EmailCodeStep({
 }: EmailCodeStepProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
+  const fieldClasses = useRootClass(s.field);
   const destination = useId();
   return (
     <>
       <p className={s.delivery} id={destination} role="status">
         {t(delivery.resent ? "auth.code_resent" : "auth.code_sent")}
         <strong className={s.address} dir="ltr">
-          {delivery.email}
+          <span data-selection="value">{delivery.email}</span>
         </strong>
       </p>
       <Input
@@ -35,9 +36,10 @@ export function EmailCodeStep({
         autoComplete="one-time-code"
         reserveMessage
         className={s.input}
+        classNames={fieldClasses}
         required
         readOnly={pending}
-        error={invalid && t("auth.wrong_code")}
+        error={error}
         {...field}
       />
       <Button type="submit" disabled={pending}>
@@ -59,7 +61,7 @@ export function EmailCodeStep({
           resendAt={delivery.resendAt}
           pending={pending}
           onResend={onResend}
-          className={s.resend}
+          classNames={classNames}
         />
         {failed && (
           <p role="alert" className={s.failure}>

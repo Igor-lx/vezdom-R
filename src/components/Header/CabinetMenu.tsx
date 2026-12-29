@@ -1,8 +1,9 @@
-import { UserRound } from "lucide-react";
+import { Check, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSessionSelection } from "@/entities/session";
 import { selectPersonalCabinets } from "@/features/session/model";
 import { href } from "@/shared/config/routes";
+import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
 import { Dropdown, Link, Separator } from "@/shared/ui";
@@ -12,6 +13,7 @@ import styles from "./LocaleMenu.module.scss";
 export function CabinetMenu({ classNames }: CabinetMenuProps) {
   const { t } = useTranslation("terms");
   const locale = useSiteLocale();
+  const { id } = usePageContext();
   const s = useStyleMap(styles, classNames);
   const state = useSessionSelection(selectPersonalCabinets);
   if (state.status !== "ready" || !state.value) return null;
@@ -26,9 +28,11 @@ export function CabinetMenu({ classNames }: CabinetMenuProps) {
         <Dropdown icon={<UserRound />} classNames={s} aria-label={label} label={caption}>
           <Link className={s.link} end to={account}>
             {t(customer)}
+            {id === "account" && <Check className={s.check} aria-hidden="true" />}
           </Link>
           <Link className={s.link} end to={href(provider.page, locale)}>
             {t(provider.label)}
+            {id === provider.page && <Check className={s.check} aria-hidden="true" />}
           </Link>
         </Dropdown>
       ) : (

@@ -1,0 +1,73 @@
+// Курсор определяется действием, а возможность выделения — назначением текста.
+@mixin defaults {
+  // Обычному тексту оставляем нативный auto: каретка над буквами, стрелка в пробелах между блоками.
+  :where([data-lock-ui-selection])
+    :where(
+      button,
+      a,
+      select,
+      summary,
+      label,
+      legend,
+      nav,
+      dialog,
+      footer,
+      :is(h1, h2, h3, h4, h5, h6, [role="heading"], strong, b, dt, th):not(
+        :is(a, button, summary, label, [role="button"], [role="link"]) *
+      ),
+      [role="button"],
+      [role="link"],
+      [role="status"],
+      [data-selection="ui"]
+    ) {
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  // Данные могут находиться внутри служебной области или быть ссылкой.
+  :where(address, pre, code, [data-selection="text"]) {
+    cursor: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  :where(
+    :any-link,
+    button,
+    select,
+    summary,
+    input,
+    label:has(> input),
+    [role="button"],
+    [role="link"]
+  ) {
+    cursor: pointer;
+  }
+
+  :where(
+    [data-selection="value"],
+    textarea,
+    input:not([type]),
+    input:is(
+      [type="text"],
+      [type="email"],
+      [type="password"],
+      [type="tel"],
+      [type="url"],
+      [type="search"],
+      [type="number"]
+    ),
+    [contenteditable]:not([contenteditable="false"])
+  ) {
+    cursor: text;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  :disabled,
+  [aria-disabled="true"],
+  label:has(> input:disabled) {
+    cursor: default;
+  }
+}

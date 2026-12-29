@@ -76,8 +76,11 @@ export const NavigationExamples = memo(function NavigationExamples({
         <Radio name="date" label={t("tomorrow")} />
         <Radio name="date" label={t("unavailableChoice")} disabled />
       </div>
-      <h3>{t("accordion")}</h3>
-      <Accordion items={panels} />
+      <Accordion
+        heading={<h3>{t("accordion")}</h3>}
+        collapseAllLabel={t("collapseAll", { ns: "terms" })}
+        items={panels}
+      />
       <CardGroups
         items={pageCards}
         renderHeading={(section) => t(section, { ns: "terms" })}

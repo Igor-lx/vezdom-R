@@ -49,7 +49,7 @@ export function RequestSection({
         <RequestAccess classNames={s} />
       </div>
       <Card className={s.panel} data-preview={children == null ? "" : undefined}>
-        {children ?? t("request.form")}
+        {children ?? <span data-selection="ui">{t("request.form")}</span>}
       </Card>
     </section>
   );

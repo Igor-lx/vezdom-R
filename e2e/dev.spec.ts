@@ -43,6 +43,10 @@ test("a selected login scenario survives logout and SPA navigation until reset o
   const draft = page.getByLabel("Тестовая заявка");
   await draft.fill("Проверка черновика");
   await clickButton(page, "Сценарии");
+  const labelFonts = await dialog
+    .locator("label")
+    .evaluateAll((labels) => labels.map((label) => getComputedStyle(label).font));
+  expect(new Set(labelFonts).size).toBe(1);
   await expect(preset).toHaveValue("auto");
   await expect(preset.locator("option")).toHaveText([
     "По данным аккаунта",
@@ -697,6 +701,9 @@ test("accordion exclusivity, dialog dismissal and channel selection", async ({ p
   await expect(page.getByText(/Выберите услугу/)).toBeVisible();
   await page.getByText("Где проверить статус?").click();
   await expect(page.getByText(/Выберите услугу/)).toBeHidden();
+  await clickButton(page, "Свернуть всё");
+  await expect(question).toBeFocused();
+  await expect(page.locator("main details[open]")).toHaveCount(0);
   await clickButton(page, "Выбрать всё");
   await clickButton(page, "Открыть окно");
   await expect(page.getByRole("dialog")).toContainText("каналов уведомлений — 2");
@@ -1160,6 +1167,9 @@ test("lost creation response retries once per draft, reset clears even the same 
   });
   await page.goto("/montenegro/ru/dev/mocks");
   const field = page.getByLabel("Тестовая заявка");
+  await field.fill("   ");
+  await clickButton(page, "Добавить");
+  await expect(field).toHaveAccessibleDescription("Опишите задачу");
   await field.fill("Повторить отправку");
   await clickButton(page, "Добавить");
   await expect(page.locator("main [role=alert]")).toBeVisible();

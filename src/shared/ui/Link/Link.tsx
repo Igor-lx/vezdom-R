@@ -1,5 +1,5 @@
-import type { MouseEvent } from "react";
-import type { AnchorProps, LinkProps } from "./types";
+import { useRef, type MouseEvent } from "react";
+import type { AnchorProps, LinkPress, LinkProps } from "./types";
 import {
   useHref,
   useInRouterContext,
@@ -55,11 +55,13 @@ function Anchor({
   active,
   activeClassName,
   disabled = false,
+  selectable = /^(?:mailto|tel):/i.test(to),
   className,
   classNames,
   target,
   rel,
   onClick,
+  onMouseDownCapture,
   role,
   tabIndex,
   "aria-current": current,
@@ -68,8 +70,34 @@ function Anchor({
   const classes = useActionStyles(linkStyles, classNames);
   const selected = active && !disabled;
   const ariaCurrent = active ? (current ?? "page") : current;
+  const press = useRef<LinkPress>(null);
+  function rememberPress(event: MouseEvent<HTMLAnchorElement>) {
+    press.current = { x: event.clientX, y: event.clientY };
+    onMouseDownCapture?.(event);
+  }
+
+  function handleSelectableClick(event: MouseEvent<HTMLAnchorElement>) {
+    // A click on a previous selection should still follow the link.
+    const start = press.current;
+    press.current = null;
+    const selection = event.currentTarget.ownerDocument.getSelection();
+    if (
+      event.detail > 0 &&
+      start &&
+      (start.x !== event.clientX || start.y !== event.clientY) &&
+      selection &&
+      !selection.isCollapsed &&
+      event.currentTarget.contains(selection.anchorNode)
+    ) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  }
   return (
     <a
+      data-selection={selectable ? "text" : undefined}
+      draggable={selectable ? false : undefined}
       {...props}
       href={disabled ? undefined : to}
       role={disabled ? "link" : role}
@@ -89,7 +117,8 @@ function Anchor({
         disabled && classes.disabled,
         className,
       )}
-      onClick={disabled ? preventClick : onClick}
+      onMouseDownCapture={selectable ? rememberPress : onMouseDownCapture}
+      onClick={disabled ? preventClick : selectable ? handleSelectableClick : onClick}
     />
   );
 }

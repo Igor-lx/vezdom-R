@@ -19,7 +19,7 @@ export function HowItWorks({ id, classNames }: HowItWorksProps) {
       <ol className={s.steps} role="list">
         {steps.map(({ title, description, icon: Icon }, index) => (
           <li key={title} className={s.step}>
-            <span className={s.marker} aria-hidden="true">
+            <span className={s.marker} data-selection="ui" aria-hidden="true">
               <Icon />
               <span>{index + 1}</span>
             </span>

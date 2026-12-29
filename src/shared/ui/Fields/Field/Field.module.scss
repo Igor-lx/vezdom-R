@@ -17,7 +17,7 @@
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
-    &:enabled:hover {
+    &:enabled:hover:not([aria-invalid="true"]) {
       border-color: var(--field-hover);
     }
     &:disabled {

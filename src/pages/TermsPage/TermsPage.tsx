@@ -25,7 +25,7 @@ export function TermsPage({ classNames }: TermsPageProps) {
         <Trans
           ns="terms"
           i18nKey="terms.acceptance"
-          components={{ policy: <Link to={href("privacy", locale)} /> }}
+          components={{ policy: <Link to={href("privacy", locale)} selectable /> }}
         />
       </p>
       <h2>{t("terms.use")}</h2>

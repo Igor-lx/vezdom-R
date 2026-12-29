@@ -1,8 +1,10 @@
-import { Clock3, RotateCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { RotateCw } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useStyleMap } from "@/shared/styles";
 import { Button, linkStyles } from "@/shared/ui";
 import type { ResendCodeProps } from "./types";
+import styles from "./AccessMethods.module.scss";
 
 const secondMs = 1000;
 const secondsPerMinute = 60;
@@ -16,8 +18,10 @@ function formatTime(seconds: number) {
   return `${minutes}:${String(seconds % secondsPerMinute).padStart(2, "0")}`;
 }
 
-export function ResendCode({ resendAt, pending, onResend, className }: ResendCodeProps) {
+export function ResendCode({ resendAt, pending, onResend, classNames }: ResendCodeProps) {
   const { t } = useTranslation("terms");
+  const s = useStyleMap(styles, classNames);
+  const timerId = useId();
   const [seconds, setSeconds] = useState(() => remainingSeconds(resendAt));
   useEffect(() => {
     function tick() {
@@ -35,15 +39,21 @@ export function ResendCode({ resendAt, pending, onResend, className }: ResendCod
 
   const waiting = seconds > 0;
   return (
-    <Button
-      className={className}
-      classNames={linkStyles}
-      icon={waiting ? <Clock3 /> : <RotateCw />}
-      disabled={waiting}
-      loading={pending}
-      onClick={onResend}
-    >
-      {waiting ? t("auth.resend_wait", { time: formatTime(seconds) }) : t("auth.resend")}
-    </Button>
+    <>
+      <Button
+        className={s.resend}
+        classNames={linkStyles}
+        icon={<RotateCw />}
+        disabled={waiting}
+        loading={pending}
+        aria-describedby={waiting ? timerId : undefined}
+        onClick={onResend}
+      >
+        {t("auth.resend")}
+      </Button>
+      <span id={timerId} className={s.timer} role="timer" aria-hidden={!waiting}>
+        {t("auth.resend_wait", { time: formatTime(seconds) })}
+      </span>
+    </>
   );
 }

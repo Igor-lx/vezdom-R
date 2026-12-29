@@ -23,6 +23,7 @@ export function LinkCard({
     <Link
       aria-label={label}
       aria-describedby={details}
+      selectable
       {...link}
       className={clsx(s.root, className)}
       classNames={linkAppearance}

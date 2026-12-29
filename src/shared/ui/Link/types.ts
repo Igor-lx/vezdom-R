@@ -8,5 +8,7 @@ export type LinkProps = Omit<ComponentPropsWithRef<"a">, "href"> & {
   preventScrollReset?: boolean;
   activeClassName?: string;
   disabled?: boolean;
+  selectable?: boolean;
 } & StyleProps<ActionPart | "active">;
 export type AnchorProps = LinkProps & { active?: boolean };
+export type LinkPress = { x: number; y: number } | null;

@@ -11,6 +11,7 @@ import styles from "./SessionControl.module.scss";
 
 export const SessionActions = memo(function SessionActions({
   actionRef,
+  staticNameRef,
   classNames,
   ...props
 }: SessionActionsProps) {
@@ -27,7 +28,12 @@ export const SessionActions = memo(function SessionActions({
   const SecondaryIcon = signedIn ? ArrowRightLeft : UserRoundPlus;
   const visibleName = signedIn ? formatSessionName(props.name) : "";
   const name = signedIn && (
-    <span className={s.name} title={props.name} dir="auto">
+    <span
+      ref={secondary ? undefined : staticNameRef}
+      className={s.name}
+      title={props.name}
+      dir="auto"
+    >
       {visibleName !== props.name && !secondary ? (
         <>
           <span aria-hidden="true">{visibleName}</span>
@@ -69,9 +75,11 @@ export const SessionActions = memo(function SessionActions({
         >
           {signedIn ? name : t("auth.register", { ns: "terms" })}
         </Button>
-      ) : (
-        name
-      )}
+      ) : name ? (
+        <span className={s.nameSlot} data-static-name="">
+          {name}
+        </span>
+      ) : null}
     </div>
   );
 });

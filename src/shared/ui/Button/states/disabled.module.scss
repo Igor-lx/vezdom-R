@@ -4,7 +4,4 @@
     background: var(--disabled-bg);
     border-color: var(--line);
   }
-  .root[aria-busy="true"] {
-    cursor: progress;
-  }
 }

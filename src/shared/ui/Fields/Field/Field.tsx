@@ -41,6 +41,7 @@ export function Field({
       {Boolean(message) && (
         <small
           id={noteId}
+          data-selection="ui"
           className={error ? classes.error : classes.hint}
           role={error ? "alert" : undefined}
         >

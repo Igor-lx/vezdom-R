@@ -1,15 +1,51 @@
 import type { AccordionProps } from "./types";
-import { useId } from "react";
-import { ChevronDown } from "lucide-react";
+import { useId, useRef } from "react";
+import { ChevronDown, X } from "lucide-react";
 import { useStyleMap } from "@/shared/styles";
+import { Button } from "../Button";
 import styles from "./Accordion.module.scss";
 
-export function Accordion({ items, multiple = false, onItemToggle, classNames }: AccordionProps) {
+export function Accordion({
+  items,
+  heading,
+  collapseAllLabel,
+  multiple = false,
+  onItemToggle,
+  classNames,
+}: AccordionProps) {
+  const root = useRef<HTMLDivElement>(null);
   const groupId = useId();
   const classes = useStyleMap(styles, classNames);
+
+  function collapseAll() {
+    const group = root.current;
+    if (!group) return;
+    // Nested accordions own their open state and toggle events.
+    for (const item of group.querySelectorAll<HTMLDetailsElement>(":scope > details[open]")) {
+      item.open = false;
+    }
+    group.querySelector<HTMLElement>(":scope > details > summary")?.focus({ preventScroll: true });
+  }
+
   // A shared name lets the browser handle mutually exclusive panels and keyboard input.
   return (
-    <div className={classes.root}>
+    <div ref={root} className={classes.root}>
+      {(heading != null || collapseAllLabel) && (
+        <div className={classes.header}>
+          {heading}
+          {collapseAllLabel && (
+            <Button
+              variant="text"
+              size="small"
+              className={classes.collapseAll}
+              icon={<X />}
+              aria-label={collapseAllLabel}
+              title={collapseAllLabel}
+              onClick={collapseAll}
+            />
+          )}
+        </div>
+      )}
       {items.map(({ id, label, content }) => (
         <details
           key={id}

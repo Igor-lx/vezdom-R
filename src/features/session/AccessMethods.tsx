@@ -6,6 +6,7 @@ import { href } from "@/shared/config/routes";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Button, Input, LabeledDivider, Link } from "@/shared/ui";
+import { isSixDigitCode, requiredEmail, requiredText } from "@/shared/validation/fields";
 import { EmailCodeStep } from "./EmailCodeStep";
 import type { AccessFields, AccessMethodsProps, ActiveDelivery } from "./types";
 import styles from "./AccessMethods.module.scss";
@@ -21,12 +22,13 @@ export function AccessMethods({
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
   const dividerClasses = useRootClass(s.divider);
+  const fieldClasses = useRootClass(s.field);
   const locale = useSiteLocale();
   const [delivery, setDelivery] = useState<ActiveDelivery>(null);
   const {
     register,
     handleSubmit,
-    resetField,
+    reset,
     setError,
     formState: { errors },
   } = useForm<AccessFields>({ defaultValues: { email: defaultEmail, code: "" } });
@@ -35,20 +37,21 @@ export function AccessMethods({
     mutationFn: onRequestCode,
     retry: false,
     onSuccess(receipt, email) {
-      if (delivery) resetField("code");
+      // Each delivery starts a new submission cycle, including a successful resend.
+      reset({ email, code: "" });
       setDelivery({ ...receipt, email, resent: Boolean(delivery) });
     },
   });
   const submit = handleSubmit(({ email, code }) => {
     if (request.isPending) return;
-    if (!delivery) request.mutate(email.trim());
-    else if (!onEmail({ email: delivery.email, code: code.trim() }))
+    if (!delivery) request.mutate(email);
+    else if (!isSixDigitCode(code) || !onEmail({ email: delivery.email, code }))
       setError("code", { type: "validate" }, { shouldFocus: true });
   });
 
   function changeEmail() {
     request.reset();
-    resetField("code");
+    reset();
     setDelivery(null);
   }
 
@@ -59,13 +62,17 @@ export function AccessMethods({
         className={s.form}
         data-step={delivery ? "code" : "email"}
         onSubmit={submit}
+        noValidate
         autoComplete="off"
       >
         {delivery ? (
           <EmailCodeStep
             delivery={delivery}
-            field={register("code")}
-            invalid={Boolean(errors.code)}
+            field={register("code", requiredText)}
+            error={
+              errors.code &&
+              t(errors.code.type === "required" ? "auth.code_required" : "auth.wrong_code")
+            }
             pending={request.isPending}
             failed={request.isError}
             submitLabel={t(registration ? "auth.sign_up" : "auth.sign_in")}
@@ -82,12 +89,19 @@ export function AccessMethods({
             <Input
               key="email"
               className={s.input}
+              classNames={fieldClasses}
               label={t("auth.email_label")}
               type="email"
+              onInput={request.isError ? () => request.reset() : undefined}
               autoComplete="email"
               readOnly={request.isPending}
               required
-              {...register("email")}
+              reserveMessage
+              error={
+                errors.email &&
+                t(errors.email.type === "required" ? "auth.email_required" : "auth.invalid_email")
+              }
+              {...register("email", requiredEmail)}
             />
             {request.isError && (
               <p role="alert" className={s.failure}>

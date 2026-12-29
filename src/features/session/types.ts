@@ -4,7 +4,9 @@ import type { EmailCodeReceipt, RegistrationIntent } from "@/services/types";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import type { StyleProps } from "@/shared/styles";
 
-type SessionStyles = StyleProps<"root" | "action" | "retry" | "secondary" | "name" | "switchIcon">;
+type SessionStyles = StyleProps<
+  "root" | "action" | "retry" | "secondary" | "nameSlot" | "name" | "switchIcon"
+>;
 
 export type GuestControls = { kind: "guest"; onSignIn: () => void; onRegister: () => void };
 export type GuestAccess = GuestControls | null;
@@ -20,7 +22,9 @@ export type SessionControls =
       pending: boolean;
       failed: boolean;
     };
+export type SessionButtonsProps = { staticNameRef?: Ref<HTMLSpanElement> };
 export type SessionActionsProps = SessionControls &
+  SessionButtonsProps &
   SessionStyles & { actionRef?: Ref<HTMLButtonElement> };
 export type SessionActionsValue = SessionActionsProps | null;
 
@@ -64,20 +68,27 @@ export type SessionControlProps = SessionStyles &
 
 export type AccessFields = { email: string; code: string };
 type VerificationStyles = StyleProps<
-  "delivery" | "address" | "changeEmail" | "input" | "help" | "resend" | "failure"
+  | "delivery"
+  | "address"
+  | "changeEmail"
+  | "input"
+  | "field"
+  | "help"
+  | "resend"
+  | "timer"
+  | "failure"
 >;
 export type CodeDelivery = EmailCodeReceipt & { email: string; resent: boolean };
 export type ActiveDelivery = CodeDelivery | null;
-export type ResendCodeProps = {
+export type ResendCodeProps = StyleProps<"resend" | "timer"> & {
   resendAt: number;
   pending: boolean;
   onResend: () => void;
-  className?: string;
 };
 export type EmailCodeStepProps = VerificationStyles & {
   delivery: CodeDelivery;
   field: UseFormRegisterReturn<"code">;
-  invalid: boolean;
+  error?: string;
   submitLabel: string;
   pending: boolean;
   failed: boolean;
