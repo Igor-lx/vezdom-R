@@ -4,13 +4,13 @@ import { useStyleMap } from "@/shared/styles";
 import type { HowItWorksProps } from "./types";
 import styles from "./HowItWorks.module.scss";
 
-const steps = [
+const customerSteps = [
   { title: "steps.describe", description: "steps.describeText", icon: ClipboardPenLine },
   { title: "steps.match", description: "steps.matchText", icon: UserRoundSearch },
   { title: "steps.confirm", description: "steps.confirmText", icon: Handshake },
 ] as const;
 
-export function HowItWorks({ id, classNames }: HowItWorksProps) {
+export function HowItWorks({ id, steps = customerSteps, classNames }: HowItWorksProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
   return (

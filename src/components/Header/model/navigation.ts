@@ -1,5 +1,5 @@
-import { hasProviderRole, type Session } from "@/entities/session";
-import { requestAnchor } from "@/shared/navigation/anchors";
+import type { Session } from "@/entities/session";
+import { joinAnchor, requestAnchor } from "@/shared/navigation/anchors";
 import type { PageContext } from "@/shared/navigation/types";
 import type { PrimaryAction, ProfileActions } from "./types";
 
@@ -24,13 +24,9 @@ export const profileStatuses = [
   profileActions.pending,
   profileActions.suspended,
 ] as const;
-const providerSignIn = {
+const showcaseJoin = {
   kind: "provider.become",
-  target: "signin",
-} as const satisfies PrimaryAction;
-const providerProfile = {
-  kind: "provider.become",
-  target: "profile",
+  target: joinAnchor,
 } as const satisfies PrimaryAction;
 
 export function primaryAction(
@@ -40,9 +36,9 @@ export function primaryAction(
 ): PrimaryAction {
   // The page boundary already masks inaccessible cabinets as a missing page.
   if (id === "forCustomers") return showcaseRequest;
+  if (id === "forProviders") return showcaseJoin;
   if (id === "account") return accountRequest;
   if (id === "provider") return session ? profileActions[session.providerStatus] : null;
   if (id === "service" && service) return { kind: "request.submit", category: service.category };
-  if (id !== "forProviders" || !session || hasProviderRole(session)) return null;
-  return session.identity === "account" ? providerProfile : providerSignIn;
+  return null;
 }

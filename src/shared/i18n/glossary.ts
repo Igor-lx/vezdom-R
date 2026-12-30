@@ -24,6 +24,7 @@ export const words = {
     },
     customer: {
       one: "заказчик",
+      with: "заказчиком",
       of: "заказчика",
       to: "заказчику",
       many: "заказчики",
@@ -42,6 +43,7 @@ export const words = {
     },
     manager: {
       one: "менеджер",
+      with: "менеджером",
       of: "менеджера",
       to: "менеджеру",
     },
@@ -91,6 +93,7 @@ export const words = {
     },
     customer: {
       one: "naručilac",
+      with: "naručiocem",
       of: "naručioca",
       to: "naručiocu",
       many: "naručioci",
@@ -106,6 +109,7 @@ export const words = {
     },
     manager: {
       one: "menadžer",
+      with: "menadžerom",
       of: "menadžera",
       to: "menadžeru",
     },
@@ -480,6 +484,106 @@ export function createGlossary(forms = words) {
       "Мастер снимает фильтр настенного кондиционера",
       "A technician removing the filter from a wall-mounted air conditioner",
       "Majstor skida filter sa zidnog klima-uređaja",
+    ),
+    "partners.title": tr("Предложите свои услуги", "Offer your services", "Ponudite svoje usluge"),
+    "partners.lead": tr(
+      `Расскажите, чем вы занимаетесь и где работаете. Мы подберём подходящие ${ru.request.many} и поможем согласовать с ${ru.customer.with} стоимость и сроки.`,
+      `Tell us what you do and where you work. We’ll find relevant ${en.request.many} and help you agree on a price and timeline with the ${en.customer.one}.`,
+      `Recite nam čime se bavite i gdje radite. Pronaći ćemo odgovarajuće ${me.request.objects} i pomoći vam da sa ${me.customer.with} dogovorite cijenu i rok.`,
+    ),
+    "partners.photo": tr(
+      "Столяр обсуждает с заказчицей чертёж мебели",
+      "A carpenter discussing a furniture design with a client",
+      "Stolar sa klijentkinjom razmatra nacrt namještaja",
+    ),
+    "partners.profile": tr(
+      `Заполните ${ru.profile}`,
+      `Complete your ${en.profile}`,
+      `Popunite ${me.profile}`,
+    ),
+    "partners.profile.text": tr(
+      "Укажите свои услуги, города работы и удобный способ связи.",
+      "List your services, the cities you cover and how to reach you.",
+      "Navedite usluge, gradove u kojima radite i kako da vas kontaktiramo.",
+    ),
+    "partners.terms": tr("Обсудите условия", "Discuss the terms", "Dogovorite uslove"),
+    "partners.terms.text": tr(
+      `Согласуйте с ${ru.manager.with} размер комиссии и порядок получения ${ru.request.ofMany}.`,
+      `Agree on the commission and how you’ll receive ${en.request.many} with your ${en.manager}.`,
+      `Dogovorite sa ${me.manager.with} visinu provizije i način prijema ${me.request.of}.`,
+    ),
+    "partners.order": tr(
+      `Получите ${ru.request.object}`,
+      `Receive a ${en.request.one}`,
+      `Primite ${me.request.one}`,
+    ),
+    "partners.order.text": tr(
+      `До начала работы уточните с ${ru.customer.with} объём задачи, стоимость и сроки.`,
+      `Confirm the scope, price and timeline with the ${en.customer.one} before you start.`,
+      `Prije početka rada dogovorite sa ${me.customer.with} obim posla, cijenu i rok.`,
+    ),
+    "partners.about": tr(
+      `${brand} для ${ru.provider.for}`,
+      `${brand} for ${en.provider.many}`,
+      `${brand} za ${me.provider.audience}`,
+    ),
+    "partners.intro": tr(
+      `С сервисом могут работать самостоятельные специалисты и ${ru.company}. Вы выбираете, за какие задачи готовы взяться, а мы помогаем найти ${ru.customer.for}.`,
+      `Independent professionals and ${en.companies} can use ${brand}. You choose the jobs you want to take on, and we help you find ${en.customer.many}.`,
+      `${brand} je namijenjen samostalnim stručnjacima i firmama. Vi birate koje poslove želite da prihvatite, a mi vam pomažemo da pronađete ${me.customer.audience}.`,
+    ),
+    "partners.match": tr(`Подбор ${ru.request.ofMany}`, "Job matching", "Odabir poslova"),
+    "partners.match.text": tr(
+      `${cap(ru.manager.one)} учитывает вашу специализацию, место работы и занятость.`,
+      `Your ${en.manager} considers your expertise, location and availability.`,
+      `${cap(me.manager.one)} uzima u obzir vašu specijalnost, lokaciju i raspoloživost.`,
+    ),
+    "partners.area": tr("География работы", "Service area", "Područje rada"),
+    "partners.area.text": tr(
+      "Вы можете работать в одном городе или выезжать в соседние. Укажите, куда готовы приехать.",
+      "You can work locally or travel to nearby towns. Let us know how far you’re willing to go.",
+      "Možete raditi u jednom gradu ili odlaziti u okolna mjesta. Navedite gdje možete da dođete.",
+    ),
+    "partners.fee": tr("Комиссия сервиса", "Service commission", "Provizija servisa"),
+    "partners.fee.text": tr(
+      `Комиссию платит ${ru.provider.one}. Размер и срок оплаты согласуем до начала сотрудничества.`,
+      `The ${en.provider.one} pays the commission. We agree on the amount and due date before we start working together.`,
+      `Proviziju plaća ${me.provider.one}. Iznos i rok plaćanja dogovaramo prije početka saradnje.`,
+    ),
+    "join.intro": tr(
+      `Зарегистрируйтесь и заполните ${ru.profile}. После проверки вы сможете видеть и принимать ${ru.request.many}.`,
+      `Register and complete your ${en.profile}. Once it’s verified, you can view and accept ${en.request.many}.`,
+      `Registrujte se i popunite ${me.profile}. Nakon provjere moći ćete da pregledate i prihvatate ${me.request.objects}.`,
+    ),
+    "faq.partners.requests": tr(
+      `Какие ${ru.request.many} я буду получать?`,
+      `What ${en.request.many} will I receive?`,
+      `Koje ću ${me.request.objects} dobijati?`,
+    ),
+    "faq.partners.requests.answer": tr(
+      `Мы предлагаем задачи по вашему направлению в выбранных городах. Например, если вы занимаетесь ремонтом мебели, ${ru.manager.one} может предложить вам восстановить стол или заменить петли шкафа.`,
+      `We match jobs to your services and the cities you cover. For example, if you repair furniture, your ${en.manager} might suggest restoring a table or replacing cabinet hinges.`,
+      `Predlažemo poslove iz vaše oblasti u odabranim gradovima. Ako popravljate namještaj, ${me.manager.one} vam može predložiti restauraciju stola ili zamjenu šarki na ormaru.`,
+    ),
+    "faq.partners.fee": tr(
+      "Сколько составляет комиссия?",
+      "How much is the commission?",
+      "Kolika je provizija?",
+    ),
+    "faq.partners.fee.answer": tr(
+      `Точную сумму и порядок оплаты вы обсудите с ${ru.manager.with} до получения первой ${ru.request.of}.`,
+      `You’ll agree on the amount and payment terms with your ${en.manager} before you receive your first ${en.request.one}.`,
+      `Tačan iznos i način plaćanja dogovorićete sa ${me.manager.with} prije nego što primite prvi ${me.request.one}.`,
+    ),
+    "faq.partners.cities": tr(
+      "Можно ли работать в нескольких городах?",
+      "Can I work in several cities?",
+      "Mogu li raditi u više gradova?",
+    ),
+    "faq.partners.cities.answer": tr(
+      `Да. Перечислите города в описании ${ru.profileOf} и уточните условия выезда, например, оплачивается ли дорога отдельно.`,
+      `Yes. List each city in your ${en.profile} and mention any travel conditions, such as a separate travel fee.`,
+      `Da. U opisu ${me.profileOf} navedite gradove i uslove dolaska, na primjer da li posebno naplaćujete putne troškove.`,
     ),
     "steps.describe": tr("Опишите задачу", "Describe the job", "Opišite zadatak"),
     "steps.describeText": tr(

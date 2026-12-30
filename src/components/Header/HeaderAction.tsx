@@ -17,7 +17,7 @@ export function HeaderAction({ classNames }: HeaderActionProps) {
   const { id } = usePageContext();
   const locale = useSiteLocale();
   const selectAction = useCallback((session: Session) => primaryAction(id, session), [id]);
-  const state = useSessionSelection(selectAction, id === "forProviders" || id === "provider");
+  const state = useSessionSelection(selectAction, id === "provider");
   const action = state.status === "ready" ? state.value : primaryAction(id);
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
@@ -47,7 +47,7 @@ export function HeaderAction({ classNames }: HeaderActionProps) {
       </div>
     );
   }
-  if (action.kind === "request.submit" && "target" in action) {
+  if ("target" in action) {
     const to = action.target === "accountRequest" ? href(action.target, locale) : action.target;
     return (
       <Link to={to} className={s.primary} classNames={buttonStyles.primary}>

@@ -1,5 +1,5 @@
 import type { services } from "@/shared/config/services";
-import type { requestAnchor } from "@/shared/navigation/anchors";
+import type { joinAnchor, requestAnchor } from "@/shared/navigation/anchors";
 import type { Session } from "@/entities/session";
 import type { StatusTone } from "@/shared/ui";
 
@@ -13,6 +13,6 @@ export type ProfileActions = Record<Session["providerStatus"], ProfileAction | n
 export type PrimaryAction =
   | { kind: "request.submit"; target: typeof requestAnchor | "accountRequest" }
   | { kind: "request.submit"; category: (typeof services)[number]["category"] }
-  | { kind: "provider.become"; target: "signin" | "profile" }
+  | { kind: "provider.become"; target: typeof joinAnchor }
   | ProfileAction
   | null;

@@ -6,7 +6,7 @@ import { Accordion } from "@/shared/ui";
 import type { QuestionsProps } from "./types";
 import styles from "./Questions.module.scss";
 
-const topics = [
+const customerTopics = [
   "cost",
   "rematch",
   "payment",
@@ -17,7 +17,7 @@ const topics = [
   "cancel",
 ] as const;
 
-export function Questions({ id, items, classNames }: QuestionsProps) {
+export function Questions({ id, items, topics = customerTopics, classNames }: QuestionsProps) {
   const { t } = useTranslation("terms");
   const titleId = useId();
   const s = useStyleMap(styles, classNames);

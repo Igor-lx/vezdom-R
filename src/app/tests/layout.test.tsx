@@ -153,7 +153,7 @@ it("switches audiences without rendering the header, footer or account again", a
       heading === "Исполнителям" ? "/montenegro/ru/provider/safety" : "/montenegro/ru/safety",
     );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      heading === "Заказчикам" ? "Найдём специалиста" : heading,
+      heading === "Заказчикам" ? "Найдём специалиста" : "Предложите свои услуги",
     );
     expect(document.activeElement).toBe(trigger);
     for (const component of unchanged) expect(component).not.toHaveBeenCalled();

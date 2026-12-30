@@ -54,7 +54,10 @@ it("chooses page anchors independently of the inherited section", () => {
     "#about",
     "#questions",
   ]);
-  expect(pageAnchors("forProviders").map(({ to }) => to)).toEqual(["#how"]);
+  expect(pageAnchors("forProviders").map(({ to }) => to)).toEqual(["#how", "#about", "#questions"]);
+  expect(isPageAnchor("forProviders", "#join")).toBe(true);
+  expect(isPageAnchor("forCustomers", "#join")).toBe(false);
+  expect(isPageAnchor("forProviders", "#services")).toBe(false);
   expect(isPageAnchor("forCustomers", "#request")).toBe(true);
   expect(isPageAnchor("account", "#request")).toBe(false);
   expect(isPageAnchor("forProviders", "#request")).toBe(false);
@@ -86,12 +89,10 @@ it.each(profiles)("computes the primary action for %s without changing the showc
     kind: "request.submit",
     target: "#request",
   });
-  const target = profile === "customer" ? "profile" : "signin";
-  expect(primaryAction(page("/partners").id, session)).toEqual(
-    ["incomplete", "pending", "provider", "suspended"].includes(profile)
-      ? null
-      : { kind: "provider.become", target },
-  );
+  expect(primaryAction(page("/partners").id, session)).toEqual({
+    kind: "provider.become",
+    target: "#join",
+  });
 });
 
 it.each([
@@ -126,8 +127,8 @@ it("keeps the profile action hidden without a submitted profile or outside its c
   expect(primaryAction(null)).toBeNull();
 });
 
-it("does not offer registration before session resolution or an action for a missing service", () => {
-  expect(primaryAction("forProviders")).toBeNull();
+it("offers the showcase anchor before session resolution and no action for a missing service", () => {
+  expect(primaryAction("forProviders")).toEqual({ kind: "provider.become", target: "#join" });
   const known = page("/services/home-repair");
   expect(primaryAction(known.id, undefined, known.service)).toEqual({
     kind: "request.submit",

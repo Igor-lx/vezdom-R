@@ -9,7 +9,7 @@ import { ServiceHero } from "@/components/ServiceHero/ServiceHero";
 import { showcaseSections } from "@/shared/config/routes";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import type { ForCustomersPageProps } from "./types";
-import styles from "./ForCustomersPage.module.scss";
+import styles from "../showcase/Showcase.module.scss";
 
 export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
   const { t } = useTranslation();

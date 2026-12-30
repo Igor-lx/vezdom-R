@@ -1,0 +1,38 @@
+@layer vezdom.site {
+  .root {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    overflow-wrap: anywhere;
+  }
+  .intro {
+    flex: 1 1 28rem;
+  }
+  .title {
+    font-size: var(--section-title-size);
+    text-wrap: balance;
+  }
+  .description {
+    margin-top: var(--space-4);
+    max-inline-size: 56ch;
+    color: var(--muted);
+    font-size: clamp(var(--text-size), 1.4vw, 1.125rem);
+    text-wrap: pretty;
+  }
+  .action {
+    max-width: 100%;
+  }
+  // Show the intended primary action while registration is still a preview.
+  .action:disabled {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+  @media (max-width: 46rem) {
+    .action {
+      width: 100%;
+    }
+  }
+}

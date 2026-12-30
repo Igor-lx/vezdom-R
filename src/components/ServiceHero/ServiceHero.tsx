@@ -1,29 +1,39 @@
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
-import type { ServiceHeroProps } from "./types";
+import type { HeroContent, ServiceHeroProps } from "./types";
 import styles from "./ServiceHero.module.scss";
 import photo from "./hero.webp";
 import smallPhoto from "./hero-sm.webp";
 
-const sources = `${smallPhoto} 600w, ${photo} 1120w`;
+const customerHero: HeroContent = {
+  title: "hero.title",
+  lead: "hero.lead",
+  photo,
+  smallPhoto,
+  alt: "hero.photo",
+};
 
-export function ServiceHero({ headingAs: Heading = "h2", classNames }: ServiceHeroProps) {
+export function ServiceHero({
+  headingAs: Heading = "h2",
+  content = customerHero,
+  classNames,
+}: ServiceHeroProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
   return (
     <section className={s.root}>
       <div className={s.copy}>
-        <Heading className={s.title}>{t("hero.title")}</Heading>
-        <p className={s.lead}>{t("hero.lead")}</p>
+        <Heading className={s.title}>{t(content.title)}</Heading>
+        <p className={s.lead}>{t(content.lead)}</p>
       </div>
       <img
         className={s.image}
-        src={photo}
-        srcSet={sources}
+        src={content.photo}
+        srcSet={`${content.smallPhoto} 600w, ${content.photo} 1120w`}
         sizes="(max-width: 46rem) 92vw, (max-width: 82rem) 46vw, 600px"
         width={1120}
         height={840}
-        alt={t("hero.photo")}
+        alt={t(content.alt)}
         fetchPriority={Heading === "h1" ? "high" : "auto"}
       />
     </section>

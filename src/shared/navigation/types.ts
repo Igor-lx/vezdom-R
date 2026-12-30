@@ -14,7 +14,7 @@ export type Section = keyof typeof sectionHomes;
 export type SectionHandle = { section: Section };
 export type SectionMatch = Pick<UIMatch, "handle">;
 
-type PageAnchor = { to: `#${string}`; label: TermKey; disabled?: boolean };
+type PageAnchor = { to: `#${string}`; label: TermKey };
 export type AnchorsByPage = Partial<Record<PageId, readonly PageAnchor[]>>;
 
 export type PageAccess = "public" | "account" | "provider" | "company" | "manager";

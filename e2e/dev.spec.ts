@@ -470,7 +470,7 @@ test("an incomplete provider gets the form via links and the showcase for a stal
   await expect(providerLink).toHaveAttribute("href", "/montenegro/ru/provider/profile");
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/partners");
-  await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
   await expect(
     page.getByRole("banner").getByRole("link", { name: "Редактировать профиль" }),
   ).toHaveCount(0);
@@ -494,7 +494,7 @@ test("a previously opened cabinet recovers on reload, but a fresh direct URL sta
   await expect(page.locator("main > h1")).toHaveText("Кабинет исполнителя");
   await page.reload();
   await expect(page).toHaveURL("/serbia/ru/partners");
-  await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
   await expect(page.getByRole("main")).not.toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.locator("header :focus-visible")).toHaveCount(1);
@@ -526,7 +526,7 @@ test("switching Telegram users in the provider cabinet keeps the current section
   await expect(page).toHaveURL("/serbia/en/partners");
   await page.goBack();
   await expect(page).toHaveURL("/serbia/ru/partners");
-  await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
   await clickButton(page, "Сменить аккаунт · Darth Vaider");
   await clickButton(page, "Luke Skywalker");
   await footer.getByRole("link", { name: "Кабинет исполнителя" }).click();
@@ -549,7 +549,7 @@ test("switching accounts while editing recovers a closed cabinet from history", 
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
   await clickButton(page, "Выйти");
   await expect(page).toHaveURL("/montenegro/ru/partners");
-  await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
 });
 
 test("a returning provider keeps the existing profile and source URL on registration", async ({
@@ -839,7 +839,7 @@ test("mobile audience switch keeps the active account and fits next to a long na
   for (const label of ["Исполнителям", "Заказчикам"]) {
     await chooseSection(page, label);
     await expect(page.locator("main h1")).toHaveText(
-      label === "Заказчикам" ? "Найдём специалиста" : label,
+      label === "Заказчикам" ? "Найдём специалиста" : "Предложите свои услуги",
     );
     await expect(account).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -945,7 +945,7 @@ test("provider status changes the action preview and logout closes the protected
   await expect(page.getByRole("banner").getByText("Иван Петров")).toBeVisible();
   await page.getByRole("link", { name: "Страницы", exact: true }).click();
   await expect(providers).toBeVisible();
-  await expect(providers).not.toContainText("Стать исполнителем");
+  await expect(providers).toContainText("Стать исполнителем");
   await page
     .getByRole("link", { name: "Кабинет исполнителя · /montenegro/ru/provider", exact: true })
     .click();
@@ -954,7 +954,7 @@ test("provider status changes the action preview and logout closes the protected
   await clickButton(page, "Выйти");
   await expect(page.getByRole("button", { name: "Войти" })).toBeVisible();
   await expect(page).toHaveURL("/montenegro/ru/partners");
-  await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
   await expect(page.getByRole("link", { name: "Главная", exact: true })).toHaveAttribute(
     "href",
     "/montenegro/ru/partners",
@@ -1080,7 +1080,7 @@ test("language changes keep an authorized page mounted and logout clears both lo
   await expect(page).toHaveURL("/montenegro/en/partners");
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/partners");
-  await expect(page.locator("main h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
   await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
 });
 
@@ -1116,7 +1116,7 @@ for (const [profile, name, path, logout, home] of [
       await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
       await expect(page).toHaveURL(home);
       await expect(page.locator("main h1")).toHaveText(
-        home.endsWith("/partners") ? "Исполнителям" : "Найдём специалиста",
+        home.endsWith("/partners") ? "Предложите свои услуги" : "Найдём специалиста",
       );
       await page.goBack();
       await expect(page).toHaveURL("/montenegro/ru/dev");
@@ -1229,7 +1229,7 @@ test("changing country during logout lands on the new market's showcase", async 
   await expect(header.getByRole("button", { name: "Войти", exact: true })).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("releaseLogout")));
   await expect(page).toHaveURL("/serbia/ru/partners");
-  await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
   expect((await page.reload())?.status()).toBe(200);
 });
 
@@ -1244,10 +1244,10 @@ test("a session refresh that observes logout first replaces the open profile wit
   await page.evaluate(() => window.dispatchEvent(new Event("releaseLogout")));
   await expect(page).toHaveURL("/montenegro/ru/partners");
   expect((await page.reload())?.status()).toBe(200);
-  await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/partners");
-  await expect(page.locator("main > h1")).toHaveText("Исполнителям");
+  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
 });
 
 test("a delayed logout cannot end a newer session", async ({ page }) => {
@@ -1317,7 +1317,7 @@ test("keyboard language switch keeps the trigger focused and the development lin
   for (const node of original) expect(await node.evaluate((link) => link.isConnected)).toBe(true);
 });
 
-test("the provider showcase updates the primary action after switching Telegram accounts", async ({
+test("the provider showcase keeps its primary anchor after switching Telegram accounts", async ({
   page,
 }) => {
   await page.goto("/montenegro/ru");
@@ -1325,15 +1325,15 @@ test("the provider showcase updates the primary action after switching Telegram 
   await header.getByRole("button", { name: "Войти", exact: true }).click();
   await clickButton(page, "Продолжить с Telegram");
   await chooseSection(page, "Исполнителям");
-  const become = header.getByRole("button", { name: "Стать исполнителем" });
-  await expect(become).toBeDisabled();
-  const anchor = header.getByRole("navigation").getByRole("link");
+  const become = header.getByRole("link", { name: "Стать исполнителем" });
+  await expect(become).toHaveAttribute("href", "#join");
+  const anchor = header.getByRole("navigation").getByRole("link").first();
   await page.evaluate(() => document.fonts.ready);
   const before = await anchor.boundingBox();
   await clickButton(page, "Сменить аккаунт · Darth Vaider");
   await clickButton(page, "Luke Skywalker");
   await expect(header.getByText("Luke Skywalker")).toBeVisible();
-  await expect(become).toHaveCount(0);
+  await expect(become).toHaveAttribute("href", "#join");
   expect(await anchor.boundingBox()).toEqual(before);
   await expect(page).toHaveURL("/montenegro/ru/partners");
   await chooseSection(page, "Заказчикам");

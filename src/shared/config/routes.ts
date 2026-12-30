@@ -12,6 +12,7 @@ export const showcaseSections = {
   services: "services",
   about: "about",
   request: "request",
+  join: "join",
   questions: "questions",
 } as const;
 

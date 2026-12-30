@@ -16,6 +16,7 @@
     min-block-size: var(--anchor-space, auto);
   }
   .sections .roadmap,
+  .sections .join,
   .sections .about,
   .sections .questions {
     // Внешний край — по ширине макета, содержимое — по сетке страницы.
@@ -26,7 +27,12 @@
     background-color: var(--wash);
   }
   .sections .about,
+  .sections .join,
   .sections .questions {
     padding-block: clamp(var(--space-6), 5vw, var(--space-8));
+  }
+  .sections .plainQuestions {
+    background: transparent;
+    padding: var(--space-4) 0 0;
   }
 }
