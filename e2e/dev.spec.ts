@@ -1,5 +1,4 @@
 import { test, expect, type Page } from "@playwright/test";
-import { officeEmailLink } from "../src/shared/config/office";
 import { SESSION_NAME_LIMIT, SHOW_RIGHT_HOME_SEPARATOR } from "../src/shared/config/tuning/layout";
 import { chooseSection, sectionMenu } from "./section";
 
@@ -296,7 +295,7 @@ test("the session controls keep their position and typography across page layout
   await header.getByRole("link", { name: "Редактировать профиль" }).click();
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
   expect(await capture()).toEqual(home);
-  for (const path of ["partners", "privacy"]) {
+  for (const path of ["partners", "provider/privacy"]) {
     await footer.locator(`a[href="/montenegro/ru/${path}"]`).click();
     await expect(page).toHaveURL("/montenegro/ru/" + path);
     expect(await capture(), path).toEqual(home);
@@ -315,9 +314,24 @@ test("the profile indicator follows the active Telegram account and locale at co
   const light = status.locator('[aria-hidden="true"]');
   const edit = header.getByRole("link", { name: "Редактировать профиль" });
   const contactLabel = "Связаться с поддержкой";
-  const contact = header.getByRole("button", { name: contactLabel });
+  const contact = header.getByRole("link", { name: contactLabel });
   const trigger = status.getByRole("button");
-  const dialog = page.getByRole("dialog", { name: contactLabel });
+  const supportPath = "/montenegro/ru/provider/support";
+  const checkSupportAndReturn = async () => {
+    await expect(page).toHaveURL(supportPath);
+    await expect(page.getByRole("main").locator("h1")).toHaveText(contactLabel);
+    await expect(sectionMenu(page)).toHaveText("Исполнителям");
+    await expect(header.getByRole("link", { name: "На главную" })).toHaveAttribute(
+      "href",
+      "/montenegro/ru/partners",
+    );
+    await expect(page.locator("main nav a")).toHaveAttribute("href", "/montenegro/ru/partners");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL("/montenegro/ru/provider");
+    await expect(trigger).toBeVisible();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+  };
   const checkHelp = async (label: string) => {
     await expect(trigger).toHaveAccessibleName(label);
     await trigger.focus();
@@ -326,12 +340,12 @@ test("the profile indicator follows the active Telegram account and locale at co
     await expect(help.locator("dt")).toHaveText(["Подтверждён", "На проверке", "Приостановлен"]);
     await expect(help.locator("dd")).toHaveCount(3);
     expect(await help.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-    await help.getByRole("button", { name: contactLabel }).click();
-    await expect(help).toHaveCount(0);
-    await expect(page.locator("dialog[open]")).toHaveCount(1);
-    await expect(dialog.getByRole("link")).toHaveAttribute("href", officeEmailLink);
+    await expect(help.getByRole("link", { name: contactLabel })).toHaveAttribute(
+      "href",
+      supportPath,
+    );
     await page.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
+    await expect(help).toHaveCount(0);
     await expect(trigger).toBeFocused();
   };
   const checkAlignment = async () => {
@@ -386,12 +400,11 @@ test("the profile indicator follows the active Telegram account and locale at co
   await expect(trigger).toHaveCSS("text-decoration-line", "underline");
   await expect(trigger).toHaveCSS("text-decoration-style", "solid");
   await checkHelp("Приостановлен");
+  await trigger.click();
+  await page.getByRole("dialog").getByRole("link", { name: contactLabel }).press("Enter");
+  await checkSupportAndReturn();
   await contact.click();
-  await expect(dialog.getByRole("heading")).toHaveText(contactLabel);
-  await expect(dialog.getByRole("link")).toHaveAttribute("href", officeEmailLink);
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-  await expect(contact).toBeFocused();
+  await checkSupportAndReturn();
   for (const width of [690, 625, 600, 530, 465, 390, 320]) {
     await page.setViewportSize({ width, height: 780 });
     await checkAlignment();
@@ -402,9 +415,7 @@ test("the profile indicator follows the active Telegram account and locale at co
   await expect(contact.getByText(contactLabel)).toBeHidden();
   await checkHelp("Приостановлен");
   await contact.click();
-  await dialog.getByRole("button", { name: "Закрыть" }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(page).toHaveURL("/montenegro/ru/provider");
+  await checkSupportAndReturn();
   const compact = await checkAlignment();
   await header.getByRole("button", { name: /Сменить аккаунт/ }).click();
   await clickButton(page, "Иван Петров");

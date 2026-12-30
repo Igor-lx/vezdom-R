@@ -1,5 +1,6 @@
 import type { OpenChangeHandler } from "./types";
 import { useEffect, useRef, useState, type HTMLAttributes } from "react";
+import { focusWithoutScroll } from "@/shared/focus";
 
 export function useDropdown(disabled: boolean, onOpenChange?: OpenChangeHandler) {
   const [open, setOpen] = useState(false);
@@ -26,6 +27,11 @@ export function useDropdown(disabled: boolean, onOpenChange?: OpenChangeHandler)
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
+  function close() {
+    if (root.current?.contains(document.activeElement)) focusWithoutScroll(trigger.current);
+    setOpen(false);
+  }
+
   const events: HTMLAttributes<HTMLDivElement> = {
     onBlur(event) {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -34,8 +40,7 @@ export function useDropdown(disabled: boolean, onOpenChange?: OpenChangeHandler)
       if (open && event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        setOpen(false);
-        trigger.current?.focus();
+        close();
       }
     },
   };
@@ -45,10 +50,6 @@ export function useDropdown(disabled: boolean, onOpenChange?: OpenChangeHandler)
     events,
     open,
     toggle: () => setOpen((previous) => !previous),
-    close: () => {
-      if (root.current?.contains(document.activeElement))
-        trigger.current?.focus({ preventScroll: true });
-      setOpen(false);
-    },
+    close,
   };
 }

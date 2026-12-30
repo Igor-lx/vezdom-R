@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { PageProps } from "@/pages/types";
-import { sectionHomes } from "@/shared/navigation/sections";
+import { sectionHomes, sectionPages } from "@/shared/navigation/sections";
 import { Navigate, useLocation, type RouteObject } from "react-router-dom";
 import type { Section, SectionHandle } from "@/shared/navigation/types";
 import { AppError } from "../AppError";
@@ -12,6 +12,7 @@ import { ForProvidersPage } from "@/pages/ForProvidersPage/ForProvidersPage";
 import { PrivacyPage } from "@/pages/PrivacyPage/PrivacyPage";
 import { TermsPage } from "@/pages/TermsPage/TermsPage";
 import { SafetyPage } from "@/pages/SafetyPage/SafetyPage";
+import { SupportPage } from "@/pages/SupportPage/SupportPage";
 import { AboutCompanyPage } from "@/pages/AboutCompanyPage/AboutCompanyPage";
 import { SignInPage } from "@/pages/SignInPage/SignInPage";
 import { AccountPage } from "@/pages/AccountPage/AccountPage";
@@ -40,12 +41,13 @@ function pageRoute(id: PageId, Component: ComponentType<PageProps>): RouteObject
   return { id, path: pages[id], Component };
 }
 
-// Keep each showcase and its optional sample under the same section handle.
+// The section handle also applies to shared pages mounted in each branch.
 function sectionRoutes(
   section: Section,
   Showcase: ComponentType<PageProps>,
   children: RouteObject[],
 ): RouteObject {
+  const shared = sectionPages[section];
   return {
     handle: { section } satisfies SectionHandle,
     children: [
@@ -56,6 +58,11 @@ function sectionRoutes(
           ...(__DEV_TOOLS__ ? [createExampleRoute()] : []),
         ],
       },
+      pageRoute(shared.aboutCompany, AboutCompanyPage),
+      pageRoute(shared.termsOfUse, TermsPage),
+      pageRoute(shared.privacy, PrivacyPage),
+      pageRoute(shared.safety, SafetyPage),
+      pageRoute(shared.support, SupportPage),
       ...children,
     ],
   };
@@ -82,10 +89,6 @@ export const appRoutes: RouteObject[] = [
             pageRoute("profile", ProviderProfilePage),
             pageRoute("company", RentalCompanyPage),
           ]),
-          pageRoute("privacy", PrivacyPage),
-          pageRoute("termsOfUse", TermsPage),
-          pageRoute("safety", SafetyPage),
-          pageRoute("aboutCompany", AboutCompanyPage),
           pageRoute("signin", SignInPage),
           pageRoute("manager", ManagerPage),
           pageRoute("office", OfficePage),

@@ -69,6 +69,8 @@ it("shares support actions and profile labels across pages and demo scenarios", 
     const { terms } = resourcesFor(lang, source);
     const { profiles } = devResourcesFor(lang, development);
     expect(terms["support.contact"]).not.toBe(resourcesFor(lang).terms["support.contact"]);
+    expect(source.translation.support[lang]).toBe(terms["support.contact"]);
+    expect(source.translation.providerSupport[lang]).toBe(terms["support.contact"]);
     expect(terms["faq.cancel.answer"]).toContain(terms["support.contact"]);
     expect(terms["profile.help"].toLowerCase()).toContain(
       lang === "en" ? source.forms.en.support : source.forms[lang].support.one,

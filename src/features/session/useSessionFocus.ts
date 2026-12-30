@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { focusWithoutScroll } from "@/shared/focus";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 
 // A disabled button loses focus, and email sign-in replaces registration with static text.
@@ -9,7 +10,7 @@ export function useSessionFocus(waiting: boolean) {
   useIsomorphicLayoutEffect(() => {
     if (waiting || !requested.current) return;
     requested.current = false;
-    if (document.activeElement === document.body) actionRef.current?.focus({ preventScroll: true });
+    if (document.activeElement === document.body) focusWithoutScroll(actionRef.current);
   });
   const requestFocus = useCallback(() => {
     requested.current = true;

@@ -1,9 +1,29 @@
 import type { SectionHandle, SectionHomes, SectionMatch } from "./types";
 
+export const defaultSection = "customers";
+
 export const sectionHomes = {
   customers: "forCustomers",
   providers: "forProviders",
 } as const satisfies SectionHomes;
+
+// Route registration and links use the same section-specific destinations.
+export const sectionPages = {
+  customers: {
+    aboutCompany: "aboutCompany",
+    termsOfUse: "termsOfUse",
+    privacy: "privacy",
+    safety: "safety",
+    support: "support",
+  },
+  providers: {
+    aboutCompany: "providerAboutCompany",
+    termsOfUse: "providerTermsOfUse",
+    privacy: "providerPrivacy",
+    safety: "providerSafety",
+    support: "providerSupport",
+  },
+} as const;
 
 function hasSection(handle: unknown): handle is SectionHandle {
   return (

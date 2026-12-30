@@ -7,7 +7,7 @@ import type { ContactListProps } from "@/components/ContactList/types";
 export type FooterLanguagesProps = LanguageProps &
   StyleProps<"languages" | "wide" | "title" | "item" | "toggle" | "links" | "check">;
 export type FooterProps = Omit<ContactListProps, "showSocial"> &
-  CabinetLinksProps &
+  FooterLinksProps &
   FooterLanguagesProps & { children?: ReactNode; homeLinkRef?: HomeLinkRef } & StyleProps<
     | "footer"
     | "inner"
@@ -21,4 +21,4 @@ export type FooterProps = Omit<ContactListProps, "showSocial"> &
     | "brand"
     | "copyright"
   >;
-export type CabinetLinksProps = StyleProps<"item">;
+export type FooterLinksProps = StyleProps<"item">;

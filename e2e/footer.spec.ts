@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { glossary } from "../src/shared/i18n/glossary";
 import { office, officeEmailLink } from "../src/shared/config/office";
 import { termsUpdatedOn } from "../src/pages/TermsPage/config";
+import { sectionMenu } from "./section";
 
 test("the navigation column grows with available cabinets and the footer stays bottom-aligned", async ({
   page,
@@ -88,74 +89,91 @@ for (const [country, lang, width] of [
   ["serbia", "en", 768],
   ["montenegro", "me", 1280],
 ] as const) {
-  test(`information pages keep the locale, content and contact links in ${lang}`, async ({
-    page,
-  }) => {
-    const root = `/${country}/${lang}`;
-    const main = page.getByRole("main");
-    const footer = page.getByRole("contentinfo");
-    const info = footer.getByRole("navigation", {
-      name: glossary.translation.footerInformation[lang],
-    });
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto(root + "/partners");
-    for (const [id, path] of [
-      ["termsOfUse", "terms"],
-      ["safety", "safety"],
-      ["aboutCompany", "about"],
-    ] as const) {
-      const title = glossary.terms[id][lang];
-      const link = info.getByRole("link", { name: title, exact: true });
-      await link.click();
-      await expect(page).toHaveURL(root + "/" + path);
-      await expect(link).toHaveAttribute("aria-current", "page");
-      await expect(main.locator("h1")).toHaveText(title);
-      await expect(main.locator('nav [aria-current="page"]')).toHaveText(title);
-      await expect(main.locator("nav a")).toHaveAttribute("href", root);
-      await expect(page).toHaveTitle(title + " · VEZDOM");
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-        ),
-      ).toBe(true);
-      if (id === "termsOfUse") {
-        await expect(main.locator("h2")).toHaveCount(4);
-        await expect(main.locator("time")).toHaveAttribute("datetime", termsUpdatedOn);
-        await main.locator("article a").click();
-        await expect(page).toHaveURL(root + "/privacy");
-        await expect(main.locator("h1")).toHaveText(glossary.terms["privacy.title"][lang]);
-        await expect(info.locator('a[aria-current="page"]')).toHaveText(
-          glossary.terms.privacy[lang],
-        );
-      } else if (id === "safety") {
-        await expect(main.locator("article li")).toHaveCount(6);
-        const name = glossary.terms["support.contact"][lang];
-        const contact = main.getByRole("button", { name });
-        await contact.click();
-        const dialog = page.getByRole("dialog", { name });
-        await expect(dialog.getByRole("link", { name: office.email })).toHaveAttribute(
-          "href",
-          officeEmailLink,
-        );
-        await page.keyboard.press("Escape");
-        await expect(dialog).toHaveCount(0);
-        await expect(contact).toBeFocused();
-        await expect(page).toHaveURL(root + "/safety");
-      } else {
-        await page.reload();
-        await expect(main.locator("strong")).toHaveText(glossary.terms["company.intro"][lang]);
-        await expect(main.locator("address")).toContainText(office.address);
-        await expect(main.getByRole("link", { name: office.email })).toHaveAttribute(
-          "href",
-          officeEmailLink,
-        );
-        await expect(main.getByRole("link", { name: office.phone })).toHaveAttribute(
-          "href",
-          "tel:" + office.phone.replaceAll(" ", ""),
-        );
+  for (const section of ["forCustomers", "forProviders"] as const) {
+    test(`information pages keep the ${section} section, locale and contact links in ${lang}`, async ({
+      page,
+    }) => {
+      const locale = `/${country}/${lang}`;
+      const root = section === "forProviders" ? locale + "/provider" : locale;
+      const home = section === "forProviders" ? locale + "/partners" : locale;
+      const homeLink = page
+        .getByRole("banner")
+        .getByRole("link", { name: glossary.translation.backHome[lang] });
+      const main = page.getByRole("main");
+      const footer = page.getByRole("contentinfo");
+      const info = footer.getByRole("navigation", {
+        name: glossary.translation.footerInformation[lang],
+      });
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(home);
+      for (const [id, path] of [
+        ["termsOfUse", "terms"],
+        ["privacy", "privacy"],
+        ["safety", "safety"],
+        ["aboutCompany", "about"],
+      ] as const) {
+        const title = glossary.terms[id === "privacy" ? "privacy.title" : id][lang];
+        const link = info.getByRole("link", { name: glossary.terms[id][lang], exact: true });
+        await expect(link).toHaveAttribute("href", root + "/" + path);
+        await link.click();
+        await expect(page).toHaveURL(root + "/" + path);
+        await expect(link).toHaveAttribute("aria-current", "page");
+        await expect(main.locator("h1")).toHaveText(title);
+        await expect(main.locator('nav [aria-current="page"]')).toHaveText(title);
+        await expect(sectionMenu(page, lang)).toHaveText(glossary.translation[section][lang]);
+        await expect(main.locator("nav a")).toHaveAttribute("href", home);
+        await expect(homeLink).toHaveAttribute("href", home);
+        await expect(page).toHaveTitle(title + " · VEZDOM");
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+        ).toBe(true);
+        if (id === "termsOfUse") {
+          await expect(main.locator("h2")).toHaveCount(4);
+          await expect(main.locator("time")).toHaveAttribute("datetime", termsUpdatedOn);
+          await main.locator("article a").click();
+          await expect(page).toHaveURL(root + "/privacy");
+          await expect(main.locator("h1")).toHaveText(glossary.terms["privacy.title"][lang]);
+          await expect(info.locator('a[aria-current="page"]')).toHaveText(
+            glossary.terms.privacy[lang],
+          );
+          await page.goBack();
+          await expect(page).toHaveURL(root + "/terms");
+        } else if (id === "safety") {
+          await expect(main.locator("article li")).toHaveCount(6);
+          const name = glossary.terms["support.contact"][lang];
+          const contact = main.getByRole("link", { name });
+          await expect(contact).toHaveAttribute("href", root + "/support");
+          await contact.click();
+          await expect(page).toHaveURL(root + "/support");
+          await expect(page.getByRole("dialog")).toHaveCount(0);
+          await expect(main.locator("h1")).toHaveText(name);
+          await page.reload();
+          await expect(page).toHaveTitle(name + " · VEZDOM");
+          await expect(main.locator('nav [aria-current="page"]')).toHaveText(name);
+          await expect(main.locator("nav a")).toHaveAttribute("href", home);
+          await page.goBack();
+          await expect(page).toHaveURL(root + "/safety");
+          await homeLink.click();
+          await expect(page).toHaveURL(home);
+        } else if (id === "aboutCompany") {
+          await page.reload();
+          await expect(main.locator("nav a")).toHaveAttribute("href", home);
+          await expect(main.locator("strong")).toHaveText(glossary.terms["company.intro"][lang]);
+          await expect(main.locator("address")).toContainText(office.address);
+          await expect(main.getByRole("link", { name: office.email })).toHaveAttribute(
+            "href",
+            officeEmailLink,
+          );
+          await expect(main.getByRole("link", { name: office.phone })).toHaveAttribute(
+            "href",
+            "tel:" + office.phone.replaceAll(" ", ""),
+          );
+        }
       }
-    }
-  });
+    });
+  }
 }
 
 test("the address stays on one desktop line and aligns with the last contact row when wrapping", async ({

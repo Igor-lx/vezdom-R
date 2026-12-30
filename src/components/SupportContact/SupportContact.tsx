@@ -1,53 +1,30 @@
 import { Mail } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { office, officeEmailLink } from "@/shared/config/office";
+import { href } from "@/shared/config/routes";
+import { useSectionPages } from "@/shared/navigation/useSectionPages";
+import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
-import { Button, Dialog, Link } from "@/shared/ui";
-import type { SupportButtonProps, SupportContactProps, SupportDialogProps } from "./types";
+import { buttonStyles, Link } from "@/shared/ui";
+import type { SupportContactProps } from "./types";
 import styles from "./SupportContact.module.scss";
 
-export function SupportButton({ variant = "primary", onClick, classNames }: SupportButtonProps) {
+export function SupportContact({ variant = "primary", classNames }: SupportContactProps) {
   const { t } = useTranslation("terms");
+  const locale = useSiteLocale();
+  const pages = useSectionPages();
   const s = useStyleMap(styles, classNames);
   const label = t("support.contact");
   return (
-    <Button
-      variant={variant}
+    <Link
+      to={href(pages.support, locale)}
+      classNames={buttonStyles[variant]}
       className={s.support}
       data-action="support"
-      icon={<Mail />}
       aria-label={label}
-      aria-haspopup="dialog"
       title={variant === "text" ? label : undefined}
-      onClick={onClick}
     >
+      <Mail aria-hidden="true" />
       <span className={s.supportLabel}>{label}</span>
-    </Button>
-  );
-}
-
-export function SupportDialog({ onClose, classNames }: SupportDialogProps) {
-  const { t } = useTranslation("terms");
-  return (
-    <Dialog
-      open
-      title={t("support.contact")}
-      closeLabel={t("close", { ns: "translation" })}
-      onClose={onClose}
-      classNames={classNames}
-    >
-      <Link to={officeEmailLink}>{office.email}</Link>
-    </Dialog>
-  );
-}
-
-export function SupportContact(props: SupportContactProps) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <SupportButton {...props} onClick={() => setOpen(true)} />
-      {open && <SupportDialog onClose={() => setOpen(false)} />}
-    </>
+    </Link>
   );
 }

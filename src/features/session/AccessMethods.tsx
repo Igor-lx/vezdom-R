@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { href } from "@/shared/config/routes";
+import { useSectionPages } from "@/shared/navigation/useSectionPages";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Button, Input, LabeledDivider, Link } from "@/shared/ui";
@@ -24,6 +25,7 @@ export function AccessMethods({
   const dividerClasses = useRootClass(s.divider);
   const fieldClasses = useRootClass(s.field);
   const locale = useSiteLocale();
+  const pages = useSectionPages();
   const [delivery, setDelivery] = useState<ActiveDelivery>(null);
   const {
     register,
@@ -112,7 +114,7 @@ export function AccessMethods({
               {t("auth.email")}
             </Button>
             {registration && <div className={s.afterSubmit}>{registration.hint}</div>}
-            <Link to={href("privacy", locale)} target="_blank" className={s.link}>
+            <Link to={href(pages.privacy, locale)} target="_blank" className={s.link}>
               {t("privacy.title")}
             </Link>
           </>

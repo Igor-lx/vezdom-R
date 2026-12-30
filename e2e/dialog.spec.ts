@@ -7,14 +7,33 @@ function typography(locator: Locator) {
   });
 }
 
-test("dialog text keeps its own typography inside the footer and article", async ({ page }) => {
+test("the cookie dialog keeps its own typography inside the footer", async ({ page }) => {
   await page.goto("/montenegro/ru/safety");
   const dialog = page.getByRole("dialog");
   const bodyFont = await page.locator("body").evaluate((node) => getComputedStyle(node).font);
-  for (const name of ["Связаться с поддержкой", "Настройки cookie"]) {
-    await page.getByRole("button", { name, exact: true }).click();
-    await expect(dialog).toBeVisible();
-    expect(await dialog.evaluate((node) => getComputedStyle(node).font)).toBe(bodyFont);
+  await page.getByRole("button", { name: "Настройки cookie", exact: true }).click();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((node) => getComputedStyle(node).font)).toBe(bodyFont);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test("privacy links in both access dialogs keep the provider section in a new tab", async ({
+  page,
+}) => {
+  await page.goto("/montenegro/ru/partners");
+  for (const name of ["Войти", "Регистрация"]) {
+    await page.getByRole("banner").getByRole("button", { name, exact: true }).click();
+    const link = page
+      .getByRole("dialog")
+      .getByRole("link", { name: "Политика конфиденциальности" });
+    const opened = page.waitForEvent("popup");
+    await link.click();
+    const policy = await opened;
+    await expect(policy).toHaveURL("/montenegro/ru/provider/privacy");
+    await policy.locator("main nav a").click();
+    await expect(policy).toHaveURL("/montenegro/ru/partners");
+    await policy.close();
     await page.keyboard.press("Escape");
   }
 });

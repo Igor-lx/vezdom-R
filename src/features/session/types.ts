@@ -5,7 +5,7 @@ import type { UseFormRegisterReturn } from "react-hook-form";
 import type { StyleProps } from "@/shared/styles";
 
 type SessionStyles = StyleProps<
-  "root" | "action" | "retry" | "secondary" | "nameSlot" | "name" | "switchIcon"
+  "root" | "action" | "retry" | "secondary" | "nameSlot" | "name" | "switchIcon" | "waiting"
 >;
 
 export type GuestControls = { kind: "guest"; onSignIn: () => void; onRegister: () => void };

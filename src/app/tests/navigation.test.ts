@@ -21,6 +21,11 @@ it.each([
   ["/partners", "forProviders", "forProviders", "public"],
   ["/provider", "provider", "forProviders", "provider"],
   ["/provider/profile", "profile", "forProviders", "account"],
+  ["/provider/support", "providerSupport", "forProviders", "public"],
+  ["/provider/about", "providerAboutCompany", "forProviders", "public"],
+  ["/provider/terms", "providerTermsOfUse", "forProviders", "public"],
+  ["/provider/privacy", "providerPrivacy", "forProviders", "public"],
+  ["/provider/safety", "providerSafety", "forProviders", "public"],
   ["/car-rental/company", "company", "forProviders", "company"],
   ["/account", "account", "forCustomers", "account"],
   ["/account/request", "accountRequest", "forCustomers", "account"],
@@ -31,6 +36,7 @@ it.each([
   ["/privacy", "privacy", "forCustomers", "public"],
   ["/terms", "termsOfUse", "forCustomers", "public"],
   ["/safety", "safety", "forCustomers", "public"],
+  ["/support", "support", "forCustomers", "public"],
   ["/about", "aboutCompany", "forCustomers", "public"],
 ])("resolves home and access from the real route tree for %s", (path, id, home, access) => {
   const current = page(path);

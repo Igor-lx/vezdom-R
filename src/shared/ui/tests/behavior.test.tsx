@@ -241,12 +241,20 @@ it("notifies dropdown callers once per transition, including Escape and disable"
   expect(changed).not.toHaveBeenCalled();
   const trigger = screen.getByRole("button", { name: "Actions" });
   await user.click(trigger);
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Item" }));
+  const focus = vi.spyOn(trigger, "focus");
   await user.keyboard("{Escape}");
+  expect(document.activeElement).toBe(trigger);
+  expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
   await user.click(trigger);
   rerender(menu(true));
   rerender(menu());
   await user.click(trigger);
+  focus.mockClear();
   await user.click(screen.getByRole("button", { name: "Item" }));
+  expect(document.activeElement).toBe(trigger);
+  expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   expect(changed.mock.calls).toEqual([[true], [false], [true], [false], [true], [false]]);
 });
 

@@ -32,6 +32,28 @@ test("the app opens the home page directly with no development UI", async ({ pag
   expect(tools).toEqual([]);
 });
 
+test("the first page preloads each required font once for its language", async ({ page }) => {
+  for (const lang of ["ru", "en", "me"]) {
+    await page.goto(`/montenegro/${lang}`);
+    await expect(page.locator("main h1")).toBeVisible();
+    const { preloads, requests } = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const links = document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]');
+      return {
+        preloads: Array.from(links, (link) => link.href).sort(),
+        requests: performance
+          .getEntriesByType("resource")
+          .map(({ name }) => name)
+          .filter((name) => new URL(name).pathname.endsWith(".woff2"))
+          .sort(),
+      };
+    });
+    expect(preloads).toHaveLength(lang === "me" ? 4 : 3);
+    expect(new Set(requests).size).toBe(requests.length);
+    expect(requests).toEqual(preloads);
+  }
+});
+
 const accessModule = /\/DemoAccessForm\/DemoAccessForm\.tsx(?:\?|$)/;
 
 test("the first access dialog waits for its whole form before opening", async ({
@@ -959,7 +981,7 @@ test("locale switches keep manual scroll after a section jump and Back restores 
   }
 });
 
-test("questions support keyboard input, language changes and the shared support dialog", async ({
+test("questions support keyboard input, language changes and navigation to support", async ({
   page,
 }) => {
   await page.goto("/montenegro/ru#questions");
@@ -994,11 +1016,13 @@ test("questions support keyboard input, language changes and the shared support 
   await expect(collapseEn).toBeHidden();
   await expect(rows.first()).toBeFocused();
   const name = glossary.terms["support.contact"].en;
-  const support = section.getByRole("button", { name });
+  const support = section.getByRole("link", { name });
+  await expect(support).toHaveAttribute("href", "/montenegro/en/support");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await support.click();
-  await expect(page.getByRole("dialog", { name })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(support).toBeFocused();
+  await expect(page).toHaveURL("/montenegro/en/support");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("main").locator("h1")).toHaveText(name);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
@@ -1208,6 +1232,23 @@ test("the primary action follows the section button with independent menu and an
   }
 });
 
+test("provider support keeps its section across locale changes, reload and home navigation", async ({
+  page,
+}) => {
+  const header = page.getByRole("banner");
+  await page.goto("/montenegro/ru/provider/support");
+  await header.getByRole("button", { name: "Страна Черногория" }).click();
+  await header.getByRole("link", { name: "Сербия" }).click();
+  await expect(page).toHaveURL("/serbia/ru/provider/support");
+  await page.getByRole("contentinfo").getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/serbia/en/provider/support");
+  await page.reload();
+  await expect(sectionMenu(page, "en")).toHaveText(glossary.translation.forProviders.en);
+  await expect(page.locator("main nav a")).toHaveAttribute("href", "/serbia/en/partners");
+  await header.getByRole("link", { name: glossary.translation.backHome.en }).click();
+  await expect(page).toHaveURL("/serbia/en/partners");
+});
+
 test("breadcrumbs identify every page and lead to the localized section home", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   for (const [path, lang, homePage] of [
@@ -1215,6 +1256,8 @@ test("breadcrumbs identify every page and lead to the localized section home", a
     ["/montenegro/ru/partners", "ru", "forProviders"],
     ["/montenegro/en/partners", "en", "forProviders"],
     ["/montenegro/me/partners", "me", "forProviders"],
+    ["/montenegro/ru/support", "ru", "forCustomers"],
+    ["/montenegro/me/provider/support", "me", "forProviders"],
     ["/montenegro/ru/provider/profile", "ru", "forCustomers"],
     ["/montenegro/en/provider?ref=customer#inbox", "en", "forCustomers"],
     ["/montenegro/me/car-rental/company", "me", "forCustomers"],

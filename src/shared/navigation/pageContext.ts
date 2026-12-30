@@ -1,18 +1,26 @@
 import { findService } from "../config/services.ts";
-import { currentSection, sectionHomes } from "./sections.ts";
+import { currentSection, defaultSection, sectionHomes } from "./sections.ts";
 import type { PageId } from "../config/types";
 import type { PageContext, PageRules, PageMatch } from "./types";
 
 // The compiler requires an explicit access decision for every registered product page.
+const generalPage = { kind: "general", access: "public" } as const;
+
 export const pageRules = {
   forCustomers: { kind: "showcase", access: "public" },
   forProviders: { kind: "showcase", access: "public" },
   service: { kind: "service", access: "public" },
-  privacy: { kind: "general", access: "public" },
-  termsOfUse: { kind: "general", access: "public" },
-  safety: { kind: "general", access: "public" },
-  aboutCompany: { kind: "general", access: "public" },
-  manager: { kind: "general", access: "public" },
+  privacy: generalPage,
+  providerPrivacy: generalPage,
+  termsOfUse: generalPage,
+  providerTermsOfUse: generalPage,
+  safety: generalPage,
+  providerSafety: generalPage,
+  support: generalPage,
+  providerSupport: generalPage,
+  aboutCompany: generalPage,
+  providerAboutCompany: generalPage,
+  manager: generalPage,
   signin: { kind: "auth", access: "public" },
   rentals: { kind: "catalog", access: "public" },
   fleet: { kind: "catalog", access: "public" },
@@ -34,7 +42,7 @@ export function isPageId(id: string): id is PageId {
 export function resolvePageContext(matches: readonly PageMatch[]): PageContext {
   const match = matches.at(-1);
   const section = currentSection(matches);
-  const home = sectionHomes[section ?? "customers"];
+  const home = sectionHomes[section ?? defaultSection];
   const service = match?.id === "service" ? findService(match.params.slug) : undefined;
   if (!match || !isPageId(match.id) || (match.id === "service" && !service)) {
     return { id: null, kind: "other", access: "public", section, home };

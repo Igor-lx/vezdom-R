@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import { pagePath } from "@/shared/config/locale";
+import { observeElementSizes } from "@/shared/dom";
+import { focusWithoutScroll } from "@/shared/focus";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import type { PageNavigationProps } from "./types";
 
@@ -16,22 +18,11 @@ export function PageNavigation({ main }: PageNavigationProps) {
     const layout = main.current?.parentElement;
     const header = layout?.querySelector(":scope > header");
     const footer = layout?.querySelector(":scope > footer");
-    if (!layout || !header || !footer || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const headerHeight = header.getBoundingClientRect().height;
-      const footerHeight = footer.getBoundingClientRect().height;
-      layout.style.setProperty("--header-height", `${headerHeight}px`);
-      layout.style.setProperty("--footer-height", `${footerHeight}px`);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(header, { box: "border-box" });
-    observer.observe(footer, { box: "border-box" });
-    return () => {
-      observer.disconnect();
-      layout.style.removeProperty("--header-height");
-      layout.style.removeProperty("--footer-height");
-    };
+    if (!layout || !header || !footer) return;
+    return observeElementSizes(layout, [
+      { element: header, property: "--header-height", measure: "borderHeight" },
+      { element: footer, property: "--footer-height", measure: "borderHeight" },
+    ]);
   }, [main]);
 
   useIsomorphicLayoutEffect(() => {
@@ -72,7 +63,7 @@ export function PageNavigation({ main }: PageNavigationProps) {
     // redirects (including a cabinet reload after session loss) leave it alone.
     if (!changed || action !== "PUSH" || location.hash) return;
     // The persistent header switch and logos deliberately retain keyboard focus.
-    if (!document.activeElement?.closest("header")) main.current?.focus({ preventScroll: true });
+    if (!document.activeElement?.closest("header")) focusWithoutScroll(main.current);
   }, [action, current, location.hash, main]);
 
   return null;

@@ -120,7 +120,8 @@ test("page copy is selectable while headings and bold captions use the shared sw
     await expect(paragraph).toHaveCSS("cursor", "auto");
     expect(await selectText(page, paragraph)).toBeTruthy();
   }
-  await expect(faq.getByRole("button")).toHaveCSS("cursor", "pointer");
+  const support = faq.getByRole("link", { name: "Связаться с поддержкой" });
+  await expect(support).toHaveCSS("cursor", "pointer");
   await faq.locator("summary").first().click();
   const answer = faq.locator("details[open] > div");
   await expect(answer).toHaveCSS("cursor", "auto");

@@ -141,10 +141,17 @@ it("switches audiences without rendering the header, footer or account again", a
   vi.clearAllMocks();
   const banner = within(screen.getByRole("banner"));
   const trigger = banner.getByRole("button", { name: "Раздел Заказчикам" });
+  const safety = within(screen.getByRole("contentinfo")).getByRole("link", {
+    name: "Безопасность",
+  });
   for (const heading of ["Исполнителям", "Заказчикам"]) {
     await user.click(trigger);
     await user.click(banner.getByRole("link", { name: heading }));
     expect(banner.getByRole("button", { name: "Раздел " + heading })).toBe(trigger);
+    expect(safety.isConnected).toBe(true);
+    expect(safety.getAttribute("href")).toBe(
+      heading === "Исполнителям" ? "/montenegro/ru/provider/safety" : "/montenegro/ru/safety",
+    );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
       heading === "Заказчикам" ? "Найдём специалиста" : heading,
     );

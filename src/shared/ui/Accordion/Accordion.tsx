@@ -1,6 +1,7 @@
 import type { AccordionProps } from "./types";
 import { useId, useRef } from "react";
 import { ChevronDown, X } from "lucide-react";
+import { focusWithoutScroll } from "@/shared/focus";
 import { useStyleMap } from "@/shared/styles";
 import { Button } from "../Button";
 import styles from "./Accordion.module.scss";
@@ -24,7 +25,7 @@ export function Accordion({
     for (const item of group.querySelectorAll<HTMLDetailsElement>(":scope > details[open]")) {
       item.open = false;
     }
-    group.querySelector<HTMLElement>(":scope > details > summary")?.focus({ preventScroll: true });
+    focusWithoutScroll(group.querySelector<HTMLElement>(":scope > details > summary"));
   }
 
   // A shared name lets the browser handle mutually exclusive panels and keyboard input.

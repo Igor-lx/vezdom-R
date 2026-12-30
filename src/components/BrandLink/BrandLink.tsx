@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { href } from "@/shared/config/routes";
+import { focusWithoutScroll } from "@/shared/focus";
 import { brand } from "@/shared/i18n/glossary";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
@@ -26,7 +27,7 @@ export function BrandLink({ background, classNames, ref, focusTarget }: BrandLin
           !event.shiftKey &&
           !event.altKey
         ) {
-          focusTarget?.current?.focus({ preventScroll: true });
+          focusWithoutScroll(focusTarget?.current);
           window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         }
       }}
