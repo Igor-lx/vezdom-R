@@ -2,6 +2,7 @@ import { Suspense, useCallback, useContext, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { useSessionSelection } from "@/entities/session";
+import type { RegistrationIntent } from "@/services/types";
 import { pageIdentity } from "@/shared/config/locale";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import styles from "./SessionControl.module.scss";
@@ -60,16 +61,19 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
   );
 
   const close = useCallback(() => setMode(null), []);
-  const guest = useMemo<GuestControls>(() => {
-    function open(next: AccessMode) {
+  const guest = useMemo(() => {
+    function open(kind: AccessMode, intent: RegistrationIntent) {
       requestFocus();
-      setMode({ kind: next });
+      setMode({ kind, intent });
     }
-    return {
-      kind: "guest",
-      onSignIn: () => open("signIn"),
-      onRegister: () => open("register"),
-    };
+    function controls(intent: RegistrationIntent): GuestControls {
+      return {
+        kind: "guest",
+        onSignIn: () => open("signIn", intent),
+        onRegister: () => open("register", intent),
+      };
+    }
+    return { customer: controls("customer"), provider: controls("provider") };
   }, [requestFocus]);
 
   const onSignOut = useCallback(() => {
@@ -88,7 +92,7 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
     () => ({
       ...sessionControls(
         state,
-        guest,
+        guest.customer,
         { isPending, isError },
         onSignOut,
         requestFocus,
@@ -121,6 +125,7 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
       {mode && (
         <PageAccessDialog
           mode={mode.kind}
+          initialIntent={mode.kind === "switchTelegram" ? undefined : mode.intent}
           onClose={close}
           classNames={classNames}
           dialog={dialog}

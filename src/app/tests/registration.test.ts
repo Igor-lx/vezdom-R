@@ -35,6 +35,10 @@ it.each([
       status === "absent" || status === "incomplete" ? ["customer"] : ["customer", "provider"],
     );
     expect(accessDestination(intent, session)).toBe(target);
+    expect(accessDestination(intent, session, "join")).toBe(
+      intent === "provider" ? "profile" : null,
+    );
+    expect(accessDestination(intent, session, "switchAccount")).toBe("forCustomers");
   },
 );
 

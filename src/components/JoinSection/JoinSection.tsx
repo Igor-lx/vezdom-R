@@ -1,10 +1,13 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { hasProviderRole, useSessionSelection } from "@/entities/session";
+import { useSessionSelection } from "@/entities/session";
+import { AccessPrompt } from "@/features/session/AccessPrompt";
+import { BecomeProviderButton } from "@/features/session/BecomeProviderButton";
+import { selectProviderOffer } from "@/features/session/model";
 import { href } from "@/shared/config/routes";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
-import { Button, Link, buttonStyles } from "@/shared/ui";
+import { Link, buttonStyles } from "@/shared/ui";
 import type { JoinSectionProps } from "./types";
 import styles from "./JoinSection.module.scss";
 
@@ -13,10 +16,11 @@ export function JoinSection({ id, classNames }: JoinSectionProps) {
   const s = useStyleMap(styles, classNames);
   const titleId = useId();
   const locale = useSiteLocale();
-  const role = useSessionSelection(hasProviderRole);
-  if (role.status === "error") return null;
-  const isProvider = role.status === "ready" && role.value;
-  const label = t(isProvider ? "provider.profile" : "provider.become");
+  const role = useSessionSelection(selectProviderOffer);
+  if (role.status === "error" || (role.status === "ready" && !role.value)) return null;
+  const isProvider = role.status === "ready" && role.value === "profile";
+  const label = t(isProvider ? "join.profile.title" : "provider.become");
+  const description = t(isProvider ? "join.profile.description" : "join.intro");
   return (
     <section
       id={id}
@@ -28,16 +32,17 @@ export function JoinSection({ id, classNames }: JoinSectionProps) {
         <h2 id={titleId} className={s.title}>
           {label}
         </h2>
-        <p className={s.description}>{t(isProvider ? "join.profile" : "join.intro")}</p>
+        <p className={s.description}>{description}</p>
+        {role.status === "ready" && !isProvider && (
+          <AccessPrompt intent="provider" classNames={s} />
+        )}
       </div>
       {isProvider ? (
         <Link className={s.action} classNames={buttonStyles.primary} to={href("profile", locale)}>
           {t("provider.profile.edit")}
         </Link>
       ) : (
-        <Button className={s.action} disabled>
-          {label}
-        </Button>
+        <BecomeProviderButton className={s.action} />
       )}
     </section>
   );

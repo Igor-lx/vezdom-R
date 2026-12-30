@@ -3,13 +3,18 @@ import type { LogoutScope, SessionSelection } from "@/entities/session";
 import type { EmailCodeReceipt, RegistrationIntent } from "@/services/types";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import type { StyleProps } from "@/shared/styles";
+import type { ButtonProps } from "@/shared/ui";
 
 type SessionStyles = StyleProps<
   "root" | "action" | "retry" | "secondary" | "nameSlot" | "name" | "switchIcon" | "waiting"
 >;
 
 export type GuestControls = { kind: "guest"; onSignIn: () => void; onRegister: () => void };
-export type GuestAccess = GuestControls | null;
+export type GuestAccess = Record<RegistrationIntent, GuestControls> | null;
+export type AccessPromptProps = StyleProps<"access" | "accessLink"> & {
+  intent: RegistrationIntent;
+};
+export type ProviderButtonProps = Pick<ButtonProps, "className" | "classNames">;
 export type SessionControls =
   | GuestControls
   | { kind: "loading" }
@@ -49,10 +54,15 @@ export type LogoutAction = {
   isError: boolean;
 };
 export type AccessMode = "signIn" | "register";
-export type DialogMode = { kind: AccessMode } | { kind: "switchTelegram"; revision: number } | null;
+export type AccessSource = "standard" | "join" | "switchAccount";
+export type DialogMode =
+  | { kind: AccessMode; intent: RegistrationIntent }
+  | { kind: "switchTelegram"; revision: number }
+  | null;
 type DialogStyles = StyleProps<"dialog" | "signIn" | "hint" | "option" | "description">;
 export type DialogFrame = DialogStyles & {
   mode: AccessMode | "switchTelegram";
+  initialIntent?: RegistrationIntent;
   onClose: () => void;
 };
 type RegistrationContent = { options: ReactNode; hint: ReactNode };

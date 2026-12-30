@@ -419,23 +419,26 @@ test("the profile indicator follows the active Telegram account and locale at co
   const compact = await checkAlignment();
   await header.getByRole("button", { name: /Сменить аккаунт/ }).click();
   await clickButton(page, "Иван Петров");
+  await expect(page).toHaveURL("/montenegro/ru");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Кабинет исполнителя" }).click();
   await expect(status).toHaveText("Профиль: На проверке");
   await checkHelp("На проверке");
   await expect(contact).toHaveCount(0);
   await expect(edit).toBeVisible();
   await expect(edit.getByText("Редактировать")).toBeHidden();
-  const original = await edit.elementHandle();
   expect(await checkAlignment()).toEqual(compact);
   await page.setViewportSize(desktop);
   expect(await checkAlignment()).toEqual(initial);
   await expect(light).toHaveCSS("color", await tokenStyle(page, "--secondary"));
   await clickButton(page, "Сменить аккаунт · Иван Петров");
   await clickButton(page, "Luke Skywalker");
+  await expect(page).toHaveURL("/montenegro/ru");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Кабинет исполнителя" }).click();
   await expect(status).toHaveText("Профиль: Подтверждён");
   await checkHelp("Подтверждён");
   expect(await checkAlignment()).toEqual(initial);
   await expect(light).toHaveCSS("color", await tokenStyle(page, "--primary"));
-  expect(await edit.evaluate((node, previous) => node === previous, original)).toBe(true);
+  await expect(edit).toHaveAttribute("href", "/montenegro/ru/provider/profile");
   const footer = page.getByRole("contentinfo");
   await footer.getByRole("link", { name: "English" }).click();
   await expect(status).toHaveText("Profile: Verified");
@@ -462,11 +465,13 @@ test("an incomplete provider gets the form via links and the showcase for a stal
   await expect(page.locator("main > h1")).toHaveText("Профиль исполнителя");
   await clickButton(page, "Сменить аккаунт · Darth Vaider");
   await clickButton(page, "Luke Skywalker");
+  await expect(page).toHaveURL("/montenegro/ru");
   await providerLink.click();
   await expect(page.locator("main > h1")).toHaveText("Кабинет исполнителя");
   await footer.getByRole("link", { name: "Кабинет заказчика" }).click();
   await clickButton(page, "Сменить аккаунт · Luke Skywalker");
   await clickButton(page, "Darth Vaider");
+  await expect(page).toHaveURL("/montenegro/ru");
   await expect(providerLink).toHaveAttribute("href", "/montenegro/ru/provider/profile");
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/partners");
@@ -478,7 +483,7 @@ test("an incomplete provider gets the form via links and the showcase for a stal
     page.getByRole("main").getByRole("link", { name: "Главная", exact: true }),
   ).toHaveAttribute("href", "/montenegro/ru/partners");
   await page.goForward();
-  await expect(page).toHaveURL("/montenegro/ru/account");
+  await expect(page).toHaveURL("/montenegro/ru");
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/partners");
   expect((await page.reload())?.status()).toBe(200);
@@ -509,7 +514,7 @@ test("a previously opened cabinet recovers on reload, but a fresh direct URL sta
   await expect(page.locator("main > h1")).toHaveText("404 · Страница не найдена");
 });
 
-test("switching Telegram users in the provider cabinet keeps the current section and language", async ({
+test("switching Telegram users opens the customer showcase in the current country and language", async ({
   page,
 }) => {
   await page.goto("/serbia/ru/dev/mocks");
@@ -523,33 +528,36 @@ test("switching Telegram users in the provider cabinet keeps the current section
     .getByRole("button", { name: /Luke Skywalker/ })
     .click();
   await clickButton(page, "Darth Vaider");
-  await expect(page).toHaveURL("/serbia/en/partners");
+  await expect(page).toHaveURL("/serbia/en");
   await page.goBack();
   await expect(page).toHaveURL("/serbia/ru/partners");
   await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
   await clickButton(page, "Сменить аккаунт · Darth Vaider");
   await clickButton(page, "Luke Skywalker");
+  await expect(page).toHaveURL("/serbia/ru");
   await footer.getByRole("link", { name: "Кабинет исполнителя" }).click();
   await expect(page.locator("main > h1")).toHaveText("Кабинет исполнителя");
 });
 
-test("switching accounts while editing recovers a closed cabinet from history", async ({
+test("switching accounts replaces the profile editor with the customer showcase", async ({
   page,
 }) => {
   await page.goto("/montenegro/ru/dev/mocks");
   await scenario(page, "Текущая сессия", "provider");
   await openDemoPage(page, "provider");
   await page.getByRole("link", { name: "Редактировать профиль" }).click();
+  await expect(page).toHaveURL("/montenegro/ru/provider/profile");
   await clickButton(page, "Сменить аккаунт · Luke Skywalker");
   await clickButton(page, "Darth Vaider");
-  await expect(page.locator("main > h1")).toHaveText("Профиль исполнителя");
+  await expect(page).toHaveURL("/montenegro/ru");
+  await expect(sectionMenu(page)).toHaveText("Заказчикам");
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/partners");
   await page.goForward();
-  await expect(page).toHaveURL("/montenegro/ru/provider/profile");
+  await expect(page).toHaveURL("/montenegro/ru");
   await clickButton(page, "Выйти");
-  await expect(page).toHaveURL("/montenegro/ru/partners");
-  await expect(page.locator("main h1")).toHaveText("Предложите свои услуги");
+  await expect(page).toHaveURL("/montenegro/ru");
+  await expect(page.locator("#request")).toBeVisible();
 });
 
 test("a returning provider keeps the existing profile and source URL on registration", async ({
@@ -982,6 +990,8 @@ test("guest requests follow the signed-in customer and stay private on account s
   await expect(list).toContainText("Проверка истории");
   await clickButton(page, "Сменить аккаунт · Darth Vaider");
   await clickButton(page, "Luke Skywalker");
+  await expect(page).toHaveURL("/montenegro/ru");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Кабинет заказчика" }).click();
   await expect(page.locator("main > h1")).toHaveText("Кабинет заказчика");
   await expect(list).toBeVisible();
   await expect(list).not.toContainText("Проверка истории");
@@ -1327,17 +1337,20 @@ test("the provider showcase follows the account role without moving its navigati
   await expect(header.getByText("Darth Vaider")).toBeVisible();
   await expect(page).toHaveURL("/montenegro/ru/partners");
   const section = page.locator("#join");
-  await expect(section.getByRole("button", { name: "Стать исполнителем" })).toBeDisabled();
-  const become = header.getByRole("link", { name: "Стать исполнителем" });
-  await expect(become).toHaveAttribute("href", "#join");
+  await expect(section.getByRole("button", { name: "Стать исполнителем" })).toBeEnabled();
+  await expect(section.getByRole("button", { name: "войдите" })).toHaveCount(0);
+  const become = header.getByRole("button", { name: "Стать исполнителем" });
+  await expect(become).toBeEnabled();
   const anchor = header.getByRole("navigation").getByRole("link").first();
   await page.evaluate(() => document.fonts.ready);
   const before = await anchor.boundingBox();
   await clickButton(page, "Сменить аккаунт · Darth Vaider");
   await clickButton(page, "Luke Skywalker");
   await expect(header.getByText("Luke Skywalker")).toBeVisible();
+  await expect(page).toHaveURL("/montenegro/ru");
+  await chooseSection(page, "Исполнителям");
   await expect(become).toHaveCount(0);
-  await expect(section.getByRole("heading")).toHaveText("Профиль исполнителя");
+  await expect(section.getByRole("heading")).toHaveText("Ваш профиль");
   const edit = section.getByRole("link", { name: "Редактировать профиль" });
   await expect(edit).toHaveAttribute("href", "/montenegro/ru/provider/profile");
   expect(await anchor.boundingBox()).toEqual(before);
@@ -1346,8 +1359,8 @@ test("the provider showcase follows the account role without moving its navigati
   await header.getByRole("link", { name: "На главную" }).click();
   await expect(edit).toBeVisible();
   await clickButton(page, "Выйти");
-  await expect(become).toHaveAttribute("href", "#join");
-  await expect(section.getByRole("button")).toBeDisabled();
+  await expect(become).toHaveAttribute("aria-haspopup", "dialog");
+  await expect(section.getByRole("button", { name: "войдите" })).toBeVisible();
   await expect(page).toHaveURL("/montenegro/ru/partners");
   await chooseSection(page, "Заказчикам");
   await expect(header.getByRole("link", { name: "Оформить заявку" })).toHaveAttribute(
@@ -1356,7 +1369,7 @@ test("the provider showcase follows the account role without moving its navigati
   );
 });
 
-test("switching to a customer leaves the restricted provider page for its showcase", async ({
+test("switching to a customer leaves the restricted provider page for the customer showcase", async ({
   page,
 }) => {
   await page.goto("/montenegro/ru/dev/mocks");
@@ -1366,5 +1379,5 @@ test("switching to a customer leaves the restricted provider page for its showca
   await clickButton(page, "Сменить аккаунт · Luke Skywalker");
   await clickButton(page, "Darth Vaider");
   await expect(page.getByRole("banner").getByText("Darth Vaider")).toBeVisible();
-  await expect(page).toHaveURL("/montenegro/ru/partners");
+  await expect(page).toHaveURL("/montenegro/ru");
 });

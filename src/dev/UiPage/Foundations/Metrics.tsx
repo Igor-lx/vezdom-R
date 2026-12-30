@@ -55,7 +55,9 @@ export function Metrics({ values, classNames }: MetricsProps) {
               </div>
             ))}
           </div>
-          <code className={s.note}>{formatTokens(values, "--motion", "--hero-fade-duration")}</code>
+          <code className={s.note}>
+            {formatTokens(values, "--motion", "--hero-fade-duration", "--dialog-fade-duration")}
+          </code>
         </Card>
       </div>
     </section>

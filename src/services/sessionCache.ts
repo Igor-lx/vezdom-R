@@ -22,6 +22,17 @@ export function completeLogout(client: QueryClient, locale: SiteLocale, revision
   }
 }
 
+export function completeProviderJoin(
+  client: QueryClient,
+  confirmed: ConfirmedSession,
+  expected: number,
+) {
+  const current = client.getQueryData<SessionResponse>(sessionQueryKey(confirmed.locale));
+  if (!confirmed.session.provider || current?.session_revision !== expected) return false;
+  void changeIdentity(client, confirmed);
+  return true;
+}
+
 export const dataKey = ["data"] as const;
 const privateDataKey = [...dataKey, "private"] as const;
 export const dataKeys = {

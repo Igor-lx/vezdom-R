@@ -14,6 +14,10 @@ import { createTelegramHistory } from "./telegramHistory";
 import type { DemoLogin, LoginProfile, PersonalProfile, ScenarioPatch } from "./data/types";
 import type { StoredRequest, Listener } from "./types";
 
+function withProviderRole(profile: PersonalProfile): PersonalProfile {
+  return profile === "customer" ? "incomplete" : profile;
+}
+
 export function createMockStore() {
   let scenario = { ...initial };
   // A login preset is independent of the current identity and in-flight API requests.
@@ -103,7 +107,7 @@ export function createMockStore() {
         // Start each explicit sign-in with the chosen roles, then apply registration intent.
         // Switching Telegram accounts always restores that account's own permissions.
         if (loginProfile !== "auto") profile = loginProfile;
-        if (intent === "provider" && profile === "customer") profile = "incomplete";
+        if (intent === "provider") profile = withProviderRole(profile);
         for (const request of additions.values()) {
           if (request.owner === owner) request.owner = nextOwner;
         }
@@ -112,6 +116,17 @@ export function createMockStore() {
       savedProfiles.set(owner, profile);
       scenario = { ...scenario, revision: scenario.revision + 1, profile, method: login.method };
       notify();
+      return true;
+    },
+    becomeProvider(revision: number) {
+      if (scenario.revision !== revision || !isPersonal(scenario.profile)) return false;
+      const profile = withProviderRole(scenario.profile);
+      if (profile !== scenario.profile) {
+        const method = scenario.method ?? scenarioMethod(scenario.profile);
+        savedProfiles.set(owner, profile);
+        scenario = { ...scenario, profile, method, revision: revision + 1 };
+        notify();
+      }
       return true;
     },
     reset() {

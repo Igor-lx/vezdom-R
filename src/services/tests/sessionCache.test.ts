@@ -2,7 +2,24 @@ import { QueryClient } from "@tanstack/react-query";
 import { expect, it } from "vitest";
 import { sessionFor } from "@/mocks/data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
-import { changeIdentity, completeLogout, dataKeys, sessionQueryKey } from "../sessionCache";
+import {
+  changeIdentity,
+  completeLogout,
+  completeProviderJoin,
+  dataKeys,
+  sessionQueryKey,
+} from "../sessionCache";
+
+it("ignores a late provider role after switching accounts", () => {
+  const client = new QueryClient();
+  const locale = defaultLocale;
+  const current = { ...sessionFor("customer", locale), session_revision: 10 };
+  const session = { ...sessionFor("incomplete", locale), session_revision: 9 };
+  client.setQueryData(sessionQueryKey(locale), current);
+  expect(completeProviderJoin(client, { locale, session }, 8)).toBe(false);
+  expect(client.getQueryData(sessionQueryKey(locale))).toEqual(current);
+  client.clear();
+});
 
 it("replaces the authenticated result atomically and invalidates only owner-bound data", async () => {
   const client = new QueryClient();

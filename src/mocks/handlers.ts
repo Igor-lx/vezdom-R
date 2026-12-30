@@ -24,11 +24,21 @@ function list<T extends Identified>(records: T[], samples: T[] = records) {
     id: "BULK-" + (i + 1),
   }));
 }
+function sessionResponse(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const locale = parseLocale(searchParams.get("country"), searchParams.get("lang"));
+  return HttpResponse.json(store.session(locale ?? defaultLocale));
+}
+
 export const handlers = [
-  http.get(apiEndpoints.session, ({ request }) => {
-    const { searchParams } = new URL(request.url);
-    const locale = parseLocale(searchParams.get("country"), searchParams.get("lang"));
-    return HttpResponse.json(store.session(locale ?? defaultLocale));
+  http.get(apiEndpoints.session, ({ request }) => sessionResponse(request)),
+  http.post(apiEndpoints.becomeProvider, async ({ request }) => {
+    const body = sessionRevisionSchema.safeParse(await request.json().catch(() => null));
+    const error = await simulate();
+    if (error) return error;
+    if (!body.success || !store.becomeProvider(body.data.session_revision))
+      return HttpResponse.json({ error: "session_changed" }, { status: 409 });
+    return sessionResponse(request);
   }),
   ...Object.values(apiEndpoints.logout).map((path) =>
     http.post(path, async ({ request }) => {

@@ -409,7 +409,7 @@ test("the session button precedes its label in a single row across languages", a
   }
 });
 
-test("personal navigation keeps requests inside the customer cabinet when switching roles", async ({
+test("personal navigation opens the correct customer cabinet after each account switch", async ({
   page,
 }) => {
   await page.goto("/serbia/ru");
@@ -429,18 +429,18 @@ test("personal navigation keeps requests inside the customer cabinet when switch
   const current = page.locator('main nav [aria-current="page"]');
   await expect(current).toHaveText("Личный кабинет");
   await expect(page).toHaveTitle("Личный кабинет · VEZDOM");
-  const original = await current.elementHandle();
   for (const [name, title] of [
     ["Luke Skywalker", "Кабинет заказчика"],
     ["Darth Vaider", "Личный кабинет"],
   ] as const) {
     await header.getByRole("button", { name: /Сменить аккаунт/ }).click();
     await dialog.getByRole("button", { name: new RegExp(name) }).click();
+    await expect(page).toHaveURL("/serbia/ru");
+    await page.getByRole("contentinfo").getByRole("link", { name: title, exact: true }).click();
     await expect(page).toHaveURL(/\/serbia\/ru\/account$/);
     await expect(current).toHaveText(title);
     await expect(page.locator("main > h1")).toHaveText(title);
     await expect(page).toHaveTitle(title + " · VEZDOM");
-    expect(await current.evaluate((node, initial) => node === initial, original)).toBe(true);
   }
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(
@@ -809,15 +809,15 @@ test("the header keeps locale menus and one primary action across showcases", as
   const request = header.getByRole("link", { name: "Оформить заявку" });
   await expect(request).toHaveAttribute("href", "#request");
   await chooseSection(page, "Исполнителям");
-  const become = header.getByRole("link", { name: "Стать исполнителем" });
-  await expect(become).toHaveAttribute("href", "#join");
+  const become = header.getByRole("button", { name: "Стать исполнителем" });
+  await expect(become).toHaveAttribute("aria-haspopup", "dialog");
   await expect(request).toHaveCount(0);
   await language.click();
   await header.getByRole("link", { name: "English" }).click();
   await expect(header.getByRole("button", { name: "Country Montenegro" })).toBeVisible();
-  await expect(header.getByRole("link", { name: "Become a service provider" })).toHaveAttribute(
-    "href",
-    "#join",
+  await expect(header.getByRole("button", { name: "Become a service provider" })).toHaveAttribute(
+    "aria-haspopup",
+    "dialog",
   );
 });
 
@@ -842,7 +842,7 @@ test("showcase photos fade in after loading in both directions", async ({ page }
   }
 });
 
-test("the provider showcase has its own photo, join preview, questions and support route", async ({
+test("the provider showcase has its own photo, guest prompt, questions and support route", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -858,10 +858,10 @@ test("the provider showcase has its own photo, join preview, questions and suppo
   await expect(page.locator("#services, #request")).toHaveCount(0);
   await expect(page.locator("#how li")).toHaveCount(3);
   await expect(page.locator("#about h3")).toHaveCount(3);
-  await page.getByRole("banner").getByRole("link", { name: "Стать исполнителем" }).click();
-  await expect(page).toHaveURL("/montenegro/ru/partners#join");
-  await expect(page.locator("#join button")).toBeInViewport();
-  await expect(page.locator("#join button")).toBeDisabled();
+  await expect(
+    page.locator("#join").getByRole("button", { name: "Стать исполнителем" }),
+  ).toBeEnabled();
+  await expect(page.locator("#join").getByRole("button", { name: "войдите" })).toBeVisible();
   const rows = page.locator("#questions summary");
   await expect(rows).toHaveCount(3);
   await rows.first().click();
@@ -1174,13 +1174,15 @@ test("the current section, primary action and anchors stay aligned in every lang
   page,
 }) => {
   const header = page.getByRole("banner");
-  const primary = header.locator('a[href="#request"], a[href="#join"]');
   const links = header.getByRole("navigation").getByRole("link");
   for (const lang of ["ru", "en", "me"] as const) {
     await page.goto("/montenegro/" + lang);
     const trigger = sectionMenu(page, lang);
     const customers = glossary.translation.forCustomers[lang];
     const providers = glossary.translation.forProviders[lang];
+    const primary = header
+      .locator('a[href="#request"]')
+      .or(header.getByRole("button", { name: glossary.terms["provider.become"][lang] }));
     await expect(trigger).toHaveText(customers);
     await page.evaluate(() => document.fonts.ready);
     for (const width of [1280, 1024, 993, 992, 768, 390, 369, 320, 305]) {
@@ -1551,8 +1553,10 @@ test("only the Telegram picker shows past accounts and offers another login", as
   });
   await page.keyboard.press("Escape");
   await expect(picker).toBeFocused();
+  await expect(page).toHaveURL(source);
   await picker.press("Enter");
   await suspended.click();
+  await expect(page).toHaveURL("/montenegro/ru");
   await expect(picker).toHaveAccessibleName(/Anakin Skywalker/);
   await picker.click();
   await expect(dialog.getByRole("button", { name: /Anakin Skywalker Текущий/ })).toBeDisabled();
@@ -1606,5 +1610,5 @@ test("only the Telegram picker shows past accounts and offers another login", as
   ]);
   await dialog.getByRole("button", { name: "Darth Vaider", exact: true }).click();
   await expect(picker).toContainText("Darth Vaider");
-  await expect(page).toHaveURL(source);
+  await expect(page).toHaveURL("/montenegro/ru");
 });

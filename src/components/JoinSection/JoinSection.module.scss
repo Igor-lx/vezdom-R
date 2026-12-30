@@ -28,12 +28,6 @@
   .action {
     max-width: 100%;
   }
-  // Show the intended primary action while registration is still a preview.
-  .action:disabled {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: var(--on-primary);
-  }
   @media (max-width: 46rem) {
     .action {
       width: 100%;

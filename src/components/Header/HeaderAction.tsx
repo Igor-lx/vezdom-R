@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SupportContact } from "@/components/SupportContact/SupportContact";
 import { useSessionSelection, type Session } from "@/entities/session";
+import { BecomeProviderButton } from "@/features/session/BecomeProviderButton";
 import { href } from "@/shared/config/routes";
 import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
@@ -26,6 +27,7 @@ export function HeaderAction({ classNames }: HeaderActionProps) {
     [s.profileLink, s.profileActionLabel],
   );
   if (!action) return null;
+  if (action.kind === "provider.become") return <BecomeProviderButton className={s.primary} />;
   if (action.kind === "provider.profile.edit" || action.kind === "support.contact") {
     return (
       <div className={s.profileGroup}>

@@ -3,6 +3,30 @@ import { createMockStore } from "../store";
 import { defaultEmail, sessionFor } from "../data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
 
+it("adds a provider role only to the same personal session and retains its identity", () => {
+  const store = createMockStore();
+  expect(store.becomeProvider(store.get().revision)).toBe(false);
+  store.signIn({ method: "email", email: "worker@example.com" });
+  const previous = store.get().revision;
+  store.update({ profile: "guest" });
+  store.signIn({ method: "email", email: "other@example.com" });
+  expect(store.becomeProvider(previous)).toBe(false);
+  expect(store.session(defaultLocale).provider).toBe(false);
+  expect(store.becomeProvider(store.get().revision)).toBe(true);
+  const upgraded = store.session(defaultLocale);
+  expect(upgraded).toMatchObject({
+    display_name: "other@example.com",
+    auth_method: "email",
+    roles: ["client", "provider"],
+    provider_state: null,
+  });
+  expect(store.becomeProvider(store.get().revision)).toBe(true);
+  expect(store.session(defaultLocale)).toEqual(upgraded);
+  store.update({ profile: "guest" });
+  store.signIn({ method: "email", email: "other@example.com" });
+  expect(store.session(defaultLocale).provider).toBe(true);
+});
+
 it("upgrades the same account, retains requests and roles across logout and clears them on reset", () => {
   const store = createMockStore();
   const draft = {

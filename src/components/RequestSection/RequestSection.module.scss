@@ -3,6 +3,7 @@
     --request-panel-width: 56%;
     --request-preview-height: 51rem;
     --request-access-gap: var(--space-7);
+    --access-gap: var(--request-access-gap);
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--request-panel-width);
@@ -14,23 +15,12 @@
     font-size: var(--section-title-size);
     text-wrap: balance;
   }
-  .description,
-  .access {
+  .description {
     color: var(--muted);
     font-size: clamp(var(--text-size), 1.4vw, 1.125rem);
-  }
-  .description {
     max-inline-size: 40ch;
     margin-top: var(--space-4);
     text-wrap: pretty;
-  }
-  .access {
-    --link: currentColor;
-    margin-top: var(--request-access-gap);
-    text-wrap: balance;
-  }
-  .action {
-    text-decoration: underline;
   }
   .panel {
     background: var(--wash);

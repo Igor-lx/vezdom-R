@@ -14,6 +14,7 @@ const titles = {
 
 export function AccessDialog({
   mode,
+  initialIntent = "customer",
   onClose,
   classNames,
   children,
@@ -23,7 +24,7 @@ export function AccessDialog({
   const s = useStyleMap(styles, classNames);
   const dialogClasses = useRootClass(clsx(s.dialog, mode === "signIn" && s.signIn));
   const registering = mode === "register";
-  const [asProvider, setAsProvider] = useState(false);
+  const [asProvider, setAsProvider] = useState(initialIntent === "provider");
   const descriptionId = useId();
   const registration = registering
     ? {
@@ -56,7 +57,7 @@ export function AccessDialog({
       onClose={onClose}
     >
       {children ? (
-        children(registering && asProvider ? "provider" : "customer", registration)
+        children(asProvider ? "provider" : "customer", registration)
       ) : (
         <p role={loadFailed ? "alert" : "status"}>
           {t(loadFailed ? "auth.load_failed" : "auth.unavailable")}

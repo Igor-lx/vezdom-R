@@ -89,9 +89,9 @@ it.each(profiles)("computes the primary action for %s without changing the showc
     kind: "request.submit",
     target: "#request",
   });
-  const provider = ["incomplete", "pending", "provider", "suspended"].includes(profile);
+  const canJoin = ["guest", "history", "customer"].includes(profile);
   expect(primaryAction(page("/partners").id, session)).toEqual(
-    provider ? null : { kind: "provider.become", target: "#join" },
+    canJoin ? { kind: "provider.become" } : null,
   );
 });
 

@@ -1,12 +1,14 @@
 import { loadingControls } from "./actions";
 import {
   canAccess,
+  hasProviderRole,
   providerDestination,
   selectLogoutScope,
   type Session,
 } from "@/entities/session";
 import type { RegistrationIntent } from "@/services/types";
 import type {
+  AccessSource,
   ActiveSession,
   GuestControls,
   LogoutAction,
@@ -33,9 +35,22 @@ export function selectPersonalCabinets(session: Session) {
   return destination === "profile" ? onboarding : dualRole;
 }
 
-// Keep the current URL unless this verified account needs provider onboarding.
-export function accessDestination(intent: RegistrationIntent, session: Session) {
-  return intent === "provider" && providerDestination(session) === "profile" ? "profile" : null;
+// An explicit showcase action also opens an existing profile without resetting it.
+export function accessDestination(
+  intent: RegistrationIntent,
+  session: Session,
+  source: AccessSource = "standard",
+) {
+  if (source === "switchAccount") return "forCustomers";
+  const destination = providerDestination(session);
+  if (intent !== "provider" || !destination) return null;
+  return source === "join" || destination === "profile" ? "profile" : null;
+}
+
+export function selectProviderOffer(session: Session) {
+  if (hasProviderRole(session)) return "profile";
+  if (session.identity === "guest" && (session.manager || session.company)) return null;
+  return "join";
 }
 
 // A role or a display name cannot establish how the user signed in.

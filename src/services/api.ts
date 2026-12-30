@@ -26,6 +26,13 @@ export const api = {
       signal,
     ),
   logout: logoutAt(apiEndpoints.logout.account),
+  becomeProvider: ({ lang, country }: SiteLocale, revision: number) =>
+    request(
+      apiEndpoints.becomeProvider + "?lang=" + lang + "&country=" + country,
+      sessionSchema,
+      undefined,
+      { session_revision: revision },
+    ),
   logoutCompany: logoutAt(apiEndpoints.logout.company),
   logoutManager: logoutAt(apiEndpoints.logout.manager),
   requests: (signal?: AbortSignal) => request(apiEndpoints.requests, requestsSchema, signal),

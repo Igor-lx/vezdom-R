@@ -6,7 +6,7 @@ import { href } from "@/shared/config/routes";
 import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 
-// Only an open dialog needs the current route for registration.
+// Choose the destination only after the account has been confirmed.
 export default function SiteAccessDialog(frame: DialogFrame) {
   const onProfile = usePageContext().id === "profile";
   const locale = useSiteLocale();
@@ -15,9 +15,17 @@ export default function SiteAccessDialog(frame: DialogFrame) {
     <DemoAccessDialog
       {...frame}
       onConfirmed={(intent, session) => {
-        if (frame.mode === "switchTelegram") return;
-        const target = accessDestination(intent, session);
-        if (target && !onProfile) void navigate(href(target, locale));
+        const source =
+          frame.mode === "switchTelegram"
+            ? "switchAccount"
+            : frame.initialIntent === "provider"
+              ? "join"
+              : "standard";
+        const target = accessDestination(intent, session, source);
+        if (!target || (target === "profile" && onProfile)) return;
+        // Commit the new route before the old cabinet can redirect on loss of access.
+        const options = source === "switchAccount" ? { replace: true, flushSync: true } : undefined;
+        void navigate(href(target, locale), options);
       }}
     />
   );

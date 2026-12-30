@@ -152,6 +152,11 @@ export function createGlossary(forms = words) {
   const contactUs = tr("свяжитесь с нами", "contact us", "kontaktirajte nas");
   const signIn = tr("Войти", "Sign in", "Prijavite se");
   const signUp = tr("Зарегистрироваться", "Register", "Registrujte se");
+  const guestLinks = tr(
+    "<login>войдите</login> или <register>зарегистрируйтесь</register>.",
+    `<login>${signIn.en.toLowerCase()}</login> or <register>create an account</register>.`,
+    `<login>${signIn.me.toLowerCase()}</login> ili <register>se registrujte</register>.`,
+  );
   const termsOfUse = tr("Условия использования", "Terms of use", "Uslovi korišćenja");
   const privacyTitle = tr("Политика конфиденциальности", "Privacy Policy", "Politika privatnosti");
   const continueWith = (method: string) =>
@@ -176,9 +181,9 @@ export function createGlossary(forms = words) {
       "Opišite šta treba uraditi i u kom gradu. Navedite kako vam najviše odgovara da vas kontaktiramo.",
     ),
     "request.access": tr(
-      `Чтобы оформить ${ru.request.object},<br/><login>войдите</login> или <register>зарегистрируйтесь</register>.`,
-      `To submit a ${en.request.one},<br/><login>${signIn.en.toLowerCase()}</login> or <register>create an account</register>.`,
-      `Da biste poslali ${me.request.one},<br/><login>${signIn.me.toLowerCase()}</login> ili <register>se registrujte</register>.`,
+      `Чтобы оформить ${ru.request.object},<br/>${guestLinks.ru}`,
+      `To submit a ${en.request.one},<br/>${guestLinks.en}`,
+      `Da biste poslali ${me.request.one},<br/>${guestLinks.me}`,
     ),
     "request.new": tr(`Новая ${ru.request.one}`, `New ${en.request.one}`, `Novi ${me.request.one}`),
     "request.received": tr(
@@ -551,14 +556,20 @@ export function createGlossary(forms = words) {
       `Proviziju plaća ${me.provider.one}. Iznos i rok plaćanja dogovaramo prije početka saradnje.`,
     ),
     "join.intro": tr(
-      `Зарегистрируйтесь и заполните ${ru.profile}. После проверки вы сможете видеть и принимать ${ru.request.many}.`,
-      `Register and complete your ${en.profile}. Once it’s verified, you can view and accept ${en.request.many}.`,
-      `Registrujte se i popunite ${me.profile}. Nakon provjere moći ćete da pregledate i prihvatate ${me.request.objects}.`,
+      `Заполните ${ru.profile} и расскажите, какие услуги вы оказываете. После проверки вы сможете видеть и принимать ${ru.request.many}.`,
+      `Complete your ${en.profile} and tell us what services you offer. Once it’s verified, you can view and accept ${en.request.many}.`,
+      `Popunite ${me.profile} i navedite koje usluge pružate. Nakon provjere moći ćete da pregledate i prihvatate ${me.request.objects}.`,
     ),
-    "join.profile": tr(
-      `Укажите, какие услуги вы оказываете и в каких городах работаете. Это поможет нам предлагать вам подходящие ${ru.request.many}.`,
-      `Tell us what services you offer and which cities you cover so we can match you with relevant ${en.request.many}.`,
-      `Navedite koje usluge pružate i u kojim gradovima radite kako bismo vam predložili odgovarajuće ${me.request.objects}.`,
+    "join.access": tr(
+      `Чтобы стать ${ru.provider.as},<br/>${guestLinks.ru}`,
+      `To become a ${en.provider.one},<br/>${guestLinks.en}`,
+      `Da biste postali ${me.provider.one},<br/>${guestLinks.me}`,
+    ),
+    "join.profile.title": tr(`Ваш ${ru.profile}`, `Your ${en.profile}`, `Vaš ${me.profile}`),
+    "join.profile.description": tr(
+      `Расскажите, за какие задачи вы охотнее всего берётесь и где вам удобно работать. Предлагаете новую услугу или теперь выезжаете в соседний город? Обновите ${ru.profile}, и мы учтём это при подборе ${ru.request.ofMany}.`,
+      `Tell us what kind of work you enjoy most and where you prefer to work. Offering a new service or taking on jobs in a nearby town? Update your ${en.profile} so we can match you with those ${en.request.many} too.`,
+      `Recite nam koje poslove najradije prihvatate i gdje vam odgovara da radite. Nudite novu uslugu ili sada radite i u susjednom gradu? Ažurirajte ${me.profile} kako bismo i to uzeli u obzir pri odabiru ${me.request.of}.`,
     ),
     "faq.partners.requests": tr(
       `Какие ${ru.request.many} я буду получать?`,

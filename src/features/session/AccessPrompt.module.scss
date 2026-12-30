@@ -1,0 +1,12 @@
+@layer vezdom.site {
+  .access {
+    --link: currentColor;
+    color: var(--muted);
+    font-size: clamp(var(--text-size), 1.4vw, 1.125rem);
+    margin-top: var(--access-gap, var(--space-7));
+    text-wrap: balance;
+  }
+  .accessLink {
+    text-decoration: underline;
+  }
+}
