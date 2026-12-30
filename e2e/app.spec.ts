@@ -821,6 +821,23 @@ test("the header keeps locale menus and one primary action across showcases", as
   );
 });
 
+test("showcase photos fade in after loading in both directions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/montenegro/ru");
+  const photo = page.locator("main img").first();
+  for (const section of ["Исполнителям", "Заказчикам"]) {
+    await chooseSection(page, section);
+    await expect(photo).toHaveAttribute("data-loaded", "");
+    await expect(photo).not.toHaveCSS("animation-name", "none");
+    const duration = await photo.evaluate((node) =>
+      getComputedStyle(node).getPropertyValue("--hero-fade-duration").trim(),
+    );
+    const seconds = duration.endsWith("ms") ? parseFloat(duration) / 1000 : parseFloat(duration);
+    await expect(photo).toHaveCSS("animation-duration", seconds + "s");
+    await expect(photo).toHaveCSS("opacity", "1");
+  }
+});
+
 test("the provider showcase has its own photo, join preview, questions and support route", async ({
   page,
 }) => {
@@ -832,6 +849,8 @@ test("the provider showcase has its own photo, join preview, questions and suppo
   await expect(page.locator("main h1")).toHaveText(glossary.terms["partners.title"].ru);
   await expect(photo).toHaveAttribute("alt", glossary.terms["partners.photo"].ru);
   expect(await photo.getAttribute("src")).not.toBe(customerPhoto);
+  await expect(photo).toHaveAttribute("data-loaded", "");
+  await expect(photo).toHaveCSS("animation-name", "none");
   await expect(page.locator("#services, #request")).toHaveCount(0);
   await expect(page.locator("#how li")).toHaveCount(3);
   await expect(page.locator("#about h3")).toHaveCount(3);

@@ -1,3 +1,4 @@
+import type { ReactEventHandler } from "react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
 import type { HeroContent, ServiceHeroProps } from "./types";
@@ -11,6 +12,11 @@ const customerHero: HeroContent = {
   photo,
   smallPhoto,
   alt: "hero.photo",
+};
+
+// Start the fade when the selected srcSet resource is ready, including cache hits.
+const revealPhoto: ReactEventHandler<HTMLImageElement> = ({ currentTarget }) => {
+  currentTarget.dataset.loaded = "";
 };
 
 export function ServiceHero({
@@ -27,7 +33,9 @@ export function ServiceHero({
         <p className={s.lead}>{t(content.lead)}</p>
       </div>
       <img
+        key={content.photo}
         className={s.image}
+        onLoad={revealPhoto}
         src={content.photo}
         srcSet={`${content.smallPhoto} 600w, ${content.photo} 1120w`}
         sizes="(max-width: 46rem) 92vw, (max-width: 82rem) 46vw, 600px"

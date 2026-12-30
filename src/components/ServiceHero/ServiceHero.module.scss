@@ -26,6 +26,19 @@
     border-radius: var(--radius);
     object-fit: cover;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .image[data-loaded] {
+      animation: reveal-photo var(--hero-fade-duration) ease-out;
+    }
+  }
+  @keyframes reveal-photo {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
   @media (max-width: 60rem) {
     .root {
       gap: var(--space-5);
