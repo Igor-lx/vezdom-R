@@ -143,22 +143,7 @@ test("the header keeps the request link for customers and links providers to the
   await expect(header.getByRole("status")).toHaveText("Профиль: Подтверждён");
   const section = sectionMenu(page);
   await expect(home).toHaveAttribute("href", "/montenegro/ru/partners");
-  expect(await divider.evaluate(left)).toBe(
-    await section.evaluate(
-      (node) => node.parentElement!.previousElementSibling!.getBoundingClientRect().left,
-    ),
-  );
-  await expect(homeIcon).toBeVisible();
-  const iconMetrics = (node: Element) => {
-    const { left, width, height } = node.getBoundingClientRect();
-    return { left, width, height };
-  };
-  expect(await homeIcon.evaluate(iconMetrics)).toEqual(
-    await section.locator("svg").first().evaluate(iconMetrics),
-  );
-  const sectionText = section.getByText("Исполнителям", { exact: true });
-  const homeText = home.getByText("На главную", { exact: true });
-  expect(await homeText.evaluate(left)).toBe(await sectionText.evaluate(left));
+  await checkRightHome();
   const controlStyle = (node: Element) => {
     const style = getComputedStyle(node);
     return {
@@ -170,9 +155,9 @@ test("the header keeps the request link for customers and links providers to the
   };
   await page.evaluate(() => document.fonts.ready);
   expect(await edit.evaluate(controlStyle)).toEqual(await section.evaluate(controlStyle));
-  const accountSwitch = header.getByRole("button", { name: /^Сменить аккаунт/ });
   const rightEdge = (node: Element) => node.getBoundingClientRect().right;
-  expect(await edit.evaluate(rightEdge)).toBeCloseTo(await accountSwitch.evaluate(rightEdge), 0);
+  expect(await header.getByRole("status").evaluate(left)).toBe(await section.evaluate(left));
+  expect(await edit.evaluate(rightEdge)).toBeLessThan(await home.evaluate(left));
   await expect(edit).toHaveCSS("text-decoration-line", "none");
   await edit.hover();
   await expect(edit).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -359,7 +344,19 @@ test("the profile indicator follows the active Telegram account and locale at co
     const profileIcon = header.locator('[role="status"] + span + :is(a, button) svg');
     const icon = await profileIcon.evaluate(left);
     const accountIcon = await switchIcon.evaluate(left);
-    if (await contact.getByText(contactLabel).isVisible()) {
+    const home = header.locator("nav a").first();
+    const action = profileIcon.locator("..");
+    if (
+      await header.evaluate(
+        (node) =>
+          node.clientWidth > 62 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+      )
+    ) {
+      expect(await action.evaluate((node) => node.getBoundingClientRect().right)).toBeLessThan(
+        await home.evaluate(left),
+      );
+      expect(await home.locator("svg").evaluate(left)).toBeCloseTo(accountIcon, 1);
+    } else if (await contact.getByText(contactLabel).isVisible()) {
       expect(divider).toBeLessThanOrEqual(account);
       const right = (node: Element) => node.getBoundingClientRect().right;
       const height = (node: Element) => node.getBoundingClientRect().height;
@@ -405,7 +402,7 @@ test("the profile indicator follows the active Telegram account and locale at co
   await checkSupportAndReturn();
   await contact.click();
   await checkSupportAndReturn();
-  for (const width of [690, 625, 600, 530, 465, 390, 320]) {
+  for (const width of [993, 690, 625, 600, 530, 465, 390, 320]) {
     await page.setViewportSize({ width, height: 780 });
     await checkAlignment();
     await expect(contact).toBeInViewport({ ratio: 1 });
