@@ -14,7 +14,7 @@ export function HeaderNav({ classNames }: HeaderNavProps) {
   const { t } = useTranslation("terms");
   const { id, kind } = usePageContext();
   const showHome = kind !== "showcase";
-  const showHomeSeparator = showHome && SHOW_RIGHT_HOME_SEPARATOR;
+  const showHomeSeparator = showHome && (id === "provider" || SHOW_RIGHT_HOME_SEPARATOR);
   const home = useSectionHome();
   const s = useStyleMap(styles, classNames);
   const homeSeparator = useRootClass(s.homeSeparator);

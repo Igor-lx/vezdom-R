@@ -81,8 +81,6 @@
     margin-inline-end: calc(-1 * var(--toolbar-inset));
   }
   .inner {
-    // Начало действия под переключателем раздела.
-    --section-inset: calc(var(--separator-width) + var(--toolbar-gap));
     min-height: 84px;
     padding-block: var(--space-3);
   }
@@ -103,7 +101,7 @@
     min-width: 0;
   }
   @container (width > 62rem) {
-    .pageActions > .navigation {
+    .pageActions > :is(.navigation, .profileGroup) {
       margin-inline-start: auto;
     }
     // У имени без кнопки нет значка. Свободное место справа повторяем под ним,
@@ -135,16 +133,20 @@
       }
     }
     // Справа повторяем колонку имени или регистрации с учётом поля верхней кнопки.
-    .navigation[data-home] .pageLinks {
+    .pageActions:not(:has(.profileGroup)) .navigation[data-home] .pageLinks {
       min-width: calc(var(--account-column) - var(--toolbar-inset));
     }
-    .profileGroup {
-      margin-inline-start: var(--section-inset);
-      margin-inline-end: 0;
-      .profileLink {
-        width: auto;
-        min-width: 0;
-      }
+    // В кабинете исполнителя обе строки используют ширину переключателя раздела.
+    .pageActions:has(.profileGroup) {
+      display: grid;
+      grid-template-columns: subgrid;
+      gap: 0;
+      reading-flow: grid-rows;
+    }
+    .profileGroup + .navigation {
+      grid-column: 1;
+      grid-row: 1;
+      margin-inline-start: 0;
     }
   }
   .pageLinks {
@@ -223,6 +225,8 @@
     }
   }
   .primary {
+    // Левый край совпадает с кнопкой выбора раздела в верхнем ряду.
+    --section-inset: calc(var(--separator-width) + var(--toolbar-gap));
     justify-self: start;
     margin-inline-start: var(--section-inset);
     width: var(--primary-width);
@@ -281,9 +285,6 @@
     }
     .navigation {
       grid-column: 1 / -1;
-      &[data-home] {
-        margin-inline-start: auto;
-      }
     }
     .inner {
       row-gap: var(--space-1);
