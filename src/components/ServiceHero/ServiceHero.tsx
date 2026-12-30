@@ -15,8 +15,8 @@ const customerHero: HeroContent = {
 };
 
 // Start the fade when the selected srcSet resource is ready, including cache hits.
-const revealPhoto: ReactEventHandler<HTMLImageElement> = ({ currentTarget }) => {
-  currentTarget.dataset.loaded = "";
+const revealPhoto: ReactEventHandler<HTMLImageElement> = ({ currentTarget, type }) => {
+  currentTarget.dataset.loaded = String(type === "load");
 };
 
 export function ServiceHero({
@@ -36,6 +36,7 @@ export function ServiceHero({
         key={content.photo}
         className={s.image}
         onLoad={revealPhoto}
+        onError={revealPhoto}
         src={content.photo}
         srcSet={`${content.smallPhoto} 600w, ${content.photo} 1120w`}
         sizes="(max-width: 46rem) 92vw, (max-width: 82rem) 46vw, 600px"

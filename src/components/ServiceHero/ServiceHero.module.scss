@@ -27,7 +27,11 @@
     object-fit: cover;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .image[data-loaded] {
+    // Cached photos can paint one frame before the browser dispatches load.
+    .image:not([data-loaded]) {
+      opacity: 0;
+    }
+    .image[data-loaded="true"] {
       animation: reveal-photo var(--hero-fade-duration) ease-out;
     }
   }
