@@ -17,7 +17,7 @@ export function HeaderAction({ classNames }: HeaderActionProps) {
   const { id } = usePageContext();
   const locale = useSiteLocale();
   const selectAction = useCallback((session: Session) => primaryAction(id, session), [id]);
-  const state = useSessionSelection(selectAction, id === "provider");
+  const state = useSessionSelection(selectAction, id === "provider" || id === "forProviders");
   const action = state.status === "ready" ? state.value : primaryAction(id);
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);

@@ -1,4 +1,4 @@
-import type { Session } from "@/entities/session";
+import { hasProviderRole, type Session } from "@/entities/session";
 import { joinAnchor, requestAnchor } from "@/shared/navigation/anchors";
 import type { PageContext } from "@/shared/navigation/types";
 import type { PrimaryAction, ProfileActions } from "./types";
@@ -36,7 +36,7 @@ export function primaryAction(
 ): PrimaryAction {
   // The page boundary already masks inaccessible cabinets as a missing page.
   if (id === "forCustomers") return showcaseRequest;
-  if (id === "forProviders") return showcaseJoin;
+  if (id === "forProviders") return session && !hasProviderRole(session) ? showcaseJoin : null;
   if (id === "account") return accountRequest;
   if (id === "provider") return session ? profileActions[session.providerStatus] : null;
   if (id === "service" && service) return { kind: "request.submit", category: service.category };

@@ -555,6 +555,11 @@ export function createGlossary(forms = words) {
       `Register and complete your ${en.profile}. Once it’s verified, you can view and accept ${en.request.many}.`,
       `Registrujte se i popunite ${me.profile}. Nakon provjere moći ćete da pregledate i prihvatate ${me.request.objects}.`,
     ),
+    "join.profile": tr(
+      `Укажите, какие услуги вы оказываете и в каких городах работаете. Это поможет нам предлагать вам подходящие ${ru.request.many}.`,
+      `Tell us what services you offer and which cities you cover so we can match you with relevant ${en.request.many}.`,
+      `Navedite koje usluge pružate i u kojim gradovima radite kako bismo vam predložili odgovarajuće ${me.request.objects}.`,
+    ),
     "faq.partners.requests": tr(
       `Какие ${ru.request.many} я буду получать?`,
       `What ${en.request.many} will I receive?`,

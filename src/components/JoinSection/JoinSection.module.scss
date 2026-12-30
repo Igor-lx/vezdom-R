@@ -7,6 +7,10 @@
     gap: var(--space-5);
     overflow-wrap: anywhere;
   }
+  // Keep the anchor in place without flashing the guest action during session lookup.
+  .root[aria-busy="true"] > * {
+    visibility: hidden;
+  }
   .intro {
     flex: 1 1 28rem;
   }

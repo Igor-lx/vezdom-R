@@ -89,10 +89,10 @@ it.each(profiles)("computes the primary action for %s without changing the showc
     kind: "request.submit",
     target: "#request",
   });
-  expect(primaryAction(page("/partners").id, session)).toEqual({
-    kind: "provider.become",
-    target: "#join",
-  });
+  const provider = ["incomplete", "pending", "provider", "suspended"].includes(profile);
+  expect(primaryAction(page("/partners").id, session)).toEqual(
+    provider ? null : { kind: "provider.become", target: "#join" },
+  );
 });
 
 it.each([
@@ -127,8 +127,8 @@ it("keeps the profile action hidden without a submitted profile or outside its c
   expect(primaryAction(null)).toBeNull();
 });
 
-it("offers the showcase anchor before session resolution and no action for a missing service", () => {
-  expect(primaryAction("forProviders")).toEqual({ kind: "provider.become", target: "#join" });
+it("hides role-specific actions until the session resolves and handles a missing service", () => {
+  expect(primaryAction("forProviders")).toBeNull();
   const known = page("/services/home-repair");
   expect(primaryAction(known.id, undefined, known.service)).toEqual({
     kind: "request.submit",
