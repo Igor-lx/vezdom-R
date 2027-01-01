@@ -5,6 +5,11 @@ import { apiEndpoints } from "../src/shared/config/runtime/api";
 const showcase = "/serbia/ru/partners";
 const telegram = "Продолжить с Telegram";
 const join = "Стать исполнителем";
+const confirmJoin = (page: Page) =>
+  page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Зарегистрироваться как исполнитель" })
+    .click();
 
 async function customer(page: Page) {
   await page.goto(showcase);
@@ -94,6 +99,36 @@ for (const label of ["Войти", "Регистрация"]) {
   );
 }
 
+test("a session refresh cannot transfer an unconfirmed role change to a different customer", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await customer(page);
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: join }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Harry Potter");
+  await page.evaluate((endpoint) => {
+    const original = window.fetch;
+    window.fetch = async (input, init) => {
+      const response = await original(input, init);
+      if (!String(input).startsWith(endpoint)) return response;
+      const data = await response.json();
+      return Response.json({
+        ...data,
+        display_name: "Other customer",
+        data_scope: "other",
+        session_revision: data.session_revision + 1,
+      });
+    };
+  }, apiEndpoints.session);
+  await refresh(page);
+  await expect(header).toContainText("Other customer");
+  await expect(dialog).toHaveCount(0);
+  await header.getByRole("button", { name: join }).click();
+  await expect(dialog).toContainText("Other customer");
+});
+
 for (const trigger of ["header", "#join"]) {
   async function delayJoin(page: Page) {
     await customer(page);
@@ -108,6 +143,7 @@ for (const trigger of ["header", "#join"]) {
       };
     }, apiEndpoints.becomeProvider);
     await page.locator(trigger).getByRole("button", { name: join }).click();
+    await confirmJoin(page);
   }
   test(
     trigger + " keeps one pending role change across countries without forcing a redirect",
@@ -154,10 +190,12 @@ for (const trigger of ["header", "#join"]) {
       };
     }, apiEndpoints.becomeProvider);
     await page.locator(trigger).getByRole("button", { name: join }).click();
+    await confirmJoin(page);
     await expect(page.getByRole("button", { name: "Повторить", exact: true })).toHaveCount(2);
     await expect(page.getByRole("alert")).toContainText("Не удалось");
     const other = trigger === "header" ? "#join" : "header";
     await page.locator(other).getByRole("button", { name: "Повторить" }).click();
+    await confirmJoin(page);
     await expect(page).toHaveURL("/serbia/ru/provider/profile");
     await page.goBack();
     await expect(page.locator("#join a")).toHaveAttribute("href", "/serbia/ru/provider/profile");

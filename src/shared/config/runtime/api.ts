@@ -4,6 +4,7 @@ export const API_PREFIX = "/api/";
 export const apiEndpoints = {
   session: API_PREFIX + "cabinets",
   becomeProvider: API_PREFIX + "portal/provider",
+  submitProviderProfile: API_PREFIX + "portal/provider/profile",
   logout: {
     account: API_PREFIX + "portal/logout",
     company: API_PREFIX + "rentals/logout",

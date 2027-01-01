@@ -13,6 +13,7 @@ import type {
   ActiveSession,
   GuestControls,
   LogoutAction,
+  ActiveProviderScope,
   RequestFocus,
   SelectedSession,
   SessionControls,
@@ -54,7 +55,17 @@ export function providerRegistrationHint(source: AccessSource = "standard") {
   return providerHints[returnPages[source] ?? "profile"];
 }
 
-// An explicit showcase action also opens an existing profile without resetting it.
+export function selectProviderScope(session: Session): ActiveProviderScope {
+  return session.identity === "account"
+    ? { revision: session.revision, owner: session.dataScope }
+    : null;
+}
+
+export function selectProviderCustomer(session: Session): ActiveProviderScope {
+  return hasProviderRole(session) ? null : selectProviderScope(session);
+}
+
+// A sign-in can continue a join request, but cannot grant a role.
 export function accessDestination(
   intent: RegistrationIntent,
   session: Session,
@@ -63,10 +74,13 @@ export function accessDestination(
   const target = returnPages[source];
   if (target === "forCustomers") return target;
   if (target === "accountRequest") return canAccess(session, "account") ? target : null;
+  if (intent !== "provider") return null;
+  if (source === "join") {
+    const customer = selectProviderCustomer(session);
+    if (customer) return { kind: "confirmProvider", customer } as const;
+  }
   if (!canAccess(session, "profile")) return null;
-  const destination = providerDestination(session);
-  if (intent !== "provider" || !destination) return null;
-  return source === "join" || destination === "profile" ? "profile" : null;
+  return source === "join" || providerDestination(session) === "profile" ? "profile" : null;
 }
 
 export function selectProviderOffer(session: Session) {

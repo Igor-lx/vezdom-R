@@ -65,6 +65,33 @@ it("keeps the owner's opaque scope stable across locales and separates market da
   expect(store.requests("serbia").map((item) => item.id)).not.toContain(id);
 });
 
+it("submits only the current provider's profile and retains its review status on login", () => {
+  const store = createMockStore();
+  const email = { method: "email", email: "worker@example.com" } as const;
+  store.verify(email)?.commit("register", "provider");
+  const session = store.session(defaultLocale);
+  expect(store.submitProviderProfile(session.session_revision)).toBe(true);
+  expect(store.submitProviderProfile(session.session_revision)).toBe(false);
+  store.update({ profile: "guest" });
+  store.verify(email)?.commit("signIn", "customer");
+  expect(store.session(defaultLocale)).toMatchObject({
+    data_scope: session.data_scope,
+    auth_method: "email",
+    provider_state: "pending",
+  });
+});
+
+it.each(["guest", "customer", "company", "admin", "suspended"] as const)(
+  "rejects profile submission for %s",
+  (profile) => {
+    const store = createMockStore();
+    store.update({ profile });
+    const before = store.session(defaultLocale);
+    expect(store.submitProviderProfile(before.session_revision)).toBe(false);
+    expect(store.session(defaultLocale)).toEqual(before);
+  },
+);
+
 it("adds a provider role only to the same personal session and retains its identity", () => {
   const store = createMockStore();
   expect(store.becomeProvider(store.get().revision)).toBe(false);
@@ -102,7 +129,7 @@ it("upgrades the same account, retains requests and roles across logout and clea
   const firstId = store.create(draft);
   const customerId = store.create({ ...draft, request_key: crypto.randomUUID() });
   store.update({ profile: "guest" });
-  store.verify({ method: "telegram" })?.commit("signIn", "provider");
+  store.verify({ method: "telegram" })?.commit("register", "provider");
   expect(store.create(draft)).toBe(firstId);
   expect(
     store
@@ -216,7 +243,7 @@ it("remembers seeded and new Telegram identities and keeps their requests and ro
     "Albus Dumbledore",
     "Lord Voldemort",
   ]);
-  store.verify({ method: "telegram" })?.commit("signIn", "provider");
+  store.verify({ method: "telegram" })?.commit("register", "provider");
   const revision = store.get().revision;
   const id = store.create({
     request_key: crypto.randomUUID(),

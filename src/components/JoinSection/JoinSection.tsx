@@ -47,10 +47,12 @@ export function JoinSection({ id, classNames }: JoinSectionProps) {
         <h2 id={titleId} className={s.title}>
           {label}
         </h2>
-        <p className={s.description}>{description}</p>
-        {role.status === "ready" && !isProvider && (
-          <AccessPrompt intent="provider" classNames={s} />
-        )}
+        <div className={s.details}>
+          <p className={s.description}>{description}</p>
+          {role.status === "ready" && !isProvider && (
+            <AccessPrompt intent="provider" classNames={s} />
+          )}
+        </div>
       </div>
       {suspended ? (
         <SuspendedAction className={s.action} />

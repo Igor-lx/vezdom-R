@@ -1,3 +1,5 @@
+@use "../../shared/styles/formPreview";
+
 @layer vezdom.site {
   .root {
     --request-panel-width: 56%;
@@ -27,14 +29,8 @@
   }
   // После подключения формы высоту определяет её содержимое.
   .panel[data-preview] {
-    display: grid;
-    place-items: center;
+    @include formPreview.placeholder;
     min-block-size: var(--request-preview-height);
-    color: var(--muted);
-    font-weight: var(--strong);
-    letter-spacing: 0.08em;
-    text-align: center;
-    text-transform: uppercase;
   }
   @container (width < 44rem) {
     .intro,

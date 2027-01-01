@@ -16,6 +16,10 @@ const showcaseJoin = {
   kind: "provider.become",
 } as const satisfies PrimaryAction;
 
+export function isProviderCabinet(id: PageContext["id"]) {
+  return id === "provider" || id === "profile";
+}
+
 export function primaryAction(
   id: PageContext["id"],
   session?: Session,
@@ -30,7 +34,8 @@ export function primaryAction(
   if (id === "forProviders")
     return session && selectProviderOffer(session) === "join" ? showcaseJoin : null;
   if (id === "account") return accountRequest;
-  if (id === "provider") return session ? profileActions[session.providerStatus] : null;
+  if (isProviderCabinet(id))
+    return session && canAccess(session, id) ? profileActions[session.providerStatus] : null;
   if (id === "service" && service) return { kind: "request.submit", category: service.category };
   return null;
 }

@@ -40,7 +40,6 @@ export default function DemoAccessDialog({ onConfirmed, ...frame }: DemoAccessDi
       )}
       onSuccess={(intent) => {
         onConfirmed(intent, mapSession(publish(locale)));
-        frame.onClose();
       }}
     />
   );

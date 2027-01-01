@@ -7,7 +7,12 @@ import { pageIdentity } from "@/shared/config/locale";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import styles from "./SessionControl.module.scss";
 import { AccessDialog } from "./AccessDialog";
-import { GuestAccessContext, SessionActionsContext } from "./accessContext";
+import {
+  GuestAccessContext,
+  ProviderConfirmationContext,
+  SessionActionsContext,
+} from "./accessContext";
+import { ProviderJoinDialog } from "./ProviderJoinDialog";
 import { selectActiveSession, sessionControls } from "./model";
 import { SessionActions } from "./SessionActions";
 import type {
@@ -16,6 +21,7 @@ import type {
   PageAccessProps,
   DialogMode,
   GuestControls,
+  OpenProviderConfirmation,
   SessionActionsProps,
   SessionButtonsProps,
   SessionControlProps,
@@ -24,15 +30,22 @@ import { useLogout } from "./useLogout";
 import { useSessionFocus } from "./useSessionFocus";
 
 // This scope mounts before the lazy form. Only an open/pending dialog observes navigation.
-function PageAccessDialog({ dialog: Dialog = AccessDialog, ...props }: PageAccessProps) {
+function PageAccessDialog({
+  dialog: Dialog = AccessDialog,
+  action,
+  onClose,
+  classNames,
+}: PageAccessProps) {
   const { t } = useTranslation();
   const current = pageIdentity(useLocation().pathname);
   const [origin] = useState(current);
-  const { onClose } = props;
   useIsomorphicLayoutEffect(() => {
     if (origin !== current) onClose();
   }, [origin, current, onClose]);
   if (origin !== current) return null;
+  if (action.kind === "confirmProvider") {
+    return <ProviderJoinDialog customer={action.customer} onClose={onClose} />;
+  }
   return (
     <Suspense
       fallback={
@@ -41,7 +54,13 @@ function PageAccessDialog({ dialog: Dialog = AccessDialog, ...props }: PageAcces
         </span>
       }
     >
-      <Dialog {...props} />
+      <Dialog
+        mode={action.kind}
+        source={action.kind === "switchTelegram" ? "switchAccount" : action.source}
+        initialIntent={action.kind === "switchTelegram" ? undefined : action.intent}
+        onClose={onClose}
+        classNames={classNames}
+      />
     </Suspense>
   );
 }
@@ -62,6 +81,9 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
   );
 
   const close = useCallback(() => setMode(null), []);
+  const confirmProvider = useCallback<OpenProviderConfirmation>((customer) => {
+    setMode({ kind: "confirmProvider", customer });
+  }, []);
   const guest = useMemo(() => {
     function open(
       kind: AccessMode,
@@ -126,24 +148,19 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
   );
   if (mode?.kind === "switchTelegram") {
     if (mode.revision !== revision || !active?.canSwitchTelegram) setMode(null);
-  } else if (mode && actions.kind === "signedIn") {
+  } else if (mode && mode.kind !== "confirmProvider" && actions.kind === "signedIn") {
     // A background error cannot confirm a change of identity. Keep the guest draft in memory.
     setMode(null);
   }
 
   return (
-    <GuestAccessContext value={actions.kind === "guest" ? guest : null}>
-      <SessionActionsContext value={actions}>{children}</SessionActionsContext>
-      {mode && (
-        <PageAccessDialog
-          mode={mode.kind}
-          source={mode.kind === "switchTelegram" ? "switchAccount" : mode.source}
-          initialIntent={mode.kind === "switchTelegram" ? undefined : mode.intent}
-          onClose={close}
-          classNames={classNames}
-          dialog={dialog}
-        />
-      )}
-    </GuestAccessContext>
+    <ProviderConfirmationContext value={confirmProvider}>
+      <GuestAccessContext value={actions.kind === "guest" ? guest : null}>
+        <SessionActionsContext value={actions}>{children}</SessionActionsContext>
+        {mode && (
+          <PageAccessDialog action={mode} onClose={close} classNames={classNames} dialog={dialog} />
+        )}
+      </GuestAccessContext>
+    </ProviderConfirmationContext>
   );
 }

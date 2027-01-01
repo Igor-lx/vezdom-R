@@ -44,14 +44,14 @@ it.each([
 );
 
 it.each([
-  ["customer", "absent", "incomplete", "profile"],
-  ["incomplete", "incomplete", "incomplete", "profile"],
-  ["pending", "pending", "pending", null],
-  ["provider", "approved", "approved", null],
-  ["suspended", "suspended", "suspended", null],
+  ["customer", "absent"],
+  ["incomplete", "incomplete"],
+  ["pending", "pending"],
+  ["provider", "approved"],
+  ["suspended", "suspended"],
 ] as const)(
-  "replays %s for both methods without opening a session on selection",
-  (preset, before, after, target) => {
+  "signing in as %s never adds a provider role, even with join intent",
+  (preset, expected) => {
     const store = createMockStore();
     const guest = store.get();
     store.setLoginProfile(preset);
@@ -65,12 +65,20 @@ it.each([
         expect(store.verify(login)?.commit("signIn", intent) ?? false).toBe(true);
         const response = sessionSchema.parse(store.session(defaultLocale));
         const session = mapSession(response);
-        const expected = intent === "provider" ? after : before;
         expect(response.roles).toEqual(expected === "absent" ? ["client"] : ["client", "provider"]);
         expect(response.auth_method).toBe(login.method);
         expect(response.display_name).toBe("Harry Potter");
         expect(session.providerStatus).toBe(expected);
-        expect(accessDestination(intent, session)).toBe(intent === "provider" ? target : null);
+        expect(accessDestination(intent, session, "join")).toEqual(
+          intent !== "provider" || expected === "suspended"
+            ? null
+            : expected === "absent"
+              ? {
+                  kind: "confirmProvider",
+                  customer: { owner: session.dataScope, revision: session.revision },
+                }
+              : "profile",
+        );
         store.update({ profile: "guest" });
         expect(store.getLoginProfile()).toBe(preset);
         expect(selectCabinets(mapSession(store.session(defaultLocale)))).toEqual([]);

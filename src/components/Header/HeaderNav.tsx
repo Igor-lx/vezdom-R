@@ -7,6 +7,7 @@ import { useSectionHome } from "@/shared/navigation/useSectionHome";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { NavLinks, Separator, type NavLinkItem } from "@/shared/ui";
 import { pageAnchors } from "@/shared/navigation/anchors";
+import { isProviderCabinet } from "./model/navigation";
 import type { HeaderNavProps } from "./types";
 import styles from "./Header.module.scss";
 
@@ -14,7 +15,7 @@ export function HeaderNav({ classNames }: HeaderNavProps) {
   const { t } = useTranslation("terms");
   const { id, kind } = usePageContext();
   const showHome = kind !== "showcase";
-  const showHomeSeparator = showHome && (id === "provider" || SHOW_RIGHT_HOME_SEPARATOR);
+  const showHomeSeparator = showHome && (isProviderCabinet(id) || SHOW_RIGHT_HOME_SEPARATOR);
   const home = useSectionHome();
   const s = useStyleMap(styles, classNames);
   const homeSeparator = useRootClass(s.homeSeparator);

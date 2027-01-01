@@ -1,9 +1,8 @@
 @layer vezdom.site {
   .root {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-5);
     overflow-wrap: anywhere;
   }
@@ -12,25 +11,52 @@
     visibility: hidden;
   }
   .intro {
-    flex: 1 1 28rem;
+    container-type: inline-size;
   }
   .title {
     font-size: var(--section-title-size);
     text-wrap: balance;
   }
-  .description {
+  .details {
+    // Резерв под описание и две строки приглашения к входу. Текст может расти.
+    --access-gap: var(--space-7);
+    --description-lines: 2;
+    font-size: clamp(var(--text-size), 1.4vw, 1.125rem);
+    min-block-size: calc((var(--description-lines) + 2) * 1lh + var(--access-gap));
     margin-top: var(--space-4);
+  }
+  @container (width < 34rem) {
+    .details {
+      --description-lines: 3;
+    }
+  }
+  @container (width < 22rem) {
+    .details {
+      --description-lines: 4;
+    }
+    .title:lang(en) {
+      min-block-size: 2lh;
+    }
+  }
+  .description {
     max-inline-size: 56ch;
     color: var(--muted);
-    font-size: clamp(var(--text-size), 1.4vw, 1.125rem);
     text-wrap: pretty;
   }
   .action {
     max-width: 100%;
   }
   .failure {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     color: var(--error);
+  }
+  @media (max-width: 56rem) {
+    .root {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .action {
+      justify-self: start;
+    }
   }
   @media (max-width: 46rem) {
     .action {

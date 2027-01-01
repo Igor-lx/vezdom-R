@@ -10,7 +10,7 @@ import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
 import { Button, Link, Separator, buttonStyles } from "@/shared/ui";
-import { primaryAction } from "./model/navigation";
+import { isProviderCabinet, primaryAction } from "./model/navigation";
 import { ProfileStatus } from "./ProfileStatus";
 import type { HeaderActionProps } from "./types";
 import styles from "./Header.module.scss";
@@ -24,7 +24,7 @@ export function HeaderAction({ classNames }: HeaderActionProps) {
   );
   const state = useSessionSelection(
     selectAction,
-    id === "provider" || id === "forProviders" || id === "forCustomers",
+    isProviderCabinet(id) || id === "forProviders" || id === "forCustomers",
   );
   const guest = useContext(GuestAccessContext);
   const action = state.status === "ready" ? state.value : primaryAction(id, undefined, service);

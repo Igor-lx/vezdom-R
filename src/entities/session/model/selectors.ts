@@ -18,7 +18,11 @@ export function canAccess(session: Session, access: PageAccess) {
     case "account":
       return session.identity === "account";
     case "profile":
-      return session.identity === "account" && session.providerStatus !== "suspended";
+      return (
+        session.identity === "account" &&
+        hasProviderRole(session) &&
+        session.providerStatus !== "suspended"
+      );
     case "provider":
       return providerDestination(session) === "provider";
     case "company":

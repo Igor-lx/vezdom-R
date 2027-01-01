@@ -40,6 +40,12 @@ export function createMockStore() {
   const additions = new Map<string, StoredRequest>();
   const listeners = new Set<Listener>();
   const notify = () => listeners.forEach((listener) => listener());
+  function changeProfile(profile: PersonalProfile) {
+    const method = scenario.method ?? scenarioMethod(scenario.profile);
+    savedProfiles.set(owner, profile);
+    scenario = { ...scenario, profile, method, revision: scenario.revision + 1 };
+    notify();
+  }
   return {
     subscribe(listener: Listener) {
       listeners.add(listener);
@@ -120,7 +126,8 @@ export function createMockStore() {
           if (!existing && operation !== "register") return false;
           let profile = existing ?? "customer";
           if (guest && preset !== "auto" && preset !== "newTelegram") profile = preset;
-          if (intent === "provider") profile = withProviderRole(profile);
+          if (operation === "register" && intent === "provider")
+            profile = withProviderRole(profile);
           if (account) {
             telegram.commit(account);
             if (freshTelegram) loginProfile = "auto";
@@ -142,12 +149,17 @@ export function createMockStore() {
     becomeProvider(revision: number) {
       if (scenario.revision !== revision || !isPersonal(scenario.profile)) return false;
       const profile = withProviderRole(scenario.profile);
-      if (profile !== scenario.profile) {
-        const method = scenario.method ?? scenarioMethod(scenario.profile);
-        savedProfiles.set(owner, profile);
-        scenario = { ...scenario, profile, method, revision: revision + 1 };
-        notify();
-      }
+      if (profile !== scenario.profile) changeProfile(profile);
+      return true;
+    },
+    submitProviderProfile(revision: number) {
+      const { profile } = scenario;
+      if (
+        scenario.revision !== revision ||
+        (profile !== "incomplete" && profile !== "pending" && profile !== "provider")
+      )
+        return false;
+      changeProfile("pending");
       return true;
     },
     reset() {

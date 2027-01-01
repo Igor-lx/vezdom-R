@@ -5,7 +5,7 @@ import { defaultLocale } from "@/shared/config/locale";
 import {
   changeIdentity,
   completeLogout,
-  completeProviderJoin,
+  completeProviderChange,
   dataKeys,
   privateQuery,
   sessionQueryKey,
@@ -37,7 +37,7 @@ it("rejects provider confirmation for another owner even when revisions match", 
   const current = sessionFor("customer", locale);
   client.setQueryData(sessionQueryKey(), current);
   const session = sessionFor("incomplete", locale);
-  expect(completeProviderJoin(client, session, current.session_revision)).toBe(false);
+  expect(completeProviderChange(client, session, current.session_revision)).toBe(false);
   expect(client.getQueryData(sessionQueryKey())).toEqual(current);
   client.clear();
 });
@@ -48,7 +48,7 @@ it("ignores a late provider role after switching accounts", () => {
   const current = { ...sessionFor("customer", locale), session_revision: 10 };
   const session = { ...sessionFor("incomplete", locale), session_revision: 9 };
   client.setQueryData(sessionQueryKey(), current);
-  expect(completeProviderJoin(client, session, 8)).toBe(false);
+  expect(completeProviderChange(client, session, 8)).toBe(false);
   expect(client.getQueryData(sessionQueryKey())).toEqual(current);
   client.clear();
 });

@@ -18,6 +18,13 @@ function logoutAt(path: string) {
     request(path, logoutSchema, undefined, { session_revision: revision });
 }
 
+function providerChange(path: string) {
+  return ({ lang, country }: SiteLocale, revision: number) =>
+    request(path + "?lang=" + lang + "&country=" + country, sessionSchema, undefined, {
+      session_revision: revision,
+    });
+}
+
 export const api = {
   session: (locale?: SiteLocale, signal?: AbortSignal) =>
     request(
@@ -28,13 +35,8 @@ export const api = {
       signal,
     ),
   logout: logoutAt(apiEndpoints.logout.account),
-  becomeProvider: ({ lang, country }: SiteLocale, revision: number) =>
-    request(
-      apiEndpoints.becomeProvider + "?lang=" + lang + "&country=" + country,
-      sessionSchema,
-      undefined,
-      { session_revision: revision },
-    ),
+  becomeProvider: providerChange(apiEndpoints.becomeProvider),
+  submitProviderProfile: providerChange(apiEndpoints.submitProviderProfile),
   logoutCompany: logoutAt(apiEndpoints.logout.company),
   logoutManager: logoutAt(apiEndpoints.logout.manager),
   requests: (country: Country, signal?: AbortSignal) =>

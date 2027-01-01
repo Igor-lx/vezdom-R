@@ -87,7 +87,7 @@ it.each(profiles)("only admits permitted accounts to the profile editor for %s",
   const session = mapSession(sessionFor(profile, defaultLocale));
   const editor = page("/provider/profile");
   expect(canAccess(session, editor.access)).toBe(
-    ["customer", "incomplete", "pending", "provider"].includes(profile),
+    ["incomplete", "pending", "provider"].includes(profile),
   );
 });
 
@@ -118,6 +118,7 @@ it.each([
       ? { kind: "support.contact" }
       : { kind: "provider.profile.edit", target: "profile" };
   expect(action).toEqual({ ...control, label, tone });
+  expect(primaryAction("profile", session)).toBe(profile === "suspended" ? null : action);
   expect(primaryAction("provider", { ...session, displayName: "Updated" })).toBe(action);
 });
 
@@ -129,7 +130,13 @@ it("opens a dedicated request page from the cabinet and hides the action there",
   expect(primaryAction(page("/account/request").id)).toBeNull();
 });
 
-it("keeps the profile action hidden without a submitted profile or outside its cabinet", () => {
+it("shows incomplete status only in the editor until the first submission", () => {
+  expect(primaryAction("profile", mapSession(sessionFor("incomplete", defaultLocale)))).toEqual({
+    kind: "provider.profile.edit",
+    target: "profile",
+    label: "profile.incomplete",
+    tone: "error",
+  });
   expect(primaryAction("provider")).toBeNull();
   for (const profile of ["guest", "incomplete", "customer"] as const) {
     expect(primaryAction("provider", mapSession(sessionFor(profile, defaultLocale)))).toBeNull();

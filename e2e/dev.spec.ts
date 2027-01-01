@@ -184,8 +184,8 @@ test("the header keeps the request link for customers and links providers to the
   await expect(edit).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
-  await expect(edit).toHaveCount(0);
-  await expect(header.getByRole("status")).toHaveCount(0);
+  await expect(edit).toBeVisible();
+  await expect(header.getByRole("status")).toHaveText("Профиль: Подтверждён");
   await page.goBack();
   await expect(edit).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -340,8 +340,13 @@ test("the profile indicator follows the active Telegram account and locale at co
     await trigger.focus();
     await page.keyboard.press("Enter");
     const help = page.getByRole("dialog", { name: "Профиль", exact: true });
-    await expect(help.locator("dt")).toHaveText(["Подтверждён", "На проверке", "Приостановлен"]);
-    await expect(help.locator("dd")).toHaveCount(3);
+    await expect(help.locator("dt")).toHaveText([
+      "Подтверждён",
+      "На проверке",
+      "Не заполнен",
+      "Приостановлен",
+    ]);
+    await expect(help.locator("dd")).toHaveCount(4);
     expect(await help.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await expect(help.getByRole("link", { name: contactLabel })).toHaveAttribute(
       "href",
@@ -453,7 +458,7 @@ test("the profile indicator follows the active Telegram account and locale at co
   await checkAlignment();
   await header.getByRole("link", { name: "Uredite profil" }).click();
   await expect(page).toHaveURL("/montenegro/me/provider/profile");
-  await expect(status).toHaveCount(0);
+  await expect(status).toHaveText("Profil: Potvrđen");
 });
 
 test("an incomplete provider gets the form via links and the showcase for a stale history entry", async ({
@@ -1121,42 +1126,47 @@ test("language changes keep an authorized page mounted and logout clears both lo
 
 for (const [profile, name, path, logout, home] of [
   ["customer", "Harry Potter", "account", "/api/portal/logout", "/montenegro/ru"],
-  ["customer", "Harry Potter", "provider/profile", "/api/portal/logout", "/montenegro/ru/partners"],
+  [
+    "incomplete",
+    "Harry Potter",
+    "provider/profile",
+    "/api/portal/logout",
+    "/montenegro/ru/partners",
+  ],
   ["company", "Adria Rent", "car-rental/company", "/api/rentals/logout", "/montenegro/ru/partners"],
   ["admin", "Елена Орлова", "_office", "/api/workflow/admin/logout", "/montenegro/ru"],
   ["admin", "Елена Орлова", "_office/customers", "/api/workflow/admin/logout", "/montenegro/ru"],
   ["admin", "Елена Орлова", "_office/rentals", "/api/workflow/admin/logout", "/montenegro/ru"],
 ] as const) {
-  test(
-    "plain name and direct sign-out return to the section home from " + path,
-    async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 780 });
-      await page.goto("/montenegro/ru/dev/mocks");
-      await scenario(page, "Текущая сессия", profile);
-      const banner = page.getByRole("banner");
-      await expect(banner.getByText(name)).toBeVisible();
-      await expect(banner.getByRole("link", { name })).toHaveCount(0);
-      await expect(banner.getByRole("button", { name })).toHaveCount(0);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-        320,
-      );
-      await openDemoPage(page, path);
-      await expect(page).toHaveURL("/montenegro/ru/" + path);
-      await expect(page.locator("main [role=status]")).toHaveCount(0);
-      const request = page.waitForRequest(
-        (r) => r.method() === "POST" && new URL(r.url()).pathname === logout,
-      );
-      await clickButton(page, "Выйти");
-      await request;
-      await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
-      await expect(page).toHaveURL(home);
-      await expect(page.locator("main h1")).toHaveText(
-        glossary.terms[home.endsWith("/partners") ? "partners.title" : "hero.title"].ru,
-      );
-      await page.goBack();
-      await expect(page).toHaveURL("/montenegro/ru/dev");
-    },
-  );
+  test("direct sign-out returns to the section home from " + path, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page.goto("/montenegro/ru/dev/mocks");
+    await scenario(page, "Текущая сессия", profile);
+    const banner = page.getByRole("banner");
+    await expect(banner.getByText(name)).toBeVisible();
+    await expect(banner.getByRole("link", { name })).toHaveCount(0);
+    if (profile === "incomplete")
+      await expect(banner.getByRole("button", { name: "Сменить аккаунт · " + name })).toBeVisible();
+    else await expect(banner.getByRole("button", { name })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    await openDemoPage(page, path);
+    await expect(page).toHaveURL("/montenegro/ru/" + path);
+    await expect(page.locator("main [role=status]")).toHaveCount(0);
+    const request = page.waitForRequest(
+      (r) => r.method() === "POST" && new URL(r.url()).pathname === logout,
+    );
+    await clickButton(page, "Выйти");
+    await request;
+    await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
+    await expect(page).toHaveURL(home);
+    await expect(page.locator("main h1")).toHaveText(
+      glossary.terms[home.endsWith("/partners") ? "partners.title" : "hero.title"].ru,
+    );
+    await page.goBack();
+    await expect(page).toHaveURL("/montenegro/ru/dev");
+  });
 }
 
 test("a rejected logout keeps the current cabinet open until retry succeeds", async ({ page }) => {

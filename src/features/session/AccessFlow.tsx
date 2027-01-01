@@ -35,7 +35,8 @@ export function AccessFlow({
   const provider = state.intent === "provider";
   const registering = state.mode === "register";
   function complete(identity: VerifiedIdentity, operation: AccessOperation) {
-    if (identity.commit(operation, state.intent)) onSuccess(state.intent);
+    const role = operation === "register" ? state.intent : "customer";
+    if (identity.commit(operation, role)) onSuccess(state.intent);
     else dispatch({ type: "expired", intent: initialIntent });
   }
 

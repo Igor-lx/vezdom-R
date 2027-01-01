@@ -18,7 +18,7 @@ export function completeLogout(client: QueryClient, revision: number) {
   }
 }
 
-export function completeProviderJoin(
+export function completeProviderChange(
   client: QueryClient,
   confirmed: SessionResponse,
   expected: number,

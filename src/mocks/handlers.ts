@@ -32,14 +32,16 @@ function sessionResponse(request: Request) {
 
 export const handlers = [
   http.get(apiEndpoints.session, ({ request }) => sessionResponse(request)),
-  http.post(apiEndpoints.becomeProvider, async ({ request }) => {
-    const body = sessionRevisionSchema.safeParse(await request.json().catch(() => null));
-    const error = await simulate();
-    if (error) return error;
-    if (!body.success || !store.becomeProvider(body.data.session_revision))
-      return HttpResponse.json({ error: "session_changed" }, { status: 409 });
-    return sessionResponse(request);
-  }),
+  ...(["becomeProvider", "submitProviderProfile"] as const).map((operation) =>
+    http.post(apiEndpoints[operation], async ({ request }) => {
+      const body = sessionRevisionSchema.safeParse(await request.json().catch(() => null));
+      const error = await simulate();
+      if (error) return error;
+      if (!body.success || !store[operation](body.data.session_revision))
+        return HttpResponse.json({ error: "session_changed" }, { status: 409 });
+      return sessionResponse(request);
+    }),
+  ),
   ...Object.values(apiEndpoints.logout).map((path) =>
     http.post(path, async ({ request }) => {
       const body = sessionRevisionSchema.safeParse(await request.json().catch(() => null));

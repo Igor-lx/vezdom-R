@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui";
 import type { ProviderButtonProps } from "./types";
-import { useBecomeProvider } from "./useBecomeProvider";
+import { useProviderAction } from "./useBecomeProvider";
 
 export function BecomeProviderButton({
   className,
@@ -10,7 +10,7 @@ export function BecomeProviderButton({
   errorClassName,
 }: ProviderButtonProps) {
   const { t } = useTranslation("terms");
-  const { start, pending, failed, opensDialog } = useBecomeProvider();
+  const { start, pending, failed } = useProviderAction();
   return (
     <>
       <Button
@@ -19,7 +19,7 @@ export function BecomeProviderButton({
         onClick={start}
         loading={pending}
         disabled={!start}
-        aria-haspopup={opensDialog ? "dialog" : undefined}
+        aria-haspopup="dialog"
         title={failed ? t("join.failed") : undefined}
       >
         {failed ? t("retry", { ns: "translation" }) : t("provider.become")}

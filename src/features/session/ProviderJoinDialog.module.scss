@@ -1,0 +1,52 @@
+@use "./dialog";
+
+@layer vezdom.site {
+  .root {
+    @include dialog.position;
+  }
+  .copy {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-4);
+    color: var(--muted);
+    text-wrap: balance;
+    @container (width >= 28rem) {
+      > p {
+        white-space: pre-line;
+      }
+    }
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block-end: var(--space-4);
+    border-bottom: 1px solid var(--line);
+    font-weight: var(--strong);
+    color: var(--primary);
+    overflow-wrap: anywhere;
+    svg {
+      flex: none;
+      width: var(--icon-sm);
+      height: var(--icon-sm);
+    }
+  }
+  .actions {
+    display: grid;
+    gap: var(--space-2);
+    margin-inline: var(--dialog-action-inset);
+    padding-block-start: var(--space-2);
+    > button {
+      text-wrap: balance;
+    }
+  }
+  .cancel {
+    justify-self: end;
+    font-weight: var(--regular);
+    min-height: var(--control);
+    text-decoration: underline;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+}

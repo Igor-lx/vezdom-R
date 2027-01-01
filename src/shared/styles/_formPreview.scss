@@ -1,0 +1,9 @@
+@mixin placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-weight: var(--strong);
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}

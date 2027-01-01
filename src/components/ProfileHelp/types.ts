@@ -2,7 +2,7 @@ import type { StyleProps } from "@/shared/styles";
 import type { Session } from "@/entities/session";
 import type { StatusTone } from "@/shared/ui";
 
-type ProfileStatus = Exclude<Session["providerStatus"], "absent" | "incomplete">;
+type ProfileStatus = Exclude<Session["providerStatus"], "absent">;
 export type ProfileAction = {
   label: `profile.${ProfileStatus}`;
   tone: StatusTone;

@@ -7,6 +7,7 @@ import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useStyleMap } from "@/shared/styles";
 import { Dropdown, Link, Separator } from "@/shared/ui";
+import { isProviderCabinet } from "./model/navigation";
 import type { CabinetMenuProps } from "./types";
 import styles from "./LocaleMenu.module.scss";
 
@@ -30,9 +31,9 @@ export function CabinetMenu({ classNames }: CabinetMenuProps) {
             {t(customer)}
             {id === "account" && <Check className={s.check} aria-hidden="true" />}
           </Link>
-          <Link className={s.link} end to={href(provider.page, locale)}>
+          <Link className={s.link} end={!isProviderCabinet(id)} to={href(provider.page, locale)}>
             {t(provider.label)}
-            {id === provider.page && <Check className={s.check} aria-hidden="true" />}
+            {isProviderCabinet(id) && <Check className={s.check} aria-hidden="true" />}
           </Link>
         </Dropdown>
       ) : (

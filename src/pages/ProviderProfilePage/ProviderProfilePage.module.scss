@@ -1,0 +1,24 @@
+@use "../../shared/styles/formPreview";
+
+@layer vezdom.site {
+  .content {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 44rem;
+    margin-block-start: var(--space-6);
+  }
+  .preview {
+    @include formPreview.placeholder;
+    min-block-size: clamp(12rem, 35svh, 24rem);
+    background: var(--wash);
+  }
+  .submit {
+    justify-self: end;
+    @media (width <= 30rem) {
+      justify-self: stretch;
+    }
+  }
+  .failure {
+    color: var(--error);
+  }
+}

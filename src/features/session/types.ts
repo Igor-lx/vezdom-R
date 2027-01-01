@@ -25,6 +25,17 @@ export type ProviderButtonProps = Pick<ButtonProps, "className" | "classNames"> 
   showFailure?: boolean;
   errorClassName?: string;
 };
+export type ProviderOperation = "becomeProvider" | "submitProviderProfile";
+export type ProviderScope = { revision: number; owner: string };
+export type ActiveProviderScope = ProviderScope | null;
+export type OpenProviderConfirmation = (customer: ProviderScope) => void;
+export type ProviderConfirmationValue = OpenProviderConfirmation | null;
+export type ProviderJoinDialogProps = StyleProps<
+  "root" | "identity" | "copy" | "actions" | "cancel"
+> & {
+  customer: ProviderScope;
+  onClose: VoidFunction;
+};
 export type SessionControls =
   | GuestControls
   | { kind: "loading" }
@@ -69,6 +80,7 @@ export type AccessReturnPages = Record<AccessSource, "accountRequest" | "forCust
 export type DialogMode =
   | { kind: AccessMode; intent: RegistrationIntent; source: AccessSource }
   | { kind: "switchTelegram"; revision: number }
+  | { kind: "confirmProvider"; customer: ProviderScope }
   | null;
 type DialogStyles = StyleProps<"dialog" | "heading" | "signIn" | "hint" | "picker">;
 export type DialogFrame = DialogStyles & {
@@ -123,7 +135,11 @@ export type RegistrationCompletionProps = StyleProps<
   onBack: VoidFunction;
 };
 type AccessRenderer = { dialog?: ComponentType<DialogFrame> };
-export type PageAccessProps = DialogFrame & AccessRenderer;
+export type PageAccessProps = DialogStyles &
+  AccessRenderer & {
+    action: NonNullable<DialogMode>;
+    onClose: VoidFunction;
+  };
 export type SessionControlProps = SessionStyles &
   DialogStyles &
   AccessRenderer & { children: ReactNode };
