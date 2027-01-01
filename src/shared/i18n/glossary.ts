@@ -541,7 +541,7 @@ export function createGlossary(forms = words) {
     ),
     how: tr("Как это работает", "How it works", "Kako funkcioniše"),
     about: tr("О сервисе", "About the service", "O servisu"),
-    "hero.title": tr("Найдём специалиста", "Find a specialist", "Pronađite stručnjaka"),
+    "hero.title": tr("Подберём специалиста", "Find a specialist", "Pronađite stručnjaka"),
     "hero.lead": tr(
       `Нужен мастер, квартира или сотрудник? Расскажите, что вам нужно. ${cap(ru.manager.one)} уточнит детали, подберёт ${ru.provider.of} и поможет согласовать цену и сроки.`,
       `Need a tradesperson, an apartment or a new employee? Tell us what you need. A ${en.manager} will find a ${en.provider.one} and help you agree on a price and timeline.`,
@@ -708,7 +708,7 @@ export function createGlossary(forms = words) {
     ),
     "about.matching": tr("Стоимость наших услуг", "What our services cost", "Cijena naših usluga"),
     "about.matching.text": tr(
-      `Для ${ru.customer.of} подбор бесплатный. Мы найдём ${ru.provider.of} и поможем согласовать цену и сроки работ.`,
+      `Для ${ru.customer.of} подбор бесплатный. Мы подберём ${ru.provider.of} и поможем согласовать цену и сроки работ.`,
       `Matching is free for ${en.customer.many}. We find a ${en.provider.one} and help you agree on a price and timeline.`,
       `Izbor je besplatan za ${me.customer.of}. Pronaći ćemo ${me.provider.of} i pomoći vam da dogovorite cijenu i rok.`,
     ),

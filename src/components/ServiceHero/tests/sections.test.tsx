@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { initI18n } from "@/shared/i18n";
+import { glossary } from "@/shared/i18n/glossary";
 import { AboutService } from "@/components/AboutService/AboutService";
 import { HowItWorks } from "@/components/HowItWorks/HowItWorks";
 import { RequestSection } from "@/components/RequestSection/RequestSection";
@@ -8,6 +9,7 @@ import { ServiceHero } from "../ServiceHero";
 
 it("allows independent sections in another order without a router or page heading", async () => {
   await initI18n("ru");
+  const title = glossary.terms["hero.title"].ru;
   const view = render(
     <>
       <AboutService id="info" />
@@ -17,12 +19,10 @@ it("allows independent sections in another order without a router or page headin
   );
   expect(view.getAllByRole("heading", { level: 2 }).map((el) => el.textContent)).toEqual([
     "VEZDOM — сервис подбора",
-    "Найдём специалиста",
+    title,
     "Как это работает",
   ]);
-  expect(
-    view.getByRole("heading", { name: "Найдём специалиста" }).classList.contains("custom-title"),
-  ).toBe(true);
+  expect(view.getByRole("heading", { name: title }).classList.contains("custom-title")).toBe(true);
   expect(view.getByRole("list").closest("section")?.id).toBe("process");
   expect(view.getAllByRole("listitem")).toHaveLength(3);
   const details = view.container.querySelectorAll("#info h3");

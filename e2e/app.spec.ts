@@ -12,7 +12,7 @@ test("the app opens the home page directly with no development UI", async ({ pag
   });
   await page.goto("/?from=start#top");
   await expect(page).toHaveURL(/\/montenegro\/ru\?from=start#top$/);
-  await expect(page.locator("main h1")).toHaveText("Найдём специалиста");
+  await expect(page.locator("main h1")).toHaveText(glossary.terms["hero.title"].ru);
   const layout = await page.locator("main").evaluate((main) => {
     const header = document.querySelector("header")!.getBoundingClientRect();
     const footer = document.querySelector("footer")!.getBoundingClientRect();
@@ -28,7 +28,7 @@ test("the app opens the home page directly with no development UI", async ({ pag
   await expect(page).toHaveURL(/\/montenegro\/ru\/sign-in$/);
   await expect(page.locator("h1")).toHaveText("Вход");
   await page.getByRole("banner").getByRole("link", { name: "VEZDOM", exact: true }).click();
-  await expect(page.locator("h1")).toHaveText("Найдём специалиста");
+  await expect(page.locator("h1")).toHaveText(glossary.terms["hero.title"].ru);
   expect(tools).toEqual([]);
 });
 

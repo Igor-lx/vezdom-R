@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { glossary } from "../src/shared/i18n/glossary";
 import { SESSION_NAME_LIMIT, SHOW_RIGHT_HOME_SEPARATOR } from "../src/shared/config/tuning/layout";
 import { chooseSection, sectionMenu } from "./section";
 
@@ -853,7 +854,7 @@ test("mobile audience switch keeps the active account and fits next to a long na
   for (const label of ["Исполнителям", "Заказчикам"]) {
     await chooseSection(page, label);
     await expect(page.locator("main h1")).toHaveText(
-      label === "Заказчикам" ? "Найдём специалиста" : "Предложите свои услуги",
+      glossary.terms[label === "Заказчикам" ? "hero.title" : "partners.title"].ru,
     );
     await expect(account).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -1150,7 +1151,7 @@ for (const [profile, name, path, logout, home] of [
       await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
       await expect(page).toHaveURL(home);
       await expect(page.locator("main h1")).toHaveText(
-        home.endsWith("/partners") ? "Предложите свои услуги" : "Найдём специалиста",
+        glossary.terms[home.endsWith("/partners") ? "partners.title" : "hero.title"].ru,
       );
       await page.goBack();
       await expect(page).toHaveURL("/montenegro/ru/dev");
@@ -1190,7 +1191,7 @@ test("a rejected logout keeps the current cabinet open until retry succeeds", as
   await clickButton(page, "Повторить выход");
   await expect(banner.getByRole("button", { name: "Войти" })).toBeVisible();
   await expect(page).toHaveURL("/montenegro/ru");
-  await expect(page.locator("main h1")).toHaveText("Найдём специалиста");
+  await expect(page.locator("main h1")).toHaveText(glossary.terms["hero.title"].ru);
   await page.goBack();
   await expect(page).toHaveURL("/montenegro/ru/dev");
 });

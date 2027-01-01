@@ -21,6 +21,7 @@ import { defaultLocale } from "@/shared/config/locale";
 import { SHOW_PAGE_COUNTRY } from "@/shared/config/tuning/layout";
 import { SessionButtons, SessionControl } from "@/features/session/SessionControl";
 import { initI18n } from "@/shared/i18n";
+import { glossary } from "@/shared/i18n/glossary";
 import { appRoutes } from "../router/routes";
 import { Providers } from "../providers/Providers";
 
@@ -153,7 +154,7 @@ it("switches audiences without rendering the header, footer or account again", a
       heading === "Исполнителям" ? "/montenegro/ru/provider/safety" : "/montenegro/ru/safety",
     );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      heading === "Заказчикам" ? "Найдём специалиста" : "Предложите свои услуги",
+      glossary.terms[heading === "Заказчикам" ? "hero.title" : "partners.title"].ru,
     );
     expect(document.activeElement).toBe(trigger);
     for (const component of unchanged) expect(component).not.toHaveBeenCalled();
