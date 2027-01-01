@@ -3,7 +3,6 @@
 @layer vezdom.site {
   .root {
     --completion-gap: var(--space-6);
-    --agreement-gap: var(--space-5);
     @include dialog.access-copy;
     display: grid;
     min-width: 0;
@@ -17,7 +16,6 @@
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--space-4);
     align-items: center;
-    color: var(--muted);
     text-wrap: pretty;
     > [role="status"] {
       display: grid;
@@ -32,6 +30,7 @@
       }
     }
     p {
+      @include dialog.registration-copy;
       grid-column: 1 / -1;
       // На узких экранах перенос между предложениями работает как обычный пробел.
       @container (min-width: 25rem) {
@@ -91,7 +90,6 @@
   @media (max-width: 420px), (max-height: 700px) {
     .root {
       --completion-gap: var(--space-5);
-      --agreement-gap: var(--space-4);
       padding-block: 0;
     }
   }

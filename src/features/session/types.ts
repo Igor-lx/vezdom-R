@@ -108,7 +108,7 @@ export type AccessEvent =
   | { type: "missing"; identity: VerifiedIdentity }
   | { type: "back"; intent: RegistrationIntent }
   | { type: "expired"; intent: RegistrationIntent };
-export type RegistrationAgreementProps = StyleProps<"acceptance" | "link"> & {
+export type RegistrationAgreementProps = StyleProps<"acceptance" | "lead" | "ending" | "link"> & {
   checked: boolean;
   disabled?: boolean;
   onChange: (checked: boolean) => void;

@@ -39,7 +39,9 @@ export function RegistrationAgreement({
           t={t}
           i18nKey="auth.accept_terms"
           components={{
+            lead: <label className={s.lead} htmlFor={controlId} />,
             text: <label htmlFor={controlId} />,
+            ending: <span className={s.ending} />,
             termsLink: <Link to={terms} target="_blank" className={s.link} />,
             policyLink: <Link to={privacy} target="_blank" className={s.link} />,
           }}

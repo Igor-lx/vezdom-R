@@ -275,9 +275,9 @@ export function createGlossary(forms = words) {
     "auth.sign_up": signUp,
     "auth.register": tr("Регистрация", "Registration", "Registracija"),
     "auth.accept_terms": tr(
-      `<text>Я прочитал(а) и принимаю</text> <termsLink>${termsInAgreement.ru}</termsLink> <text>и</text> <policyLink>${privacyInAgreement.ru}</policyLink>.`,
-      `<text>I have read and agree to the</text> <termsLink>${termsInAgreement.en}</termsLink> <text>and</text> <policyLink>${privacyInAgreement.en}</policyLink>.`,
-      `<text>Pročitao/la sam i prihvatam</text> <termsLink>${termsInAgreement.me}</termsLink> <text>i</text> <policyLink>${privacyInAgreement.me}</policyLink>.`,
+      `<lead>Я прочитал(а) и принимаю</lead> <termsLink>${termsInAgreement.ru}</termsLink> <ending><text>и</text> <policyLink>${privacyInAgreement.ru}</policyLink>.</ending>`,
+      `<lead>I have read and agree to the</lead> <termsLink>${termsInAgreement.en}</termsLink> <ending><text>and</text> <policyLink>${privacyInAgreement.en}</policyLink>.</ending>`,
+      `<lead>Pročitao/la sam i prihvatam</lead> <termsLink>${termsInAgreement.me}</termsLink> <ending><text>i</text> <policyLink>${privacyInAgreement.me}</policyLink>.</ending>`,
     ),
     "auth.no_account": tr(`Нет ${ru.accountOf}?`, `No ${en.account} yet?`, `Nemate ${me.account}?`),
     "auth.account_missing": tr(

@@ -51,6 +51,49 @@ test("direct registration and an unknown email offer the same optional provider 
   await expect(dialog.getByRole("checkbox")).not.toBeChecked();
 });
 
+test("both registration paths keep the agreement links together and match the introductory text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(home);
+  const header = page.getByRole("banner");
+  const dialog = page.getByRole("dialog");
+  for (const direct of [true, false]) {
+    await header
+      .getByRole("button", { name: direct ? "Регистрация" : "Войти", exact: true })
+      .click();
+    if (!direct) await confirmEmail(page);
+    const intro = dialog.getByText(direct ? /^Если аккаунт уже есть/ : /^Этот адрес ещё/);
+    const lead = dialog.getByText("Я прочитал(а) и принимаю", { exact: true });
+    const terms = dialog.getByRole("link", { name: "условия использования" });
+    const policy = dialog.getByRole("link", { name: "политику конфиденциальности" });
+    await expect(lead).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const typography = await intro.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        "font-family": style.fontFamily,
+        "font-size": style.fontSize,
+        "font-weight": style.fontWeight,
+        "line-height": style.lineHeight,
+        color: style.color,
+      };
+    });
+    for (const part of [lead, terms, policy]) {
+      for (const [property, value] of Object.entries(typography)) {
+        await expect(part).toHaveCSS(property, value);
+      }
+    }
+    const [label, first, second] = await Promise.all(
+      [lead, terms, policy].map((part) => part.boundingBox()),
+    );
+    if (!label || !first || !second) throw new Error("Missing agreement text");
+    expect(first.y).toBeGreaterThan(label.y + label.height);
+    expect(second.y).toBeCloseTo(first.y);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("a verified address needs explicit registration, cancelling creates nothing and the request destination survives", async ({
   page,
 }) => {

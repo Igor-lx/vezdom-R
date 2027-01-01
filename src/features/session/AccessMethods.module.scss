@@ -11,6 +11,9 @@
     --code-help-gap: var(--space-3); // Изменить email → разделитель
     --code-resend-gap: calc(var(--space-4) + var(--space-1)); // Подсказка → повторная отправка
     --code-extra-space: 6px; // Прибавка к вертикальным интервалам только на шаге кода
+    @media (max-width: 360px) and (max-height: 740px) {
+      --telegram-divider-gap: var(--space-3);
+    }
 
     display: grid;
     min-width: 0;
@@ -27,7 +30,10 @@
       padding-inline: var(--space-3);
     }
     > .telegram {
-      margin-block-start: max(0px, var(--access-methods-gap) - var(--dialog-gap));
+      margin-block-start: max(
+        0px,
+        var(--access-methods-gap, var(--agreement-gap)) - var(--dialog-gap)
+      );
     }
     > * + * {
       margin-block-start: var(--space-3);

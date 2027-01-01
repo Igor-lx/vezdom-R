@@ -1,7 +1,12 @@
-@mixin access-copy {
+@mixin access-copy($weight: var(--regular), $leading: var(--control-leading)) {
   font-size: calc(var(--label-size) * var(--access-font-scale, 1));
-  font-weight: var(--regular);
-  line-height: var(--control-leading);
+  font-weight: $weight;
+  line-height: $leading;
+}
+
+@mixin registration-copy {
+  @include access-copy(var(--registration-copy-weight), var(--body-leading));
+  color: var(--muted);
 }
 
 @mixin position {

@@ -2,12 +2,11 @@
 
 @layer vezdom.site {
   .acceptance {
-    @include dialog.access-copy;
+    @include dialog.registration-copy;
     display: flex;
     margin-block-start: var(--role-agreement-extra, 0px);
     align-items: start;
     gap: var(--space-3);
-    line-height: var(--body-leading);
     label[for] {
       cursor: pointer;
     }
@@ -17,12 +16,22 @@
       padding-block-start: max(0px, (1lh - var(--icon-sm)) / 2);
     }
   }
-  .acceptance .link {
-    @include dialog.access-copy;
+  .lead {
+    display: block;
+    margin-block-end: var(--space-1);
+    width: fit-content;
+  }
+  .ending {
     display: inline-block;
     max-inline-size: 100%;
+  }
+  .acceptance .link {
+    font: inherit;
     overflow-wrap: anywhere;
     text-decoration: underline;
+    &:not(:hover) {
+      color: inherit;
+    }
     &:hover {
       text-decoration-thickness: 2px;
     }
@@ -30,10 +39,6 @@
   @media (max-width: 360px) {
     .acceptance {
       gap: var(--space-2);
-      text-wrap: balance;
-      .link {
-        display: inline;
-      }
     }
   }
 }
