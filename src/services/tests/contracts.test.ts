@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { sessionSchema, requestSchema } from "../contracts";
 
 const session = {
+  session_revision: 1,
+  data_scope: "test-owner",
   authenticated: true,
   display_name: "Name",
   provider_state: null,
@@ -39,6 +41,7 @@ describe("session destinations", () => {
 });
 it("validates and trims a request before the mock store receives it", () => {
   const draft = {
+    country: "montenegro",
     request_key: crypto.randomUUID(),
     category: "home",
     city: " Kotor ",
@@ -49,6 +52,11 @@ it("validates and trims a request before the mock store receives it", () => {
 });
 
 it.each([
+  { session_revision: undefined },
+  { session_revision: -1 },
+  { session_revision: 0.5 },
+  { data_scope: undefined },
+  { data_scope: " " },
   { client: false, roles: [] },
   { provider: true, roles: ["provider"], destinations: { provider: "/provider" } },
   { roles: ["client", "client"] },

@@ -42,6 +42,8 @@ export function Metrics({ values, classNames }: MetricsProps) {
           <div className={s.note}>
             <code>{formatTokens(values, "--content")}</code>
             <code>{formatTokens(values, "--container-width")}</code>
+            <code>{formatTokens(values, "--dialog-width")}</code>
+            <code>{formatTokens(values, "--dialog-action-inset")}</code>
           </div>
         </Card>
         <Card className={s.panel}>

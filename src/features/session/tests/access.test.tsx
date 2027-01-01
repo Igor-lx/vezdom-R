@@ -27,7 +27,7 @@ it.each(["guest", "provider"] as const)(
     await initI18n("ru");
     const user = userEvent.setup();
     const client = new QueryClient();
-    client.setQueryData(sessionOptions(defaultLocale).queryKey, {
+    client.setQueryData(sessionOptions().queryKey, {
       ...sessionFor(profile, defaultLocale),
       session_revision: 1,
     });

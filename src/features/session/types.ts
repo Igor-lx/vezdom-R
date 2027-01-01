@@ -1,6 +1,12 @@
 import type { ComponentType, ReactNode, Ref } from "react";
 import type { LogoutScope, SessionSelection } from "@/entities/session";
-import type { EmailCodeReceipt, RegistrationIntent } from "@/services/types";
+import type {
+  AccessOperation,
+  EmailCodeReceipt,
+  RegistrationIntent,
+  VerifiedIdentity,
+  VerificationResult,
+} from "@/services/types";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import type { StyleProps } from "@/shared/styles";
 import type { ButtonProps } from "@/shared/ui";
@@ -10,11 +16,15 @@ type SessionStyles = StyleProps<
 >;
 
 export type GuestControls = { kind: "guest"; onSignIn: () => void; onRegister: () => void };
-export type GuestAccess = Record<RegistrationIntent, GuestControls> | null;
+export type GuestAccess =
+  (Record<RegistrationIntent, GuestControls> & { onRequest: VoidFunction }) | null;
 export type AccessPromptProps = StyleProps<"access" | "accessLink"> & {
   intent: RegistrationIntent;
 };
-export type ProviderButtonProps = Pick<ButtonProps, "className" | "classNames">;
+export type ProviderButtonProps = Pick<ButtonProps, "className" | "classNames"> & {
+  showFailure?: boolean;
+  errorClassName?: string;
+};
 export type SessionControls =
   | GuestControls
   | { kind: "loading" }
@@ -44,7 +54,7 @@ export type SignedInSession = {
   scope: LogoutScope;
   name: string;
   canSwitchTelegram: boolean;
-  revision?: number;
+  revision: number;
 };
 export type ActiveSession = SignedInSession | null;
 export type SelectedSession = SessionSelection<ActiveSession>;
@@ -53,22 +63,64 @@ export type LogoutAction = {
   isPending: boolean;
   isError: boolean;
 };
-export type AccessMode = "signIn" | "register";
-export type AccessSource = "standard" | "join" | "switchAccount";
+export type AccessMode = AccessOperation;
+export type AccessSource = "standard" | "join" | "request" | "switchAccount";
+export type AccessReturnPages = Record<AccessSource, "accountRequest" | "forCustomers" | null>;
 export type DialogMode =
-  | { kind: AccessMode; intent: RegistrationIntent }
+  | { kind: AccessMode; intent: RegistrationIntent; source: AccessSource }
   | { kind: "switchTelegram"; revision: number }
   | null;
-type DialogStyles = StyleProps<"dialog" | "signIn" | "hint" | "option" | "description">;
+type DialogStyles = StyleProps<"dialog" | "heading" | "signIn" | "hint" | "picker">;
 export type DialogFrame = DialogStyles & {
   mode: AccessMode | "switchTelegram";
   initialIntent?: RegistrationIntent;
+  source?: AccessSource;
   onClose: () => void;
 };
-type RegistrationContent = { options: ReactNode; hint: ReactNode };
+export type ProviderOptionProps = StyleProps<"root" | "control" | "label" | "title" | "hint"> & {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  source?: AccessSource;
+};
 export type AccessDialogProps = DialogFrame & {
   loadFailed?: boolean;
-  children?: (intent: RegistrationIntent, registration?: RegistrationContent) => ReactNode;
+  accountMissing?: boolean;
+  children?: ReactNode;
+};
+export type AccessFlowProps = DialogFrame & {
+  defaultEmail: string;
+  onTelegram: () => VerificationResult;
+  onEmail: (fields: AccessFields) => VerificationResult;
+  onRequestCode: (email: string) => Promise<EmailCodeReceipt>;
+  onSuccess: (intent: RegistrationIntent) => void;
+  renderPicker: (onSelect: (identity: VerificationResult) => void) => ReactNode;
+};
+export type AccessState = {
+  mode: DialogFrame["mode"];
+  intent: RegistrationIntent;
+  email: string;
+  pending: VerificationResult;
+  expired: boolean;
+};
+export type AccessEvent =
+  | { type: "register" }
+  | { type: "role"; intent: RegistrationIntent }
+  | { type: "missing"; identity: VerifiedIdentity }
+  | { type: "back"; intent: RegistrationIntent }
+  | { type: "expired"; intent: RegistrationIntent };
+export type RegistrationAgreementProps = StyleProps<"acceptance" | "link"> & {
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+};
+export type RegistrationCompletionProps = StyleProps<
+  "root" | "invitation" | "identity" | "actions" | "back"
+> & {
+  switchingAccount: boolean;
+  identity: VerifiedIdentity;
+  roleChoice: ReactNode;
+  onSubmit: VoidFunction;
+  onBack: VoidFunction;
 };
 type AccessRenderer = { dialog?: ComponentType<DialogFrame> };
 export type PageAccessProps = DialogFrame & AccessRenderer;
@@ -106,11 +158,13 @@ export type EmailCodeStepProps = VerificationStyles & {
   onResend: () => void;
 };
 export type AccessMethodsProps = StyleProps<
-  "form" | "telegram" | "divider" | "afterSubmit" | "link"
+  "form" | "telegram" | "divider" | "switchMode" | "switchAction"
 > &
   VerificationStyles & {
-    registration?: RegistrationContent;
+    mode: AccessMode;
+    children?: ReactNode;
     defaultEmail?: string;
+    onRegister?: VoidFunction;
     onTelegram: () => void;
     onRequestCode: (email: string) => Promise<EmailCodeReceipt>;
     onEmail: (fields: AccessFields) => boolean;

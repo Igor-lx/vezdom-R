@@ -21,6 +21,9 @@ function ScenarioSummary({ classNames }: MocksPageProps) {
         {t("loginProfile")} · <strong>{t(`profiles.${loginProfile}`)}</strong>
       </span>
       <span>
+        {t("otherTelegram")} · <strong>{t(`telegramStates.${scenario.otherTelegram}`)}</strong>
+      </span>
+      <span>
         {t(`modes.${scenario.mode}`)} · {t("duration", { ms: scenario.delay })}
       </span>
     </div>

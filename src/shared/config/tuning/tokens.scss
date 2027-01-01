@@ -68,6 +68,8 @@
   --icon: 24px;
   --control: 48px;
   --control-sm: 40px;
+  --dialog-width: 33rem; // Все диалоги. На телефонах панель занимает всю ширину.
+  --dialog-action-inset: 10px; // Дополнительный отступ по бокам кнопок и полей в диалогах.
   --content: 1200px;
   --container-width: min(var(--content), calc(100% - 2 * clamp(16px, 5vw, 56px)));
 
@@ -76,7 +78,7 @@
   --font-heading: Onest, Manrope, Arial, sans-serif;
   --regular: 400;
   --medium: 530;
-  --menu-selected-weight: var(--medium);
+  --menu-selected-weight: 500;
   --strong: 600;
   --body-size: 100%;
   --body-leading: 1.55;

@@ -7,7 +7,7 @@ import { primaryAction } from "@/components/Header/model/navigation";
 import { profiles, sessionFor } from "@/mocks/data/scenarios";
 import { defaultLocale } from "@/shared/config/locale";
 import { selectPersonalCabinets } from "@/features/session/model";
-import { mapSession } from "@/entities/session";
+import { canAccess, mapSession } from "@/entities/session";
 
 function page(path: string) {
   const matches = matchRoutes(appRoutes, "/montenegro/ru" + path) ?? [];
@@ -20,7 +20,7 @@ it.each([
   ["", "forCustomers", "forCustomers", "public"],
   ["/partners", "forProviders", "forProviders", "public"],
   ["/provider", "provider", "forProviders", "provider"],
-  ["/provider/profile", "profile", "forProviders", "account"],
+  ["/provider/profile", "profile", "forProviders", "profile"],
   ["/provider/support", "providerSupport", "forProviders", "public"],
   ["/provider/about", "providerAboutCompany", "forProviders", "public"],
   ["/provider/terms", "providerTermsOfUse", "forProviders", "public"],
@@ -83,13 +83,24 @@ it.each(profiles)("offers personal navigation according to the roles of %s", (pr
   else expect(cabinets).toBeNull();
 });
 
+it.each(profiles)("only admits permitted accounts to the profile editor for %s", (profile) => {
+  const session = mapSession(sessionFor(profile, defaultLocale));
+  const editor = page("/provider/profile");
+  expect(canAccess(session, editor.access)).toBe(
+    ["customer", "incomplete", "pending", "provider"].includes(profile),
+  );
+});
+
 it.each(profiles)("computes the primary action for %s without changing the showcase", (profile) => {
   const session = mapSession(sessionFor(profile, defaultLocale));
-  expect(primaryAction(page("").id, session)).toEqual({
-    kind: "request.submit",
-    target: "#request",
-  });
-  const canJoin = ["guest", "history", "customer"].includes(profile);
+  const guest = profile === "guest";
+  const request = guest
+    ? { kind: "request.submit", requiresLogin: true }
+    : ["company", "admin"].includes(profile)
+      ? null
+      : { kind: "request.submit", target: "accountRequest" };
+  expect(primaryAction(page("").id, session)).toEqual(request);
+  const canJoin = ["guest", "customer"].includes(profile);
   expect(primaryAction(page("/partners").id, session)).toEqual(
     canJoin ? { kind: "provider.become" } : null,
   );

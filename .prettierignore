@@ -1,4 +1,5 @@
 package-lock.json
+.codex/skills
 dist
 dist-demo
 test-results

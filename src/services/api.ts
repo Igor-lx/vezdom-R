@@ -1,5 +1,5 @@
 import { apiEndpoints } from "@/shared/config/runtime/api";
-import type { SiteLocale } from "@/shared/config/types";
+import type { Country, SiteLocale } from "@/shared/config/types";
 import { request } from "./http";
 import {
   sessionSchema,
@@ -14,14 +14,16 @@ import type { CreateRequest } from "./types";
 export { ApiError } from "./http";
 
 function logoutAt(path: string) {
-  return (revision?: number) =>
+  return (revision: number) =>
     request(path, logoutSchema, undefined, { session_revision: revision });
 }
 
 export const api = {
-  session: ({ lang, country }: SiteLocale, signal?: AbortSignal) =>
+  session: (locale?: SiteLocale, signal?: AbortSignal) =>
     request(
-      apiEndpoints.session + "?version=2&lang=" + lang + "&country=" + country,
+      apiEndpoints.session +
+        "?version=2" +
+        (locale ? "&lang=" + locale.lang + "&country=" + locale.country : ""),
       sessionSchema,
       signal,
     ),
@@ -35,9 +37,12 @@ export const api = {
     ),
   logoutCompany: logoutAt(apiEndpoints.logout.company),
   logoutManager: logoutAt(apiEndpoints.logout.manager),
-  requests: (signal?: AbortSignal) => request(apiEndpoints.requests, requestsSchema, signal),
+  requests: (country: Country, signal?: AbortSignal) =>
+    request(apiEndpoints.requests + "?country=" + country, requestsSchema, signal),
   createRequest: (body: CreateRequest) =>
     request(apiEndpoints.createRequest, createdRequestSchema, undefined, body),
-  companies: (signal?: AbortSignal) => request(apiEndpoints.companies, companiesSchema, signal),
-  bookings: (signal?: AbortSignal) => request(apiEndpoints.bookings, bookingsSchema, signal),
+  companies: (country: Country, signal?: AbortSignal) =>
+    request(apiEndpoints.companies + "?country=" + country, companiesSchema, signal),
+  bookings: (country: Country, signal?: AbortSignal) =>
+    request(apiEndpoints.bookings + "?country=" + country, bookingsSchema, signal),
 };

@@ -93,17 +93,15 @@ it("resolves the original flat glossary keys alongside page and service labels",
   await i18n.changeLanguage("ru");
 });
 
-it("keeps country names out of market-neutral copy and identifies Montenegro in the company introduction", () => {
+it("keeps country names out of market-neutral copy", () => {
   for (const lang of ["ru", "en", "me"] as const) {
     const { countries, terms, translation, services } = resourcesFor(lang);
-    const { "company.intro": introduction, ...neutralTerms } = terms;
-    expect(introduction).toContain({ ru: "Черногории", en: "Montenegro", me: "Crnoj Gori" }[lang]);
     const copy = [
-      ...Object.values(neutralTerms),
+      ...Object.values(terms),
       ...Object.values(translation),
       ...Object.values(services),
     ].join("\n");
     for (const name of Object.values(countries)) expect(copy).not.toContain(name);
-    expect(copy).not.toMatch(/Черногории|Crnoj Gori/i);
+    expect(copy).not.toMatch(/Черногор|Серби|Montenegr|Serbia|Srbij|Crn(?:oj|a|u|e) Gor/i);
   }
 });

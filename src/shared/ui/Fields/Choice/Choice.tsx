@@ -8,7 +8,7 @@ export function Choice({ label, className, classNames, ...props }: ControlProps)
   return (
     <label className={clsx(classes.root, className)}>
       <input {...props} className={classes.control} />
-      <span className={classes.label}>{label}</span>
+      {label != null && <span className={classes.label}>{label}</span>}
     </label>
   );
 }

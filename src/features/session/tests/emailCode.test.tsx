@@ -23,6 +23,7 @@ it("keeps the address and code usable when a delivery fails and retries on reque
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <AccessMethods
+          mode="signIn"
           defaultEmail={email}
           onTelegram={vi.fn()}
           onEmail={vi.fn()}

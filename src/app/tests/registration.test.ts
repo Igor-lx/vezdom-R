@@ -26,7 +26,7 @@ it.each([
     store.update({ profile });
     const original = store.session(defaultLocale);
     store.update({ profile: "guest" });
-    store.signIn({ method: "telegram" }, intent);
+    store.verify({ method: "telegram" })?.commit("register", intent);
     const session = mapSession(sessionSchema.parse(store.session(defaultLocale)));
     expect(session.identity).toBe("account");
     if (original.authenticated) expect(session.displayName).toBe(original.display_name);
@@ -36,8 +36,9 @@ it.each([
     );
     expect(accessDestination(intent, session)).toBe(target);
     expect(accessDestination(intent, session, "join")).toBe(
-      intent === "provider" ? "profile" : null,
+      intent === "provider" && status !== "suspended" ? "profile" : null,
     );
+    expect(accessDestination(intent, session, "request")).toBe("accountRequest");
     expect(accessDestination(intent, session, "switchAccount")).toBe("forCustomers");
   },
 );
@@ -61,13 +62,13 @@ it.each([
       { method: "email", email: defaultEmail },
     ] as const) {
       for (const intent of ["provider", "customer"] as const) {
-        expect(store.signIn(login, intent)).toBe(true);
+        expect(store.verify(login)?.commit("signIn", intent) ?? false).toBe(true);
         const response = sessionSchema.parse(store.session(defaultLocale));
         const session = mapSession(response);
         const expected = intent === "provider" ? after : before;
         expect(response.roles).toEqual(expected === "absent" ? ["client"] : ["client", "provider"]);
         expect(response.auth_method).toBe(login.method);
-        expect(response.display_name).toBe("Darth Vaider");
+        expect(response.display_name).toBe("Harry Potter");
         expect(session.providerStatus).toBe(expected);
         expect(accessDestination(intent, session)).toBe(intent === "provider" ? target : null);
         store.update({ profile: "guest" });
@@ -83,6 +84,6 @@ it.each([
 it("never opens the profile based solely on the checkbox", () => {
   const store = createMockStore();
   expect(accessDestination("provider", mapSession(store.session(defaultLocale)))).toBeNull();
-  store.signIn({ method: "email", email: defaultEmail }, "customer");
+  store.verify({ method: "email", email: defaultEmail })?.commit("signIn", "customer");
   expect(accessDestination("provider", mapSession(store.session(defaultLocale)))).toBeNull();
 });

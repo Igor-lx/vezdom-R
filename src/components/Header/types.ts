@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { HomeLinkRef } from "@/components/BrandLink/types";
 import type { StyleProps } from "@/shared/styles";
 import type { Country, LanguageProps } from "@/shared/config/types";
-import type { ProfileAction } from "./model/types";
+import type { ProfileAction } from "@/components/ProfileHelp/types";
 
 export type HeaderNavProps = StyleProps<
   "navigation" | "pageLinks" | "navLink" | "navSeparator" | "homeSeparator"
@@ -27,9 +27,6 @@ export type HeaderProps = HeaderNavProps &
 type ProfileControlProps = StyleProps<"profileLink" | "profileActionLabel">;
 type ProfileStatusStyles = StyleProps<"profileStatus" | "profileLabel" | "statusTrigger">;
 export type ProfileStatusProps = ProfileStatusStyles & { action: ProfileAction };
-export type ProfileHelpProps = StyleProps<"root" | "content" | "list" | "help" | "support"> & {
-  onClose: () => void;
-};
 export type HeaderActionProps = ProfileControlProps &
   ProfileStatusStyles &
   StyleProps<"primary" | "profileGroup">;

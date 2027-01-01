@@ -2,7 +2,8 @@
 
 @layer vezdom.ui {
   .root {
-    width: min(440px, calc(100% - 32px));
+    width: min(var(--dialog-width), calc(100% - var(--space-6)));
+    translate: var(--dialog-translate, none);
     max-height: 90dvh;
     padding: 0;
     border: 0;
@@ -12,6 +13,15 @@
     color: var(--ink);
     background: var(--surface);
     box-shadow: var(--shadow-raised);
+    @media (max-width: 650px) {
+      translate: none;
+      margin: auto auto 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: calc(100dvh - var(--space-6) - env(safe-area-inset-top));
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
     &::backdrop {
       background: var(--veil);
     }
@@ -28,9 +38,16 @@
     }
   }
   .content {
+    --dialog-gap: var(--space-5);
     padding: var(--space-5);
     display: grid;
-    gap: var(--space-4);
+    gap: var(--dialog-gap);
+    > button {
+      margin-inline: var(--dialog-action-inset);
+    }
+    @media (max-height: 740px) {
+      --dialog-gap: var(--space-4);
+    }
   }
   .header {
     display: flex;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AddRequest } from "./AddRequest";
 import { useTranslation } from "react-i18next";
 import { Select } from "@/shared/ui";
+import { isPersonal } from "@/mocks/data/scenarios";
 import { useScenario } from "@/mocks/useScenario";
 import styles from "./MocksPage.module.scss";
 import { sources } from "./sources";
@@ -15,6 +16,7 @@ export function DataPreview({ classNames }: DataPreviewProps) {
   const { t } = useTranslation("dev");
   const [source, setSource] = useState<Source>("requests");
   const { scenario } = useScenario();
+  const blocked = source === "requests" && !isPersonal(scenario.profile);
   return (
     <div className={s.data}>
       <Select
@@ -31,14 +33,16 @@ export function DataPreview({ classNames }: DataPreviewProps) {
           </option>
         ))}
       </Select>
-      {source === "requests" && (
+      {source === "requests" && !blocked && (
         <AddRequest
           key={scenario.revision}
           revision={scenario.revision}
           disabled={scenario.mode === "empty" || scenario.mode === "many"}
         />
       )}
-      {source === "session" ? (
+      {blocked ? (
+        <p>{t("requestsLogin")}</p>
+      ) : source === "session" ? (
         <SessionPreview classNames={classNames} />
       ) : (
         <List classNames={classNames} source={source} />

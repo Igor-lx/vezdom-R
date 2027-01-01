@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { focusWithoutScroll } from "@/shared/focus";
 import { useTranslation } from "react-i18next";
 import { useRootClass, useStyleMap } from "@/shared/styles";
 import { Button, Input, linkStyles } from "@/shared/ui";
@@ -23,7 +24,13 @@ export function EmailCodeStep({
   const destination = useId();
   return (
     <>
-      <p className={s.delivery} id={destination} role="status">
+      <p
+        className={s.delivery}
+        id={destination}
+        role="status"
+        tabIndex={-1}
+        ref={focusWithoutScroll}
+      >
         {t(delivery.resent ? "auth.code_resent" : "auth.code_sent")}
         <strong className={s.address} dir="ltr">
           <span data-selection="value">{delivery.email}</span>

@@ -53,7 +53,7 @@ it("updates cabinet links without rendering the surrounding layout on login, swi
   vi.stubGlobal("__DEV_TOOLS__", true);
   await initI18n("ru");
   const client = new QueryClient();
-  const key = sessionOptions(defaultLocale).queryKey;
+  const key = sessionOptions().queryKey;
   const guest = sessionFor("guest", defaultLocale);
   client.setQueryData(key, guest);
   const router = createMemoryRouter(appRoutes, { initialEntries: ["/montenegro/ru"] });

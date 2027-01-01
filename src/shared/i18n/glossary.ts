@@ -37,7 +37,6 @@ export const words = {
       of: "заявки",
       in: "заявке",
       many: "заявки",
-      with: "заявками",
       by: "заявкам",
       ofMany: "заявок",
     },
@@ -50,6 +49,7 @@ export const words = {
     support: { one: "поддержка", with: "поддержкой" },
     account: "аккаунт",
     accountOf: "аккаунта",
+    accountWith: "аккаунтом",
     profile: "профиль",
     profileOf: "профиля",
     dashboard: "кабинет",
@@ -105,7 +105,6 @@ export const words = {
       of: "zahtjeva",
       many: "zahtjevi",
       objects: "zahtjeve",
-      with: "zahtjevima",
     },
     manager: {
       one: "menadžer",
@@ -120,6 +119,7 @@ export const words = {
     company: "kompanije",
     account: "nalog",
     accountIn: "nalogu",
+    accountWith: "nalogom",
     proposal: { one: "ponuda", object: "ponudu" },
     response: { one: "prijava za posao", object: "prijavu" },
     rentalCompany: { one: "agencija za iznajmljivanje", many: "agencije za iznajmljivanje" },
@@ -159,6 +159,12 @@ export function createGlossary(forms = words) {
   );
   const termsOfUse = tr("Условия использования", "Terms of use", "Uslovi korišćenja");
   const privacyTitle = tr("Политика конфиденциальности", "Privacy Policy", "Politika privatnosti");
+  const termsInAgreement = tr(termsOfUse.ru.toLowerCase(), termsOfUse.en, "uslove korišćenja");
+  const privacyInAgreement = tr(
+    "политику конфиденциальности",
+    privacyTitle.en,
+    "politiku privatnosti",
+  );
   const continueWith = (method: string) =>
     tr(`Продолжить с ${method}`, `Continue with ${method}`, `Nastavite putem ${method}a`);
   const terms = {
@@ -222,10 +228,20 @@ export function createGlossary(forms = words) {
       `We’re reviewing your ${en.profile}. This usually takes 1–2 business days. Once verified, you can view and accept ${en.request.many}.`,
       `Provjeravamo vaš ${me.profile}. Provjera obično traje 1–2 radna dana. Nakon potvrde moći ćete da pregledate i prihvatate ${me.request.objects}.`,
     ),
+    "profile.suspended.title": tr(
+      `${cap(ru.profile)} приостановлен`,
+      `${cap(en.profile)} suspended`,
+      `${cap(me.profile)} je suspendovan`,
+    ),
     "profile.suspended.description": tr(
-      `Просмотр и приём ${ru.request.ofMany} временно недоступны. Одна из возможных причин — нарушение правил сервиса.`,
-      `You can’t view or accept ${en.request.many} while your ${en.profile} is suspended. One possible reason is a breach of our rules.`,
-      `Privremeno ne možete pregledati ni prihvatati ${me.request.objects}. Jedan od mogućih razloga je kršenje pravila servisa.`,
+      `Вы временно не можете редактировать ${ru.profile}, просматривать и принимать ${ru.request.many}. Одна из возможных причин — нарушение правил сервиса.`,
+      `While your ${en.profile} is suspended, you can’t edit it, view ${en.request.many} or accept them. One possible reason is a breach of our rules.`,
+      `Privremeno ne možete uređivati ${me.profile}, pregledati ni prihvatati ${me.request.objects}. Jedan od mogućih razloga je kršenje pravila servisa.`,
+    ),
+    "profile.suspended.help": tr(
+      `Свяжитесь с ${ru.support.with}, чтобы уточнить причину приостановки и узнать, как восстановить доступ.`,
+      `Contact ${en.support} to find out why your ${en.profile} was suspended and how to regain access.`,
+      `Kontaktirajte ${me.support.object} da saznate razlog suspenzije i kako da ponovo dobijete pristup.`,
     ),
     "profile.help": tr(
       `Проверка затянулась или остались вопросы? ${cap(ru.support.one)} уточнит статус, объяснит причину приостановки и подскажет, как восстановить доступ.`,
@@ -258,17 +274,63 @@ export function createGlossary(forms = words) {
     "auth.sign_in": signIn,
     "auth.sign_up": signUp,
     "auth.register": tr("Регистрация", "Registration", "Registracija"),
+    "auth.accept_terms": tr(
+      `<text>Я прочитал(а) и принимаю</text> <termsLink>${termsInAgreement.ru}</termsLink> <text>и</text> <policyLink>${privacyInAgreement.ru}</policyLink>.`,
+      `<text>I have read and agree to the</text> <termsLink>${termsInAgreement.en}</termsLink> <text>and</text> <policyLink>${privacyInAgreement.en}</policyLink>.`,
+      `<text>Pročitao/la sam i prihvatam</text> <termsLink>${termsInAgreement.me}</termsLink> <text>i</text> <policyLink>${privacyInAgreement.me}</policyLink>.`,
+    ),
+    "auth.no_account": tr(`Нет ${ru.accountOf}?`, `No ${en.account} yet?`, `Nemate ${me.account}?`),
+    "auth.account_missing": tr(
+      `${cap(ru.account)} не найден`,
+      `${cap(en.account)} not found`,
+      `${cap(me.account)} nije pronađen`,
+    ),
+    "auth.missing_email": tr(
+      `Этот адрес ещё не зарегистрирован в ${brand}.\nВы можете создать ${ru.account} без повторного ввода кода.`,
+      `This email address isn’t registered with ${brand} yet.\nYou can create an ${en.account} without entering another code.`,
+      `Ova adresa e-pošte još nije registrovana na servisu ${brand}.\nMožete otvoriti ${me.account} bez ponovnog unosa koda.`,
+    ),
+    "auth.missing_telegram": tr(
+      `Этот ${ru.profile} ${telegram} пока не связан с ${ru.accountWith} ${brand}.\nВы можете создать ${ru.account} без повторного подтверждения.`,
+      `This ${telegram} ${en.profile} isn’t linked to a ${brand} ${en.account} yet.\nYou can create an ${en.account} without verifying again.`,
+      `Ovaj ${telegram} ${me.profile} još nije povezan sa ${brand} ${me.accountWith}.\nMožete otvoriti ${me.account} bez ponovne potvrde.`,
+    ),
+    "auth.change_sign_in_method": tr(
+      "Изменить способ входа",
+      "Change sign-in method",
+      "Promijenite način prijave",
+    ),
+    "auth.proof_expired": tr(
+      "Подтверждение устарело. Подтвердите личность ещё раз.",
+      "Verification has expired. Please verify your identity again.",
+      "Potvrda je istekla. Ponovo potvrdite identitet.",
+    ),
     "auth.register_provider": tr(
-      `${signUp.ru} как ${cap(ru.provider.one)}`,
+      `${signUp.ru} как ${ru.provider.one}`,
       `${signUp.en} as a ${en.provider.one}`,
       `${signUp.me} kao ${me.provider.one}`,
     ),
     "auth.provider_next": tr(
-      `После регистрации Вы сможете заполнить ${ru.profile} ${cap(ru.provider.of)}.`,
-      `After registration, you can complete your ${en.provider.short} ${en.profile}.`,
-      `Nakon registracije možete popuniti ${me.profile} ${me.provider.of}.`,
+      `После регистрации мы предложим вам заполнить ${ru.profile} ${ru.provider.of}.`,
+      `After you sign up, we’ll invite you to complete your ${en.provider.short} ${en.profile}.`,
+      `Nakon registracije pozvaćemo vas da popunite ${me.profile} ${me.provider.of}.`,
+    ),
+    "auth.provider_after_request": tr(
+      `Сначала откроется форма ${ru.request.of}. Чтобы заполнить ${ru.profile}, откройте ${ru.dashboard} ${ru.provider.of}.`,
+      `The ${en.request.one} form will open first. Go to your ${en.provider.short} ${en.dashboard} to complete your ${en.profile}.`,
+      `Prvo će se otvoriti obrazac za slanje ${me.request.of}. Za popunjavanje profila otvorite ${me.dashboard} ${me.provider.of}.`,
+    ),
+    "auth.provider_after_switch": tr(
+      `После регистрации откроется главная страница. Чтобы заполнить ${ru.profile}, откройте ${ru.dashboard} ${ru.provider.of}.`,
+      `We’ll take you to the home page. Go to your ${en.provider.short} ${en.dashboard} to complete your ${en.profile}.`,
+      `Nakon registracije otvoriće se početna stranica. Za popunjavanje profila otvorite ${me.dashboard} ${me.provider.of}.`,
     ),
     "auth.switch": tr(`Сменить ${ru.account}`, `Switch ${en.account}`, `Promijeni ${me.account}`),
+    "auth.choose_another_account": tr(
+      `Выбрать другой ${ru.account}`,
+      `Choose another ${en.account}`,
+      `Izaberite drugi ${me.account}`,
+    ),
     "auth.other": tr(
       `${signIn.ru} в другой ${ru.account}`,
       `${signIn.en} with another ${en.account}`,
@@ -555,6 +617,11 @@ export function createGlossary(forms = words) {
       `The ${en.provider.one} pays the commission. We agree on the amount and due date before we start working together.`,
       `Proviziju plaća ${me.provider.one}. Iznos i rok plaćanja dogovaramo prije početka saradnje.`,
     ),
+    "join.failed": tr(
+      "Не удалось подключить профиль. Попробуйте ещё раз.",
+      "We couldn’t enable your profile. Please try again.",
+      "Nije moguće aktivirati profil. Pokušajte ponovo.",
+    ),
     "join.intro": tr(
       `Заполните ${ru.profile} и расскажите, какие услуги вы оказываете. После проверки вы сможете видеть и принимать ${ru.request.many}.`,
       `Complete your ${en.profile} and tell us what services you offer. Once it’s verified, you can view and accept ${en.request.many}.`,
@@ -836,9 +903,9 @@ export function createGlossary(forms = words) {
     ),
     aboutCompany: tr("О компании", "About the company", "O kompaniji"),
     "company.intro": tr(
-      `${brand} — сервис поиска и подбора ${ru.provider.for} в Черногории.`,
-      `${brand} helps you find and select ${en.provider.many} in Montenegro.`,
-      `${brand} je servis za pronalaženje i odabir ${me.provider.of} u Crnoj Gori.`,
+      `${brand} — сервис поиска и подбора ${ru.provider.for}.`,
+      `${brand} helps you find and select ${en.provider.many}.`,
+      `${brand} je servis za pronalaženje i odabir ${me.provider.of}.`,
     ),
     "company.services": tr(
       "Мы помогаем частным лицам и компаниям находить специалистов для решения повседневных, бытовых и профессиональных задач.",
@@ -1018,7 +1085,15 @@ export const glossary = createGlossary();
 
 // Only development components register this namespace.
 export function createDevelopmentGlossary({ forms, terms } = glossary) {
-  const { ru, en, me, telegram, email } = forms;
+  const { ru, en, me, telegram } = forms;
+  const signIn = terms["auth.sign_in"];
+  const telegramAction = terms["auth.telegram"];
+  const otherAccount = terms["auth.other"];
+  const noAccount = tr(
+    `нет ${ru.accountOf} ${brand}`,
+    `no ${brand} ${en.account}`,
+    `bez ${brand} naloga`,
+  );
   const providerScenario = (status: Label) =>
     tr(
       `${terms.provider.ru} · ${status.ru.toLowerCase()}`,
@@ -1140,11 +1215,39 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
       "Switch users immediately without the sign-in form.",
       "Odmah promijenite korisnika bez obrasca za prijavu.",
     ),
-    loginProfile: tr("Роли при входе", "Roles at sign-in", "Uloge pri prijavi"),
+    loginProfile: tr("Сценарий входа", "Sign-in scenario", "Scenario prijave"),
+    otherTelegram: tr(
+      `Другой ${ru.account} ${telegram}`,
+      `Another ${telegram} ${en.account}`,
+      `Drugi ${telegram} ${me.account}`,
+    ),
+    otherTelegramHint: tr(
+      `Выберите «${terms.provider.ru}» выше или войдите через ${telegram}. Нажмите на имя в шапке → «${otherAccount.ru}».`,
+      `Choose “${terms.provider.en}” above or sign in with ${telegram}. Select your name in the header → “${otherAccount.en}”.`,
+      `Izaberite „${terms.provider.me}“ iznad ili se prijavite putem ${telegram}a. Izaberite ime u zaglavlju → „${otherAccount.me}“.`,
+    ),
+    telegramStates: {
+      unregistered: tr(cap(noAccount.ru), cap(noAccount.en), cap(noAccount.me)),
+      registered: tr(
+        `Есть ${ru.account} ${brand}`,
+        `Existing ${brand} ${en.account}`,
+        `Postoji ${brand} ${me.account}`,
+      ),
+    },
     loginProfileHint: tr(
-      `Для входа и регистрации через ${telegram} или ${cap(email)}. Выбор сохраняется до сброса или обновления страницы.`,
-      `For sign-in and registration via ${telegram} or ${cap(email)}. The selection lasts until reset or reload.`,
-      `Za prijavu i registraciju putem ${telegram} ili ${cap(email)}. Izbor važi do resetovanja ili osvježavanja stranice.`,
+      "Выбранная роль сохраняется до сброса или обновления страницы.",
+      "The selected role stays in effect until you reset or reload the page.",
+      "Izabrana uloga važi do resetovanja ili osvježavanja stranice.",
+    ),
+    newTelegramHint: tr(
+      `Выберите «Гость» и нажмите «Готово». Затем в шапке выберите «${signIn.ru}» → «${telegramAction.ru}». После регистрации сценарий сбросится.`,
+      `Select Guest and Done, then choose ${signIn.en} → ${telegramAction.en} in the header. The scenario resets after registration.`,
+      `Izaberite „Gost“ i „Gotovo“, zatim „${signIn.me}“ → „${telegramAction.me}“ u zaglavlju. Scenario se resetuje nakon registracije.`,
+    ),
+    requestsLogin: tr(
+      `Чтобы создавать и просматривать ${ru.request.many}, войдите как ${ru.customer.one} или ${ru.provider.one}.`,
+      `Sign in as a ${en.customer.one} or ${en.provider.one} to create and view ${en.request.many}.`,
+      `Prijavite se kao ${me.customer.one} ili ${me.provider.one} da biste slali i pregledali ${me.request.many}.`,
     ),
     response: tr("Ответ API для данных", "API response for data", "API odgovor za podatke"),
     delay: tr("Задержка ответа", "Response delay", "Kašnjenje odgovora"),
@@ -1182,12 +1285,12 @@ export function createDevelopmentGlossary({ forms, terms } = glossary) {
     },
     profiles: {
       auto: tr(`По данным ${ru.accountOf}`, `Use ${en.account} roles`, `Prema ${me.accountIn}`),
-      guest: tr("Гость", "Guest", "Gost"),
-      history: tr(
-        `Гость с ${ru.request.with}`,
-        `Guest with ${en.request.many}`,
-        `Gost sa ${me.request.with}`,
+      newTelegram: tr(
+        `${telegram} · ${noAccount.ru}`,
+        `${telegram} · ${noAccount.en}`,
+        `${telegram} · ${noAccount.me}`,
       ),
+      guest: tr("Гость", "Guest", "Gost"),
       customer: terms.customer,
       provider: terms.provider,
       incomplete: providerScenario(

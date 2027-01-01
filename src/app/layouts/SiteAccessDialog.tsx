@@ -7,20 +7,15 @@ import { usePageContext } from "@/shared/navigation/usePageContext";
 import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 
 // Choose the destination only after the account has been confirmed.
-export default function SiteAccessDialog(frame: DialogFrame) {
+export default function SiteAccessDialog({ source, ...frame }: DialogFrame) {
   const onProfile = usePageContext().id === "profile";
   const locale = useSiteLocale();
   const navigate = useNavigate();
   return (
     <DemoAccessDialog
       {...frame}
+      source={source}
       onConfirmed={(intent, session) => {
-        const source =
-          frame.mode === "switchTelegram"
-            ? "switchAccount"
-            : frame.initialIntent === "provider"
-              ? "join"
-              : "standard";
         const target = accessDestination(intent, session, source);
         if (!target || (target === "profile" && onProfile)) return;
         // Commit the new route before the old cabinet can redirect on loss of access.

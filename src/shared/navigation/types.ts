@@ -17,7 +17,7 @@ export type SectionMatch = Pick<UIMatch, "handle">;
 type PageAnchor = { to: `#${string}`; label: TermKey };
 export type AnchorsByPage = Partial<Record<PageId, readonly PageAnchor[]>>;
 
-export type PageAccess = "public" | "account" | "provider" | "company" | "manager";
+export type PageAccess = "profile" | "public" | "account" | "provider" | "company" | "manager";
 export type PageRule = {
   kind: "showcase" | "service" | "general" | "catalog" | "account" | "auth" | "other";
   access: PageAccess;

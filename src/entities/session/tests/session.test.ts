@@ -39,7 +39,7 @@ it("never infers identity or permissions from names, old URLs or the client flag
   const guest = mapSession({
     ...sessionFor("guest", defaultLocale),
     display_name: "Name",
-    has_guest_history: undefined,
+    client: true,
   });
   expect(selectCabinets(guest)).toEqual([]);
   expect(canAccess(guest, "account")).toBe(false);

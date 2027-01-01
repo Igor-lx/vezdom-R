@@ -8,6 +8,7 @@ import {
 } from "@/entities/session";
 import type { RegistrationIntent } from "@/services/types";
 import type {
+  AccessReturnPages,
   AccessSource,
   ActiveSession,
   GuestControls,
@@ -35,20 +36,41 @@ export function selectPersonalCabinets(session: Session) {
   return destination === "profile" ? onboarding : dualRole;
 }
 
+// A request or account switch takes precedence over provider onboarding.
+const returnPages = {
+  standard: null,
+  join: null,
+  request: "accountRequest",
+  switchAccount: "forCustomers",
+} as const satisfies AccessReturnPages;
+
+const providerHints = {
+  profile: "auth.provider_next",
+  accountRequest: "auth.provider_after_request",
+  forCustomers: "auth.provider_after_switch",
+} as const;
+
+export function providerRegistrationHint(source: AccessSource = "standard") {
+  return providerHints[returnPages[source] ?? "profile"];
+}
+
 // An explicit showcase action also opens an existing profile without resetting it.
 export function accessDestination(
   intent: RegistrationIntent,
   session: Session,
   source: AccessSource = "standard",
 ) {
-  if (source === "switchAccount") return "forCustomers";
+  const target = returnPages[source];
+  if (target === "forCustomers") return target;
+  if (target === "accountRequest") return canAccess(session, "account") ? target : null;
+  if (!canAccess(session, "profile")) return null;
   const destination = providerDestination(session);
   if (intent !== "provider" || !destination) return null;
   return source === "join" || destination === "profile" ? "profile" : null;
 }
 
 export function selectProviderOffer(session: Session) {
-  if (hasProviderRole(session)) return "profile";
+  if (hasProviderRole(session)) return canAccess(session, "profile") ? "profile" : "suspended";
   if (session.identity === "guest" && (session.manager || session.company)) return null;
   return "join";
 }

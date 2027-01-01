@@ -65,7 +65,7 @@ test("the navigation column grows with available cabinets and the footer stays b
       expect(customer.top).toBeLessThanOrEqual(guest.top);
       expect(customer.bottom).toBe(height);
       expect(customer.headerHeight).toBe(guest.headerHeight);
-      await switchTo("Luke Skywalker");
+      await switchTo("Albus Dumbledore");
       await expect(account).toHaveText(glossary.terms["account.customer"][lang]);
       await expect(provider).toHaveText(glossary.terms["account.provider"][lang]);
       const dualRole = await geometry();
@@ -73,7 +73,7 @@ test("the navigation column grows with available cabinets and the footer stays b
       expect(dualRole.top).toBeLessThanOrEqual(customer.top);
       expect(dualRole.bottom).toBe(height);
       expect(dualRole.headerHeight).toBe(guest.headerHeight);
-      await switchTo("Darth Vaider");
+      await switchTo("Harry Potter");
       await expect(account).toHaveText(glossary.terms.account[lang]);
       expect(await geometry()).toEqual(customer);
       await logout.click();
@@ -230,7 +230,7 @@ test("the footer logo returns instantly with or without a preceding anchor visit
   const logo = page.getByRole("contentinfo").getByRole("link", { name: "VEZDOM", exact: true });
   for (const anchored of [false, true]) {
     if (anchored) {
-      await page.locator('header a[href="#request"]').click();
+      await page.locator('header a[href="#about"]').click();
       await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
     }
     const top = await logo.evaluate((link) => {

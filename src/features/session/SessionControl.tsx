@@ -12,6 +12,7 @@ import { selectActiveSession, sessionControls } from "./model";
 import { SessionActions } from "./SessionActions";
 import type {
   AccessMode,
+  AccessSource,
   PageAccessProps,
   DialogMode,
   GuestControls,
@@ -62,9 +63,13 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
 
   const close = useCallback(() => setMode(null), []);
   const guest = useMemo(() => {
-    function open(kind: AccessMode, intent: RegistrationIntent) {
+    function open(
+      kind: AccessMode,
+      intent: RegistrationIntent,
+      source: AccessSource = intent === "provider" ? "join" : "standard",
+    ) {
       requestFocus();
-      setMode({ kind, intent });
+      setMode({ kind, intent, source });
     }
     function controls(intent: RegistrationIntent): GuestControls {
       return {
@@ -73,7 +78,11 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
         onRegister: () => open("register", intent),
       };
     }
-    return { customer: controls("customer"), provider: controls("provider") };
+    return {
+      customer: controls("customer"),
+      provider: controls("provider"),
+      onRequest: () => open("signIn", "customer", "request"),
+    };
   }, [requestFocus]);
 
   const onSignOut = useCallback(() => {
@@ -117,7 +126,10 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
   );
   if (mode?.kind === "switchTelegram") {
     if (mode.revision !== revision || !active?.canSwitchTelegram) setMode(null);
-  } else if (mode && actions.kind !== "guest") setMode(null);
+  } else if (mode && actions.kind === "signedIn") {
+    // A background error cannot confirm a change of identity. Keep the guest draft in memory.
+    setMode(null);
+  }
 
   return (
     <GuestAccessContext value={actions.kind === "guest" ? guest : null}>
@@ -125,6 +137,7 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
       {mode && (
         <PageAccessDialog
           mode={mode.kind}
+          source={mode.kind === "switchTelegram" ? "switchAccount" : mode.source}
           initialIntent={mode.kind === "switchTelegram" ? undefined : mode.intent}
           onClose={close}
           classNames={classNames}

@@ -5,7 +5,6 @@
     // Расстояние от списка до «Войти в другой аккаунт», включая разделитель «или».
     --other-account-gap: calc(var(--space-7) + var(--space-2));
 
-    width: min(400px, calc(100% - var(--space-5)));
     @include dialog.position;
   }
   .hint {
@@ -13,6 +12,7 @@
   }
   .list {
     display: grid;
+    margin-inline: var(--dialog-action-inset);
     min-width: 0;
   }
   .choice + .choice {

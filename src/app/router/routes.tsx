@@ -70,6 +70,7 @@ function sectionRoutes(
 
 export const appRoutes: RouteObject[] = [
   { path: "/", Component: HomeRedirect },
+  { path: "/index.html", Component: HomeRedirect },
   {
     Component: RootLayout,
     ErrorBoundary: AppError,

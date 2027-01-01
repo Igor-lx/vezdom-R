@@ -27,12 +27,12 @@ for (const trigger of ["header", "#join"]) {
     const header = page.getByRole("banner");
     await header.getByRole("button", { name: "Войти", exact: true }).click();
     await page.getByRole("button", { name: telegram }).click();
-    await expect(header.getByText("Darth Vaider")).toBeVisible();
+    await expect(header.getByText("Harry Potter")).toBeVisible();
     await page.locator(trigger).getByRole("button", { name: join }).click();
     await expect(page).toHaveURL(profile);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(
-      header.getByRole("button", { name: /Сменить аккаунт · Darth Vaider/ }),
+      header.getByRole("button", { name: /Сменить аккаунт · Harry Potter/ }),
     ).toBeVisible();
     await page.goBack();
     await expect(header.getByRole("button", { name: join })).toHaveCount(0);
@@ -47,13 +47,15 @@ test("registration from the provider prompt preselects the role and honors the f
   const prompt = page.locator("#join");
   const dialog = page.getByRole("dialog");
   await prompt.getByRole("button", { name: "зарегистрируйтесь" }).click();
-  await dialog.getByRole("checkbox").uncheck();
+  await dialog.getByRole("switch").uncheck();
+  await dialog.getByRole("checkbox").check();
   await dialog.getByRole("button", { name: telegram }).click();
   await expect(prompt.getByRole("button", { name: "зарегистрируйтесь" })).toHaveCount(0);
   await expect(page).toHaveURL(showcase);
   await page.getByRole("banner").getByRole("button", { name: "Выйти" }).click();
   await prompt.getByRole("button", { name: "зарегистрируйтесь" }).click();
-  await expect(dialog.getByRole("checkbox")).toBeChecked();
+  await expect(dialog.getByRole("switch")).toBeChecked();
+  await dialog.getByRole("checkbox").check();
   await dialog.getByRole("button", { name: telegram }).click();
   await expect(page).toHaveURL(profile);
 });
@@ -65,10 +67,10 @@ test("the join prompt carries intent through email verification and clears it on
   const prompt = page.locator("#join");
   const dialog = page.getByRole("dialog");
   await prompt.getByRole("button", { name: "зарегистрируйтесь" }).click();
-  await expect(dialog.getByRole("checkbox")).toBeChecked();
+  await expect(dialog.getByRole("switch")).toBeChecked();
   await page.keyboard.press("Escape");
   await page.getByRole("banner").getByRole("button", { name: "Регистрация" }).click();
-  await expect(dialog.getByRole("checkbox")).not.toBeChecked();
+  await expect(dialog.getByRole("switch")).not.toBeChecked();
   await page.keyboard.press("Escape");
   await prompt.getByRole("button", { name: "войдите" }).click();
   await dialog.getByRole("button", { name: "Продолжить с Email" }).click();

@@ -2,6 +2,8 @@ import type { SessionResponse } from "@/services/types";
 import type { Session } from "../model/types";
 
 export const guestSession: Session = {
+  revision: 0,
+  dataScope: "anonymous",
   identity: "guest",
   displayName: "",
   providerStatus: "absent",
@@ -14,6 +16,7 @@ export function mapSession(data: SessionResponse): Session {
   const common = {
     displayName: data.display_name.trim(),
     revision: data.session_revision,
+    dataScope: data.data_scope,
     company: data.company,
     manager: data.admin,
   };

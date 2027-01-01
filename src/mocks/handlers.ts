@@ -1,8 +1,8 @@
 import type { Identified } from "./types";
 import { http, HttpResponse, delay } from "msw";
 import { API_PREFIX, apiEndpoints } from "@/shared/config/runtime/api";
-import { defaultLocale, parseLocale } from "@/shared/config/locale";
-import { companies, bookings, examples } from "./data/scenarios";
+import { defaultLocale, isCountry, parseLocale } from "@/shared/config/locale";
+import { companies, bookings, isPersonal, requestExamples } from "./data/scenarios";
 import { store } from "./store";
 import { requestSchema, sessionRevisionSchema } from "@/services/contracts";
 
@@ -49,11 +49,16 @@ export const handlers = [
       return HttpResponse.json({ ok: true });
     }),
   ),
-  http.get(
-    apiEndpoints.requests,
-    async () =>
-      (await simulate()) ?? HttpResponse.json({ requests: list(store.requests(), examples) }),
-  ),
+  http.get(apiEndpoints.requests, async ({ request }) => {
+    const scenario = store.get();
+    if (!isPersonal(scenario.profile)) return new HttpResponse(null, { status: 401 });
+    const country = new URL(request.url).searchParams.get("country");
+    if (!isCountry(country)) return new HttpResponse(null, { status: 400 });
+    const error = await simulate();
+    if (error) return error;
+    if (scenario.revision !== store.get().revision) return new HttpResponse(null, { status: 409 });
+    return HttpResponse.json({ requests: list(store.requests(country), requestExamples[country]) });
+  }),
   http.get(
     apiEndpoints.companies,
     async () => (await simulate()) ?? HttpResponse.json({ companies: list(companies) }),
@@ -68,6 +73,7 @@ export const handlers = [
   ),
   http.post(apiEndpoints.createRequest, async ({ request }) => {
     const scenario = store.get();
+    if (!isPersonal(scenario.profile)) return new HttpResponse(null, { status: 401 });
     const error = await simulate();
     if (error) return error;
     const payload: unknown = await request.json().catch(() => null);

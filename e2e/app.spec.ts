@@ -103,7 +103,7 @@ test("the request prompt opens the shared dialogs and follows the session", asyn
   const dialog = page.getByRole("dialog");
   await register.click();
   await expect(dialog).toHaveAccessibleName("Регистрация");
-  await expect(dialog.getByRole("checkbox")).not.toBeChecked();
+  await expect(dialog.getByRole("switch")).not.toBeChecked();
   await page.keyboard.press("Escape");
   await expect(register).toBeFocused();
   await login.click();
@@ -131,27 +131,29 @@ test("sign-in and registration use one dialog and keep the current page", async 
   expect(Math.abs(bounds!.x * 2 + bounds!.width - page.viewportSize()!.width)).toBeLessThan(2);
   expect(bounds!.y).toBeGreaterThan(0);
   expect(bounds!.y * 2 + bounds!.height).toBeLessThan(page.viewportSize()!.height);
-  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  await expect(dialog.getByRole("switch")).toHaveCount(0);
   await expect(dialog).not.toContainText("При первом входе");
   await expect(dialog).not.toContainText("Если аккаунт уже есть");
-  await expect(dialog.getByRole("button", { name: "Продолжить с Telegram" })).toBeVisible();
+  const telegram = dialog.getByRole("button", { name: "Продолжить с Telegram" });
+  await expect(telegram).toBeVisible();
+  const signInColor = await telegram.evaluate((node) => getComputedStyle(node).backgroundColor);
   await page.keyboard.press("Escape");
   await expect(signIn).toBeFocused();
   await register.click();
   await expect(dialog).toHaveAccessibleName("Регистрация");
   await expect(dialog).not.toContainText("Деморежим");
-  const telegram = dialog.getByRole("button", { name: "Продолжить с Telegram" });
+  await dialog.getByRole("checkbox").check();
   const email = dialog.getByRole("button", { name: "Продолжить с Email", exact: true });
-  await expect(email).toHaveCSS(
-    "background-color",
-    await telegram.evaluate((node) => getComputedStyle(node).backgroundColor),
-  );
-  await expect(email).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(dialog.getByRole("checkbox")).not.toBeChecked();
+  expect(signInColor).not.toBe("rgba(0, 0, 0, 0)");
+  for (const button of [telegram, email]) {
+    await expect(button).toBeEnabled();
+    await expect(button).toHaveCSS("background-color", signInColor);
+  }
+  await expect(dialog.getByRole("switch")).not.toBeChecked();
   await expect(dialog).toContainText("Если аккаунт уже есть");
   await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(header.getByText("Darth Vaider")).toBeVisible();
+  await expect(header.getByText("Harry Potter")).toBeVisible();
   await expect(register).toHaveCount(0);
   await expect(page).toHaveURL(url);
   const signOut = header.getByRole("button", { name: "Выйти" });
@@ -175,41 +177,42 @@ test("registration keeps the provider choice through email verification and upgr
   const banner = page.getByRole("banner");
   const register = banner.getByRole("button", { name: "Регистрация" });
   const dialog = page.getByRole("dialog");
-  const option = dialog.getByRole("checkbox", { name: "Зарегистрироваться как Исполнитель" });
-  const hint = "После регистрации Вы сможете заполнить профиль Исполнителя.";
+  const option = dialog.getByRole("switch", { name: "Зарегистрироваться как исполнитель" });
+  const hint = "После регистрации мы предложим вам заполнить профиль исполнителя.";
   await register.click();
   const note = dialog.getByText(hint);
-  await expect(note).toBeHidden();
-  await expect(option).not.toHaveAttribute("aria-describedby");
+  await expect(note).toBeVisible();
+  await expect(option).not.toBeChecked();
+  await expect(option).toHaveAccessibleDescription(hint);
   const initialBounds = await dialog.boundingBox();
   await option.check();
   await expect(option).toHaveAccessibleDescription(hint);
-  await expect(note).toBeVisible();
-  const label = dialog.getByText("Зарегистрироваться как Исполнитель", { exact: true });
-  const font = await label.evaluate((node) => getComputedStyle(node).font);
-  await expect(note).toHaveCSS("font", font);
   await expect(note).toHaveCSS("text-align", /^(start|left)$/);
   expect(await dialog.boundingBox()).toEqual(initialBounds);
   const submit = dialog.getByRole("button", { name: "Продолжить с Email", exact: true });
   const buttonBox = await submit.boundingBox();
   const noteBox = await note.boundingBox();
-  const privacyBox = await dialog
-    .getByRole("link", { name: "Политика конфиденциальности", exact: true })
+  await expect(dialog.getByRole("link")).toHaveCount(2);
+  const choiceBox = await option.locator("..").boundingBox();
+  const telegramBox = await dialog
+    .getByRole("button", { name: "Продолжить с Telegram" })
     .boundingBox();
-  if (!buttonBox || !noteBox || !privacyBox) throw new Error("Missing registration controls");
-  expect(noteBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
-  expect(privacyBox.y).toBeGreaterThanOrEqual(noteBox.y + noteBox.height);
-  expect(privacyBox.x + privacyBox.width).toBeCloseTo(buttonBox.x + buttonBox.width, 0);
+  if (!buttonBox || !noteBox || !choiceBox || !telegramBox)
+    throw new Error("Missing registration controls");
+  expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(buttonBox.y);
+  expect(telegramBox.y - choiceBox.y - choiceBox.height).toBeGreaterThanOrEqual(24);
   expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await page.keyboard.press("Escape");
   await register.click();
   await expect(option).not.toBeChecked();
+  await dialog.getByRole("checkbox").check();
   await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
-  await expect(banner.getByText("Darth Vaider")).toBeVisible();
+  await expect(banner.getByText("Harry Potter")).toBeVisible();
   await expect(page).toHaveURL(source);
   await banner.getByRole("button", { name: "Выйти" }).click();
   await register.click();
   await option.check();
+  await dialog.getByRole("checkbox").check();
   await submit.click();
   const code = dialog.getByLabel("Код из письма");
   await expect(code).toBeVisible();
@@ -235,7 +238,7 @@ test("registration keeps the provider choice through email verification and upgr
   await code.press("Enter");
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
   await expect(page.locator("main > h1")).toHaveText("Профиль исполнителя");
-  await expect(banner.getByText("Darth Vaider")).toBeVisible();
+  await expect(banner.getByText("Harry Potter")).toBeVisible();
   await expect(
     page.getByRole("contentinfo").getByRole("link", { name: "Кабинет заказчика" }),
   ).toBeVisible();
@@ -253,14 +256,15 @@ test("Telegram registration opens the localized profile and ordinary sign-in sta
   const dialog = page.getByRole("dialog");
   const telegram = dialog.getByRole("button", { name: "Continue with Telegram" });
   await banner.getByRole("button", { name: "Registration" }).click();
-  await dialog.getByRole("checkbox", { name: "Register as a service provider" }).check();
+  await dialog.getByRole("switch", { name: "Register as a service provider" }).check();
+  await dialog.getByRole("checkbox").check();
   await telegram.click();
   await expect(page).toHaveURL("/montenegro/en/provider/profile");
   await page.goBack();
   await banner.getByRole("button", { name: "Sign out" }).click();
   await banner.getByRole("button", { name: "Sign in", exact: true }).click();
   await telegram.click();
-  await expect(banner.getByText("Darth Vaider")).toBeVisible();
+  await expect(banner.getByText("Harry Potter")).toBeVisible();
   await expect(page).toHaveURL(source);
 });
 
@@ -294,7 +298,7 @@ test("toolbar buttons share hover insets and press feedback across account state
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const header = page.getByRole("banner");
   const expected = BUTTON_PRESS_ENABLED ? "0px 1px" : "none";
-  const controls = header.locator("button:enabled");
+  const controls = header.locator('button:enabled:not([data-action="request"])');
   await expect(header.getByRole("button", { name: "Войти" })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const inset = await controls.first().evaluate((node) => getComputedStyle(node).paddingLeft);
@@ -360,6 +364,7 @@ test("the session button precedes its label in a single row across languages", a
       expect(before!.y).toBe(label!.y);
       expect(label!.x + label!.width).toBeLessThanOrEqual(width);
       await register.click();
+      await page.getByRole("dialog").getByRole("checkbox").check();
       await page
         .getByRole("dialog")
         .getByRole("button", { name: /Telegram/ })
@@ -370,10 +375,10 @@ test("the session button precedes its label in a single row across languages", a
       });
       await expect(exit).toBeVisible();
       expect(await exit.evaluate((node, initial) => node === initial, original)).toBe(true);
-      const name = await header.getByText("Darth Vaider").boundingBox();
+      const name = await header.getByText("Harry Potter").boundingBox();
       const exitBounds = await exit.boundingBox();
       expect(exitBounds!.y).toBe(before!.y);
-      const switcher = header.getByRole("button", { name: /Darth Vaider/ });
+      const switcher = header.getByRole("button", { name: /Harry Potter/ });
       expect(await switcher.evaluate((node, initial) => node === initial, secondary)).toBe(true);
       const current = await switcher.boundingBox();
       expect(exitBounds!.x + exitBounds!.width).toBeLessThan(current!.x);
@@ -430,8 +435,8 @@ test("personal navigation opens the correct customer cabinet after each account 
   await expect(current).toHaveText("Личный кабинет");
   await expect(page).toHaveTitle("Личный кабинет · VEZDOM");
   for (const [name, title] of [
-    ["Luke Skywalker", "Кабинет заказчика"],
-    ["Darth Vaider", "Личный кабинет"],
+    ["Albus Dumbledore", "Кабинет заказчика"],
+    ["Harry Potter", "Личный кабинет"],
   ] as const) {
     await header.getByRole("button", { name: /Сменить аккаунт/ }).click();
     await dialog.getByRole("button", { name: new RegExp(name) }).click();
@@ -450,6 +455,7 @@ test("personal navigation opens the correct customer cabinet after each account 
   await signOut.click();
   await expect(page).toHaveURL(/\/serbia\/ru$/);
   await header.getByRole("button", { name: "Регистрация" }).click();
+  await dialog.getByRole("switch").check();
   await dialog.getByRole("checkbox").check();
   await telegram.click();
   await expect(page).toHaveURL(/\/provider\/profile$/);
@@ -488,7 +494,7 @@ test("header menus mark the current destination only when there is a selection",
   await expect(header.getByRole("link", { name: "Личный кабинет" })).toBeVisible();
   await expect(cabinet).toHaveCount(0);
   await header.getByRole("button", { name: /Сменить аккаунт/ }).click();
-  await dialog.getByRole("button", { name: /Luke Skywalker/ }).click();
+  await dialog.getByRole("button", { name: /Albus Dumbledore/ }).click();
   await cabinet.click();
   await expect(customer.locator("svg")).toHaveCount(0);
   await expect(provider.locator("svg")).toHaveCount(0);
@@ -549,7 +555,7 @@ test("email aligns the name and anchors without shifting Telegram controls", asy
   };
   const original = await telegram();
   await exit.click();
-  for (const address of ["darth@example.com", "a@b.co", "extremelylongname@example.com"]) {
+  for (const address of ["harry@example.com", "a@b.co", "extremelylongname@example.com"]) {
     await open.click();
     const email = dialog.getByLabel("Email", { exact: true });
     await email.fill(address);
@@ -557,6 +563,12 @@ test("email aligns the name and anchors without shifting Telegram controls", asy
     const code = dialog.getByLabel("Код из письма");
     await code.fill("123456");
     await code.press("Enter");
+    if (address !== "harry@example.com") {
+      await dialog
+        .getByRole("checkbox", { name: "Я прочитал(а) и принимаю условия использования" })
+        .check();
+      await dialog.getByRole("button", { name: "Зарегистрироваться", exact: true }).click();
+    }
     await expect(exit).toBeVisible();
     await expect.poll(alignment).toBeCloseTo(0, 1);
     expect(await divider.boundingBox()).toEqual(original.divider);
@@ -583,12 +595,12 @@ test("mobile email demo validates the code, allows editing and resets on close",
   await open.click();
   await dialog.getByLabel("Email").fill("check@example.com");
   const privacy = dialog.getByRole("link", { name: "Политика конфиденциальности", exact: true });
-  await expect(privacy).toBeVisible();
+  await expect(privacy).toHaveCount(0);
   const request = dialog.getByRole("button", { name: "Продолжить с Email", exact: true });
   await request.click();
   await expect(privacy).toHaveCount(0);
   await dialog.getByRole("button", { name: "Изменить email" }).click();
-  await expect(privacy).toBeVisible();
+  await expect(privacy).toHaveCount(0);
   await expect(dialog.getByLabel("Email")).toHaveValue("check@example.com");
   await expect(dialog.getByLabel("Email")).not.toBeFocused();
   await request.click();
@@ -603,11 +615,11 @@ test("mobile email demo validates the code, allows editing and resets on close",
   await dialog.getByRole("button", { name: "Закрыть" }).click();
   await expect(open).toBeFocused();
   await open.click();
-  await expect(dialog.getByLabel("Email")).toHaveValue("darth@example.com");
+  await expect(dialog.getByLabel("Email")).toHaveValue("harry@example.com");
   await request.click();
   await code.fill("  123456\u00a0 ");
   await dialog.getByRole("button", { name: "Войти", exact: true }).click();
-  await expect(page.getByRole("banner").getByText("Darth Vaider")).toBeVisible();
+  await expect(page.getByRole("banner").getByText("Harry Potter")).toBeVisible();
   await expect(page).toHaveURL("/montenegro/ru");
 });
 
@@ -806,8 +818,8 @@ test("the header keeps locale menus and one primary action across showcases", as
   await expect(current).toBeInViewport({ ratio: 1 });
   await page.keyboard.press("Escape");
   await expect(country).toBeFocused();
-  const request = header.getByRole("link", { name: "Оформить заявку" });
-  await expect(request).toHaveAttribute("href", "#request");
+  const request = header.getByRole("button", { name: "Оформить заявку" });
+  await expect(request).toHaveAttribute("aria-haspopup", "dialog");
   await chooseSection(page, "Исполнителям");
   const become = header.getByRole("button", { name: "Стать исполнителем" });
   await expect(become).toHaveAttribute("aria-haspopup", "dialog");
@@ -917,10 +929,10 @@ for (const [width, height] of [
     page,
   }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/montenegro/ru#about");
-    await page.locator("#about").waitFor();
+    await page.goto("/montenegro/ru#request");
+    await page.locator("#request").waitFor();
     await page.evaluate(() => document.fonts.ready);
-    for (const [index, id] of ["about", "how", "services", "request", "questions"].entries()) {
+    for (const [index, id] of ["request", "about", "how", "services", "questions"].entries()) {
       if (index > 0) {
         await page.locator(`header a[href="#${id}"]`).click();
       }
@@ -981,8 +993,8 @@ test("reload starts at the top without losing the query or the previous history 
   await expect(page.locator("#services h2")).toBeInViewport();
   await page.evaluate(() => document.fonts.ready);
   const position = await page.evaluate(() => scrollY);
-  await page.locator('header a[href="#request"]').click();
-  await expect(page.locator("#request h2")).toBeInViewport();
+  await page.locator('header a[href="#about"]').click();
+  await expect(page.locator("#about h2")).toBeInViewport();
   await page.reload();
   await expect(page).toHaveURL("/montenegro/ru?ref=test");
   await expect(page.locator("main h1")).toBeInViewport();
@@ -1009,8 +1021,8 @@ test("locale switches keep manual scroll after a section jump and Back restores 
   for (const [hash, menu, option, path] of [
     ["#services", "Страна Черногория", "Сербия", "/serbia/ru"],
     ["#services", "Язык Русский", "English", "/montenegro/en"],
-    ["#request", "Страна Черногория", "Сербия", "/serbia/ru"],
-    ["#request", "Язык Русский", "English", "/montenegro/en"],
+    ["#about", "Страна Черногория", "Сербия", "/serbia/ru"],
+    ["#about", "Язык Русский", "English", "/montenegro/en"],
   ] as const) {
     await header.locator(`a[href="${hash}"]`).click();
     await expect(page.locator(hash + " h2")).toBeInViewport();
@@ -1181,7 +1193,7 @@ test("the current section, primary action and anchors stay aligned in every lang
     const customers = glossary.translation.forCustomers[lang];
     const providers = glossary.translation.forProviders[lang];
     const primary = header
-      .locator('a[href="#request"]')
+      .locator('[data-action="request"]')
       .or(header.getByRole("button", { name: glossary.terms["provider.become"][lang] }));
     await expect(trigger).toHaveText(customers);
     await page.evaluate(() => document.fonts.ready);
@@ -1237,6 +1249,7 @@ test("the primary action follows the section button with independent menu and an
   await page.goto("/montenegro/ru");
   const header = page.getByRole("banner");
   await expect(header.getByRole("navigation").getByRole("link")).toHaveCount(4);
+  await expect(header.locator('[data-action="request"]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const sizes of [
     [8, 40, 28],
@@ -1252,7 +1265,7 @@ test("the primary action follows the section button with independent menu and an
       const section = menus[2]!;
       const marker = section.parentElement!.previousElementSibling!.getBoundingClientRect();
       const country = menus[1]!.getBoundingClientRect();
-      const action = node.querySelector('a[href="#request"]')!.getBoundingClientRect();
+      const action = node.querySelector('[data-action="request"]')!.getBoundingClientRect();
       const [first, second] = Array.from(node.querySelectorAll("nav li a"), (el) =>
         el.getBoundingClientRect(),
       );
@@ -1473,7 +1486,7 @@ test("leaving a page cancels pending and open access dialogs", async ({ page, co
   await page.getByRole("banner").getByRole("button", { name: "Войти" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: "Продолжить с Telegram" })).toBeVisible();
-  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  await expect(dialog.getByRole("switch")).toHaveCount(0);
   await page.goBack();
   await expect(dialog).toHaveCount(0);
 });
@@ -1539,10 +1552,10 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await open.click();
   await quick.click();
   await picker.click();
-  await expect(dialog.getByRole("button", { name: /Darth Vaider Текущий/ })).toBeDisabled();
-  const second = dialog.getByRole("button", { name: "Luke Skywalker", exact: true });
+  await expect(dialog.getByRole("button", { name: /Harry Potter Текущий/ })).toBeDisabled();
+  const second = dialog.getByRole("button", { name: "Albus Dumbledore", exact: true });
   await expect(second).toBeEnabled();
-  const suspended = dialog.getByRole("button", { name: "Anakin Skywalker", exact: true });
+  const suspended = dialog.getByRole("button", { name: "Lord Voldemort", exact: true });
   await expect(suspended).toBeEnabled();
   const otherBox = await another.boundingBox();
   const secondBox = await second.boundingBox();
@@ -1557,25 +1570,38 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await picker.press("Enter");
   await suspended.click();
   await expect(page).toHaveURL("/montenegro/ru");
-  await expect(picker).toHaveAccessibleName(/Anakin Skywalker/);
+  await expect(picker).toHaveAccessibleName(/Lord Voldemort/);
   await picker.click();
-  await expect(dialog.getByRole("button", { name: /Anakin Skywalker Текущий/ })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: /Lord Voldemort Текущий/ })).toBeDisabled();
   await another.click();
-  await expect(picker).toContainText("Obi-Wan Kenobi");
+  await expect(dialog).toHaveAccessibleName("Аккаунт не найден");
+  await expect(dialog).toContainText("Severus Snape");
+  await expect(dialog.getByRole("switch")).toHaveAccessibleDescription(
+    /откроется главная страница/,
+  );
+  await dialog.getByRole("button", { name: "Выбрать другой аккаунт", exact: true }).click();
+  await expect(dialog).not.toContainText("Severus Snape");
+  await expect(dialog.getByRole("button", { name: /Lord Voldemort Текущий/ })).toBeDisabled();
+  await another.click();
+  await dialog
+    .getByRole("checkbox", { name: "Я прочитал(а) и принимаю условия использования" })
+    .check();
+  await dialog.getByRole("button", { name: "Зарегистрироваться", exact: true }).click();
+  await expect(picker).toContainText("Severus Snape");
   await picker.click();
-  await expect(dialog.getByRole("button", { name: /Obi-Wan Kenobi Текущий/ })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: /Severus Snape Текущий/ })).toBeDisabled();
   const rows = dialog
     .getByRole("button")
-    .filter({ hasText: /Darth|Luke|Anakin|Obi-Wan|Войти в другой/ });
+    .filter({ hasText: /Harry|Albus|Lord|Severus|Войти в другой/ });
   await expect(rows).toHaveText([
-    /Obi-Wan Kenobi/,
-    /Darth Vaider/,
-    /Luke Skywalker/,
-    /Anakin Skywalker/,
+    /Severus Snape/,
+    /Harry Potter/,
+    /Albus Dumbledore/,
+    /Lord Voldemort/,
     /Войти в другой/,
   ]);
   await second.click();
-  await expect(picker).toContainText("Luke Skywalker");
+  await expect(picker).toContainText("Albus Dumbledore");
   await exit.click();
   await header.getByRole("button", { name: "Регистрация" }).click();
   await expect(quick).toBeVisible();
@@ -1589,6 +1615,12 @@ test("only the Telegram picker shows past accounts and offers another login", as
     await expect(code).toHaveValue("");
     await code.fill("123456");
     await code.press("Enter");
+    if (i === 0) {
+      await dialog
+        .getByRole("checkbox", { name: "Я прочитал(а) и принимаю условия использования" })
+        .check();
+      await dialog.getByRole("button", { name: "Зарегистрироваться", exact: true }).click();
+    }
     await expect(header.getByText("test@example.com")).toBeVisible();
     await expect(picker).toHaveCount(0);
     await exit.click();
@@ -1597,18 +1629,18 @@ test("only the Telegram picker shows past accounts and offers another login", as
   await expect(quick).toBeVisible();
   await expect(another).toHaveCount(0);
   await quick.click();
-  await expect(picker).toContainText("Luke Skywalker");
+  await expect(picker).toContainText("Albus Dumbledore");
   await picker.click();
   await expect(dialog.getByText("test@example.com")).toHaveCount(0);
-  await expect(dialog.getByRole("button", { name: /Luke Skywalker Текущий/ })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: /Albus Dumbledore Текущий/ })).toBeDisabled();
   await expect(rows).toHaveText([
-    /Luke Skywalker/,
-    /Darth Vaider/,
-    /Anakin Skywalker/,
-    /Obi-Wan Kenobi/,
+    /Albus Dumbledore/,
+    /Harry Potter/,
+    /Lord Voldemort/,
+    /Severus Snape/,
     /Войти в другой/,
   ]);
-  await dialog.getByRole("button", { name: "Darth Vaider", exact: true }).click();
-  await expect(picker).toContainText("Darth Vaider");
+  await dialog.getByRole("button", { name: "Harry Potter", exact: true }).click();
+  await expect(picker).toContainText("Harry Potter");
   await expect(page).toHaveURL("/montenegro/ru");
 });

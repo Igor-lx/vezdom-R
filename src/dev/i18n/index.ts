@@ -5,10 +5,11 @@ import type { Language } from "@/shared/i18n/types";
 
 const development = createDevelopmentGlossary();
 export function devResourcesFor(lang: Language, source = development) {
-  const { profiles, modes, sources, ...labels } = source;
+  const { profiles, modes, sources, telegramStates, ...labels } = source;
   return {
     ...localize(labels, lang),
     profiles: localize(profiles, lang),
+    telegramStates: localize(telegramStates, lang),
     modes: localize(modes, lang),
     sources: localize(sources, lang),
   };

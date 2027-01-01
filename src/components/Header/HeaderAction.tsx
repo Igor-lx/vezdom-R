@@ -1,8 +1,9 @@
 import { Pencil } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useContext, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SupportContact } from "@/components/SupportContact/SupportContact";
 import { useSessionSelection, type Session } from "@/entities/session";
+import { GuestAccessContext } from "@/features/session/accessContext";
 import { BecomeProviderButton } from "@/features/session/BecomeProviderButton";
 import { href } from "@/shared/config/routes";
 import { usePageContext } from "@/shared/navigation/usePageContext";
@@ -15,11 +16,18 @@ import type { HeaderActionProps } from "./types";
 import styles from "./Header.module.scss";
 
 export function HeaderAction({ classNames }: HeaderActionProps) {
-  const { id } = usePageContext();
+  const { id, service } = usePageContext();
   const locale = useSiteLocale();
-  const selectAction = useCallback((session: Session) => primaryAction(id, session), [id]);
-  const state = useSessionSelection(selectAction, id === "provider" || id === "forProviders");
-  const action = state.status === "ready" ? state.value : primaryAction(id);
+  const selectAction = useCallback(
+    (session: Session) => primaryAction(id, session, service),
+    [id, service],
+  );
+  const state = useSessionSelection(
+    selectAction,
+    id === "provider" || id === "forProviders" || id === "forCustomers",
+  );
+  const guest = useContext(GuestAccessContext);
+  const action = state.status === "ready" ? state.value : primaryAction(id, undefined, service);
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
   const supportClasses = useMemo(
@@ -49,10 +57,28 @@ export function HeaderAction({ classNames }: HeaderActionProps) {
       </div>
     );
   }
-  if ("target" in action) {
-    const to = action.target === "accountRequest" ? href(action.target, locale) : action.target;
+  if ("requiresLogin" in action) {
     return (
-      <Link to={to} className={s.primary} classNames={buttonStyles.primary}>
+      guest && (
+        <Button
+          data-action="request"
+          className={s.primary}
+          aria-haspopup="dialog"
+          onClick={guest.onRequest}
+        >
+          {t(action.kind)}
+        </Button>
+      )
+    );
+  }
+  if ("target" in action) {
+    return (
+      <Link
+        data-action="request"
+        to={href(action.target, locale)}
+        className={s.primary}
+        classNames={buttonStyles.primary}
+      >
         {t(action.kind)}
       </Link>
     );

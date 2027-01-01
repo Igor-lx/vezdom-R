@@ -1,12 +1,16 @@
-import { queryOptions } from "@tanstack/react-query";
-import { dataKeys } from "@/services/sessionCache";
+import { queryOptions, skipToken } from "@tanstack/react-query";
+import { privateQuery } from "@/services/sessionCache";
+import type { ResolvedDataScope } from "@/services/types";
+import type { Country } from "@/shared/config/types";
 
-export async function fetchRequests(signal: AbortSignal) {
+export async function fetchRequests(country: Country, signal: AbortSignal) {
   const { api } = await import("@/services/api");
-  return (await api.requests(signal)).requests;
+  return (await api.requests(country, signal)).requests;
 }
 
-export const requestListOptions = queryOptions({
-  queryKey: dataKeys.requests,
-  queryFn: ({ signal }) => fetchRequests(signal),
-});
+export function requestListOptions(scope: ResolvedDataScope) {
+  return queryOptions({
+    ...privateQuery("requests", scope),
+    queryFn: scope ? ({ signal }) => fetchRequests(scope.country, signal) : skipToken,
+  });
+}

@@ -7,17 +7,49 @@ import {
   completeLogout,
   completeProviderJoin,
   dataKeys,
+  privateQuery,
   sessionQueryKey,
 } from "../sessionCache";
+
+it.each(["requests", "bookings"] as const)(
+  "isolates %s by owner, revision and country",
+  (source) => {
+    const client = new QueryClient();
+    const scope = { country: defaultLocale.country, owner: "one", revision: 4 };
+    client.setQueryData(privateQuery(source, scope).queryKey, "private");
+    expect(
+      client.getQueryData(privateQuery(source, { ...scope, owner: "two" }).queryKey),
+    ).toBeUndefined();
+    expect(
+      client.getQueryData(privateQuery(source, { ...scope, revision: 5 }).queryKey),
+    ).toBeUndefined();
+    expect(
+      client.getQueryData(privateQuery(source, { ...scope, country: "serbia" }).queryKey),
+    ).toBeUndefined();
+    expect(privateQuery(source, null).enabled).toBe(false);
+    client.clear();
+  },
+);
+
+it("rejects provider confirmation for another owner even when revisions match", () => {
+  const client = new QueryClient();
+  const locale = defaultLocale;
+  const current = sessionFor("customer", locale);
+  client.setQueryData(sessionQueryKey(), current);
+  const session = sessionFor("incomplete", locale);
+  expect(completeProviderJoin(client, session, current.session_revision)).toBe(false);
+  expect(client.getQueryData(sessionQueryKey())).toEqual(current);
+  client.clear();
+});
 
 it("ignores a late provider role after switching accounts", () => {
   const client = new QueryClient();
   const locale = defaultLocale;
   const current = { ...sessionFor("customer", locale), session_revision: 10 };
   const session = { ...sessionFor("incomplete", locale), session_revision: 9 };
-  client.setQueryData(sessionQueryKey(locale), current);
-  expect(completeProviderJoin(client, { locale, session }, 8)).toBe(false);
-  expect(client.getQueryData(sessionQueryKey(locale))).toEqual(current);
+  client.setQueryData(sessionQueryKey(), current);
+  expect(completeProviderJoin(client, session, 8)).toBe(false);
+  expect(client.getQueryData(sessionQueryKey())).toEqual(current);
   client.clear();
 });
 
@@ -25,12 +57,12 @@ it("replaces the authenticated result atomically and invalidates only owner-boun
   const client = new QueryClient();
   const previous = sessionFor("provider", defaultLocale);
   const confirmed = sessionFor("customer", defaultLocale);
-  const key = sessionQueryKey(defaultLocale);
+  const key = sessionQueryKey();
   const other = sessionQueryKey({ ...defaultLocale, lang: "en" });
   client.setQueryData(key, previous);
   client.setQueryData(other, previous);
   for (const data of Object.values(dataKeys)) client.setQueryData(data, "cached");
-  await changeIdentity(client, { locale: defaultLocale, session: confirmed });
+  await changeIdentity(client, confirmed);
   expect(client.getQueryData(key)).toEqual(confirmed);
   expect(client.getQueryData(other)).toBeUndefined();
   expect(client.getQueryData(dataKeys.requests)).toBeUndefined();
@@ -44,13 +76,13 @@ it("replaces the authenticated result atomically and invalidates only owner-boun
 
 it("clears private results and other markets when a refresh observed logout first", async () => {
   const client = new QueryClient();
-  const market = sessionQueryKey(defaultLocale);
+  const market = sessionQueryKey();
   const other = sessionQueryKey({ ...defaultLocale, country: "serbia" });
   const guest = { ...sessionFor("guest", defaultLocale), session_revision: 5 };
   client.setQueryData(market, guest);
   client.setQueryData(other, sessionFor("provider", defaultLocale));
   client.setQueryData(dataKeys.requests, "private");
-  await completeLogout(client, { ...defaultLocale, lang: "en" }, 4);
+  await completeLogout(client, 4);
   expect(client.getQueryData(market)).toEqual(guest);
   expect(client.getQueryData(other)).toBeUndefined();
   expect(client.getQueryData(dataKeys.requests)).toBeUndefined();
@@ -61,11 +93,11 @@ it.each(["customer", "provider", "company", "admin"] as const)(
   "ignores a late logout confirmation after a new %s login",
   async (profile) => {
     const client = new QueryClient();
-    const key = sessionQueryKey(defaultLocale);
+    const key = sessionQueryKey();
     const current = { ...sessionFor(profile, defaultLocale), session_revision: 10 };
     client.setQueryData(key, current);
     client.setQueryData(dataKeys.requests, "new owner");
-    await completeLogout(client, defaultLocale, 8);
+    await completeLogout(client, 8);
     expect(client.getQueryData(key)).toEqual(current);
     expect(client.getQueryData(dataKeys.requests)).toBe("new owner");
     client.clear();

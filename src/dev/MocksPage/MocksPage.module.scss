@@ -16,8 +16,24 @@
       font-weight: var(--strong);
     }
   }
+  .content > :has(> label),
+  .actions {
+    margin-inline: var(--dialog-action-inset);
+  }
   .actions {
     justify-content: space-between;
+  }
+  // На низких экранах сохраняем место под действия формы с пятью настройками.
+  @media (max-height: 820px) {
+    .content {
+      --dialog-gap: var(--space-4);
+    }
+  }
+  @media (max-height: 740px) {
+    .content {
+      --dialog-gap: var(--space-3);
+      padding-block: var(--space-3);
+    }
   }
   @media (max-width: 420px) {
     .content {

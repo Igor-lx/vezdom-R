@@ -1,0 +1,39 @@
+@use "./dialog";
+
+@layer vezdom.site {
+  .acceptance {
+    @include dialog.access-copy;
+    display: flex;
+    margin-block-start: var(--role-agreement-extra, 0px);
+    align-items: start;
+    gap: var(--space-3);
+    line-height: var(--body-leading);
+    label[for] {
+      cursor: pointer;
+    }
+    label:has(input) {
+      align-items: start;
+      min-height: var(--control-sm);
+      padding-block-start: max(0px, (1lh - var(--icon-sm)) / 2);
+    }
+  }
+  .acceptance .link {
+    @include dialog.access-copy;
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+  @media (max-width: 360px) {
+    .acceptance {
+      gap: var(--space-2);
+      text-wrap: balance;
+      .link {
+        display: inline;
+      }
+    }
+  }
+}

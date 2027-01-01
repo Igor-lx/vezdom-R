@@ -27,7 +27,7 @@ export const pageRules = {
   account: { kind: "account", access: "account" },
   accountRequest: { kind: "account", access: "account" },
   provider: { kind: "account", access: "provider" },
-  profile: { kind: "account", access: "account" },
+  profile: { kind: "account", access: "profile" },
   company: { kind: "account", access: "company" },
   officeLogin: { kind: "auth", access: "public" },
   office: { kind: "account", access: "manager" },

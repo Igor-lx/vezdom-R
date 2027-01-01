@@ -4,7 +4,12 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button, Dialog, Input, Select } from "@/shared/ui";
-import { loginProfiles, profiles, responseModes } from "@/mocks/data/scenarios";
+import {
+  loginProfiles,
+  otherTelegramStates,
+  profiles,
+  responseModes,
+} from "@/mocks/data/scenarios";
 import { useLoginProfile, useScenario } from "@/mocks/useScenario";
 import styles from "./MocksPage.module.scss";
 
@@ -36,7 +41,7 @@ export function Scenarios({ classNames }: ScenariosProps) {
         <Select
           classNames={s}
           label={t("loginProfile")}
-          hint={t("loginProfileHint")}
+          hint={t(loginProfile === "newTelegram" ? "newTelegramHint" : "loginProfileHint")}
           value={loginProfile}
           onChange={(e) => {
             const profile = loginProfiles.find((key) => key === e.target.value);
@@ -62,6 +67,22 @@ export function Scenarios({ classNames }: ScenariosProps) {
           {profiles.map((key) => (
             <option key={key} value={key}>
               {t(`profiles.${key}`)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          classNames={s}
+          label={t("otherTelegram")}
+          hint={t("otherTelegramHint")}
+          value={scenario.otherTelegram}
+          onChange={(e) => {
+            const otherTelegram = otherTelegramStates.find((key) => key === e.target.value);
+            if (otherTelegram) change({ otherTelegram });
+          }}
+        >
+          {otherTelegramStates.map((key) => (
+            <option key={key} value={key}>
+              {t(`telegramStates.${key}`)}
             </option>
           ))}
         </Select>

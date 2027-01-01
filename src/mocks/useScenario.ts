@@ -1,11 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { changeIdentity, dataKey, dataKeys, identityLocale } from "@/services/sessionCache";
+import { changeIdentity, dataKey, dataKeys } from "@/services/sessionCache";
 import { store } from "./store";
 import { sessionSchema } from "@/services/contracts";
-import type { RegistrationIntent } from "@/services/types";
 import type { SiteLocale } from "@/shared/config/types";
-import type { DemoLogin, ScenarioPatch } from "./data/types";
+import type { ScenarioPatch } from "./data/types";
 
 export function useLoginProfile() {
   const loginProfile = useSyncExternalStore(store.subscribe, store.getLoginProfile);
@@ -18,28 +17,21 @@ export function useScenario() {
   function change(patch?: ScenarioPatch) {
     if (patch) store.update(patch);
     else store.reset();
-    if (patch && !patch.profile) {
-      void cache.resetQueries({ queryKey: dataKey });
-    } else {
+    if (!patch || patch.profile) {
       void changeIdentity(cache);
       if (!patch) void cache.resetQueries({ queryKey: dataKeys.companies });
+    } else if (patch.mode !== undefined || patch.delay !== undefined) {
+      void cache.resetQueries({ queryKey: dataKey });
     }
   }
   return { scenario, change };
 }
 
-export function useDemoSignIn() {
+export function usePublishSession() {
   const cache = useQueryClient();
-  return function signIn(
-    login: DemoLogin,
-    intent: RegistrationIntent,
-    locale: SiteLocale,
-    revision: number,
-  ) {
-    if (!store.signIn(login, intent, revision)) return null;
-    const market = identityLocale(locale);
-    const confirmed = sessionSchema.parse(store.session(market));
-    void changeIdentity(cache, { locale: market, session: confirmed });
+  return function publish(locale: SiteLocale) {
+    const confirmed = sessionSchema.parse(store.session(locale));
+    void changeIdentity(cache, confirmed);
     return confirmed;
   };
 }

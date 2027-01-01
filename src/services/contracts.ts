@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { countryKeys } from "@/shared/config/locale";
 
 const sessionRoles = ["client", "provider", "company", "admin"] as const;
 
@@ -6,12 +7,12 @@ export const sessionRevisionSchema = z.object({ session_revision: z.int().nonneg
 export const sessionSchema = z
   .object({
     authenticated: z.boolean(),
-    ...sessionRevisionSchema.partial().shape,
+    ...sessionRevisionSchema.shape,
+    data_scope: z.string().trim().min(1),
     auth_method: z.enum(["email", "telegram"]).nullish(),
-    has_guest_history: z.boolean().optional(),
     display_name: z.string(),
     provider_state: z.enum(["pending", "approved", "suspended"]).nullable(),
-    client: z.literal(true),
+    client: z.boolean(),
     provider: z.boolean(),
     company: z.boolean(),
     admin: z.boolean(),
@@ -20,6 +21,7 @@ export const sessionSchema = z
   })
   .refine(
     (data) =>
+      data.client === data.authenticated &&
       (data.provider || data.provider_state === null) &&
       (data.authenticated || (!data.provider && !data.auth_method)),
     {
@@ -40,6 +42,7 @@ export const sessionSchema = z
   });
 
 export const requestSchema = z.object({
+  country: z.enum(countryKeys),
   request_key: z.uuid(),
   message: z.string().trim().min(1),
   city: z.string().trim().min(1),

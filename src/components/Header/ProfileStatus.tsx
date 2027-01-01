@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStyleMap } from "@/shared/styles";
 import { Button, linkStyles, StatusIndicator } from "@/shared/ui";
-import { ProfileHelp } from "./ProfileHelp";
+import { ProfileHelp } from "@/components/ProfileHelp/ProfileHelp";
 import type { ProfileStatusProps } from "./types";
 import styles from "./Header.module.scss";
 

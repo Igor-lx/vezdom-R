@@ -2,7 +2,7 @@ import { ArrowRight, Check, UserRoundPlus } from "lucide-react";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useRootClass, useStyleMap } from "@/shared/styles";
-import { Button, Dialog, LabeledDivider } from "@/shared/ui";
+import { Button, LabeledDivider } from "@/shared/ui";
 import type { TelegramPickerProps } from "./types";
 import styles from "./TelegramPicker.module.scss";
 
@@ -14,10 +14,9 @@ function initials(name: string) {
     .join("");
 }
 
-export function TelegramPicker({ accounts, onClose, onSelect, classNames }: TelegramPickerProps) {
+export function TelegramPicker({ accounts, onSelect, classNames }: TelegramPickerProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
-  const dialogClasses = useRootClass(s.root);
   const dividerClasses = useRootClass(s.divider);
   const choices = [
     ...accounts.filter((account) => account.current),
@@ -25,13 +24,7 @@ export function TelegramPicker({ accounts, onClose, onSelect, classNames }: Tele
     { id: "new", name: t("auth.other"), current: false } as const,
   ];
   return (
-    <Dialog
-      open
-      title={t("auth.switch")}
-      closeLabel={t("close", { ns: "translation" })}
-      onClose={onClose}
-      classNames={dialogClasses}
-    >
+    <>
       <p className={s.hint}>{t("auth.choose_account")}</p>
       <div className={s.list}>
         {choices.map(({ id, name, current }) => (
@@ -63,6 +56,6 @@ export function TelegramPicker({ accounts, onClose, onSelect, classNames }: Tele
           </Fragment>
         ))}
       </div>
-    </Dialog>
+    </>
   );
 }

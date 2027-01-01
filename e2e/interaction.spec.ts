@@ -34,6 +34,7 @@ test("the selection switch changes service captions without blocking code fields
   const dialog = page.getByRole("dialog");
   const title = dialog.getByRole("heading");
   await expect(title).toBeVisible();
+  await dialog.getByRole("checkbox").check();
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.locator("html").evaluate((el) => el.hasAttribute("data-lock-ui-selection")),
@@ -45,10 +46,10 @@ test("the selection switch changes service captions without blocking code fields
     );
     await expect(title).toHaveCSS("cursor", locked ? "default" : "auto");
     expect(await selectText(page, title)).toBe(locked ? "" : "Регистрация");
-    await expect(dialog.getByRole("checkbox")).toHaveCSS("cursor", "pointer");
+    await expect(dialog.getByRole("switch")).toHaveCSS("cursor", "pointer");
     await expect(dialog.getByLabel("Email", { exact: true })).toHaveCSS("cursor", "text");
     await dialog.getByRole("button", { name: "Продолжить с Email" }).click();
-    const address = dialog.getByText("darth@example.com");
+    const address = dialog.getByText("harry@example.com");
     await expect(address).toHaveCSS("cursor", "text");
     const besideAddress = await address.evaluate((element) => {
       const text = document.createRange();
@@ -58,7 +59,7 @@ test("the selection switch changes service captions without blocking code fields
       return beside && getComputedStyle(beside).cursor;
     });
     expect(besideAddress).toBe(locked ? "default" : "auto");
-    expect(await selectText(page, address)).toBe("darth@example.com");
+    expect(await selectText(page, address)).toBe("harry@example.com");
     const code = dialog.getByLabel("Код из письма");
     await expect(code).toHaveCSS("cursor", "text");
     const timer = dialog.getByRole("timer");

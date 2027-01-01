@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { requestListOptions } from "@/entities/requests";
+import { useDataScope } from "@/entities/session";
 import { useStyleMap } from "@/shared/styles";
 import { Button } from "@/shared/ui";
 import type { RequestListProps } from "./types";
@@ -9,7 +10,7 @@ import styles from "./AccountPage.module.scss";
 export function RequestList({ classNames }: RequestListProps) {
   const { t } = useTranslation();
   const s = useStyleMap(styles, classNames);
-  const query = useQuery(requestListOptions);
+  const query = useQuery(requestListOptions(useDataScope()));
 
   if (query.isPending) return <p role="status">{t("loading")}</p>;
   if (query.isError) {

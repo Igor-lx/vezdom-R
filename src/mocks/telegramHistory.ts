@@ -32,18 +32,22 @@ export function createTelegramHistory() {
     return account;
   }
   function next(): TelegramIdentity {
-    const number = ++added;
+    const number = added + 1;
     return { id: `tg:${number}`, name: newTelegramName(number), profile: "customer" };
   }
   return {
     accounts: () =>
       Array.from(known.values(), ({ id, name }) => ({ id, name, current: id === last?.id })),
     rememberProfile: (profile: PersonalProfile) => remember(identity(profile)),
-    signIn(choice?: TelegramChoice) {
-      if (!choice) return last ?? remember(initial);
-      if (choice === "new") return remember(next());
+    commit(account: TelegramIdentity) {
+      if (!known.has(account.id)) added++;
+      remember(account);
+    },
+    resolve(choice?: TelegramChoice) {
+      if (!choice) return last ?? initial;
+      if (choice === "new") return next();
       const account = known.get(choice);
-      if (account && account !== last) return remember(account);
+      if (account && account !== last) return account;
     },
     reset,
   };

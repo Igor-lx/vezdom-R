@@ -3,7 +3,8 @@ export type ProviderStatus = "absent" | "incomplete" | "pending" | "approved" | 
 
 export type Session = {
   /** Monotonic session version for conditional operations. Not a credential. */
-  revision?: number;
+  revision: number;
+  dataScope: string;
   displayName: string;
   company: boolean;
   manager: boolean;

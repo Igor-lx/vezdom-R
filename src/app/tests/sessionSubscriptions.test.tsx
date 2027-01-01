@@ -14,7 +14,7 @@ afterEach(() => {
 it("only updates consumers whose selected session facts changed", async () => {
   vi.stubGlobal("__DEV_TOOLS__", true);
   const client = new QueryClient();
-  const key = sessionOptions(defaultLocale).queryKey;
+  const key = sessionOptions().queryKey;
   const customer = sessionFor("customer", defaultLocale);
   client.setQueryData(key, customer);
   const nameRender = vi.fn();

@@ -4,8 +4,6 @@
   .form {
     // Полные отступы сверху. Можно указать токен или своё значение в px.
     --telegram-divider-gap: calc(var(--space-4) + var(--space-1)); // Telegram → ИЛИ
-    --after-submit-gap: var(--space-4); // Кнопка подтверждения → пояснение
-    --privacy-gap: var(--space-4); // Последняя строка формы → Политика конфиденциальности
     --field-message-shift: 2px; // Приблизить сообщение к полю
     --field-submit-gap: var(--space-4); // Сообщение → кнопка на обоих шагах
     --code-top-offset: var(--space-2); // Дополнительный отступ после заголовка
@@ -16,6 +14,7 @@
 
     display: grid;
     min-width: 0;
+    margin-inline: var(--dialog-action-inset);
     &,
     .input {
       font-size: calc(var(--text-size) * var(--access-font-scale, 1));
@@ -28,7 +27,7 @@
       padding-inline: var(--space-3);
     }
     > .telegram {
-      margin-block-start: var(--sign-in-telegram-offset, 0px);
+      margin-block-start: max(0px, var(--access-methods-gap) - var(--dialog-gap));
     }
     > * + * {
       margin-block-start: var(--space-3);
@@ -39,9 +38,6 @@
     > .divider {
       margin-block-start: var(--telegram-divider-gap);
     }
-    > .afterSubmit {
-      margin-block-start: var(--after-submit-gap);
-    }
     > .delivery + .field {
       margin-block-start: calc(var(--code-field-gap) + var(--code-extra-space));
     }
@@ -51,12 +47,19 @@
     > .help {
       margin-block-start: calc(var(--code-help-gap) + var(--code-extra-space));
     }
-    > .link {
-      margin-block-start: calc(var(--privacy-gap) + var(--sign-in-privacy-offset, 0px));
+    > .switchMode {
+      padding-block-start: var(--space-4);
+      margin-block-start: var(--space-5);
+      border-block-start: 1px solid var(--line);
+      text-align: center;
     }
   }
+  .switchMode {
+    color: var(--muted);
+  }
+  .switchMode,
+  .switchAction,
   .divider,
-  .link,
   .failure,
   .delivery,
   .field,
@@ -83,15 +86,19 @@
   }
   .address {
     display: block;
-    margin-block-start: calc(var(--space-1) + var(--code-extra-space));
+    margin-block-start: calc(var(--space-1) + var(--code-extra-space, var(--space-2)));
     overflow-wrap: anywhere;
   }
-  .link,
+  // The step introduction receives programmatic focus, but is not a control.
+  .delivery:focus {
+    outline: none;
+    box-shadow: none;
+  }
   .changeEmail {
     justify-self: end;
     text-align: end;
   }
-  .link,
+  .switchAction:enabled,
   .changeEmail:enabled,
   .resend:enabled {
     text-decoration: underline;
@@ -137,7 +144,7 @@
     border-block-start: 1px solid var(--line);
     padding-block-start: calc(var(--space-4) + var(--code-extra-space));
     p {
-      margin-block-start: calc(var(--space-1) + var(--code-extra-space));
+      margin-block-start: calc(var(--space-1) + var(--code-extra-space, var(--space-2)));
     }
   }
   .failure {

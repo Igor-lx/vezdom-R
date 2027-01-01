@@ -1,5 +1,6 @@
 export {
   useSession,
+  useDataScope,
   useSessionSelection,
   usePageAccess,
   sessionOptions,

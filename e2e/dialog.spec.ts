@@ -18,23 +18,32 @@ test("the cookie dialog keeps its own typography inside the footer", async ({ pa
   await expect(dialog).toHaveCount(0);
 });
 
-test("privacy links in both access dialogs keep the provider section in a new tab", async ({
+test("documents only appear when creating an account and keep the provider section in new tabs", async ({
   page,
 }) => {
   await page.goto("/montenegro/ru/partners");
-  for (const name of ["Войти", "Регистрация"]) {
-    await page.getByRole("banner").getByRole("button", { name, exact: true }).click();
-    const link = page
-      .getByRole("dialog")
-      .getByRole("link", { name: "Политика конфиденциальности" });
+  const header = page.getByRole("banner");
+  const dialog = page.getByRole("dialog");
+  await header.getByRole("button", { name: "Войти", exact: true }).click();
+  await expect(dialog.getByRole("link")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Зарегистрироваться" }).click();
+  await expect(dialog.getByRole("link")).toHaveCount(2);
+  const agreement = dialog.getByRole("checkbox");
+  await expect(agreement).not.toBeChecked();
+  for (const [name, path] of [
+    ["условия использования", "terms"],
+    ["политику конфиденциальности", "privacy"],
+  ] as const) {
+    const link = dialog.getByRole("link", { name });
     const opened = page.waitForEvent("popup");
     await link.click();
     const policy = await opened;
-    await expect(policy).toHaveURL("/montenegro/ru/provider/privacy");
+    await expect(policy).toHaveURL("/montenegro/ru/provider/" + path);
     await policy.locator("main nav a").click();
     await expect(policy).toHaveURL("/montenegro/ru/partners");
     await policy.close();
-    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveAccessibleName("Регистрация");
+    await expect(agreement).not.toBeChecked();
   }
 });
 
@@ -54,8 +63,9 @@ test("email delivery follows the submitted address and resets the code only on s
   await page.goto("/montenegro/ru");
   await page.getByRole("banner").getByRole("button", { name: "Регистрация" }).click();
   const dialog = page.getByRole("dialog");
-  const provider = dialog.getByRole("checkbox");
+  const provider = dialog.getByRole("switch");
   await provider.check();
+  await dialog.getByRole("checkbox").check();
   const email = dialog.getByLabel("Email", { exact: true });
   const send = dialog.getByRole("button", { name: "Продолжить с Email" });
   const change = dialog.getByRole("button", { name: "Изменить email" });
@@ -120,12 +130,29 @@ test("email delivery follows the submitted address and resets the code only on s
   await expectQuietEditing(code);
   await code.fill(" 123456 ");
   await code.press("Enter");
+  await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL("/montenegro/ru/provider/profile");
 });
 
-test("all four desktop access screens share a width and the spam hint fits one line", async ({
+async function textLines(locator: Locator) {
+  return locator.evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getClientRects().length;
+  });
+}
+
+async function horizontalBounds(locator: Locator) {
+  return locator.evaluate((node) => {
+    const { left, right } = node.getBoundingClientRect();
+    return { left, right };
+  });
+}
+
+test("desktop access screens share a width, with two lines for the provider hint and one for the spam hint", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/montenegro/ru");
   const dialog = page.getByRole("dialog");
   const widths = new Set<number>();
@@ -135,16 +162,23 @@ test("all four desktop access screens share a width and the spam hint fits one l
     await expect(send).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     widths.add(await dialog.evaluate((node) => node.getBoundingClientRect().width));
+    const bounds = await horizontalBounds(send);
+    expect(await horizontalBounds(dialog.getByLabel("Email", { exact: true }))).toEqual(bounds);
+    expect(await horizontalBounds(dialog.getByRole("button", { name: /Telegram/ }))).toEqual(
+      bounds,
+    );
+    if (trigger === "Регистрация") {
+      expect(await textLines(dialog.getByText(/^После регистрации мы предложим/))).toBe(2);
+      expect(await dialog.evaluate((node) => node.scrollHeight <= node.clientHeight)).toBe(true);
+      await dialog.getByRole("checkbox").check();
+    }
     await send.click();
     const hint = dialog.getByText(/Проверьте указанный адрес/);
     await expect(hint).toBeVisible();
+    expect(await horizontalBounds(dialog.getByLabel("Код из письма"))).toEqual(bounds);
+    expect(await horizontalBounds(dialog.locator('button[type="submit"]'))).toEqual(bounds);
     widths.add(await dialog.evaluate((node) => node.getBoundingClientRect().width));
-    const lines = await hint.evaluate((node) => {
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      return range.getClientRects().length;
-    });
-    expect(lines).toBe(1);
+    expect(await textLines(hint)).toBe(1);
     await page.keyboard.press("Escape");
   }
   expect(widths.size).toBe(1);
@@ -160,6 +194,7 @@ for (const trigger of ["Войти", "Регистрация"]) {
     const dialog = page.getByRole("dialog");
     const email = dialog.getByLabel("Email", { exact: true });
     const alert = dialog.getByRole("alert");
+    if (trigger === "Регистрация") await dialog.getByRole("checkbox").check();
     await expect(email).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const close = dialog.getByRole("button", { name: "Закрыть", exact: true });
@@ -174,7 +209,10 @@ for (const trigger of ["Войти", "Регистрация"]) {
     const emailLabel = await typography(label);
     const emailInput = await typography(email);
     const emailButton = await typography(submit);
-    const privacy = await typography(dialog.getByRole("link"));
+    const linkStyle =
+      trigger === "Войти"
+        ? await typography(dialog.getByRole("button", { name: "Зарегистрироваться" }))
+        : null;
     await expectQuietEditing(email);
     await dialog.getByRole("button", { name: "Продолжить с Email" }).click();
     await expect(alert).toHaveText("Введите email");
@@ -195,9 +233,9 @@ for (const trigger of ["Войти", "Регистрация"]) {
     expect(await typography(label)).toEqual(emailLabel);
     expect(await typography(code)).toEqual(emailInput);
     expect(await typography(submit)).toEqual(emailButton);
-    expect(await typography(dialog.getByRole("button", { name: "Изменить email" }))).toEqual(
-      privacy,
-    );
+    const changeEmail = dialog.getByRole("button", { name: "Изменить email" });
+    await expect(changeEmail).toHaveCSS("text-decoration-line", "underline");
+    if (linkStyle) expect(await typography(changeEmail)).toEqual(linkStyle);
     await expect(alert).toHaveCount(0);
     const step = await dialog.boundingBox();
     expect(step?.width).toBe(initial?.width);
@@ -221,6 +259,7 @@ for (const trigger of ["Войти", "Регистрация"]) {
     const open = page.getByRole("banner").getByRole("button", { name: trigger, exact: true });
     await open.click();
     const dialog = page.getByRole("dialog");
+    if (trigger === "Регистрация") await dialog.getByRole("checkbox").check();
     await dialog.getByRole("button", { name: "Продолжить с Email" }).click();
     const code = dialog.getByLabel("Код из письма");
     await code.fill("000000");
@@ -235,10 +274,17 @@ for (const trigger of ["Войти", "Регистрация"]) {
     const outside = panel.x / 2;
     await page.mouse.move(inside, y);
     await page.mouse.down();
-    await page.mouse.move(outside, y, { steps: 8 });
+    // Reach the input's leading padding before crossing the dialog edge.
+    // Otherwise a wide dialog can skip the first digit between sampled mouse moves.
+    const inset = await code.evaluate((node) => parseFloat(getComputedStyle(node).paddingLeft));
+    await page.mouse.move(field.x + inset / 2, y, { steps: 8 });
+    await page.mouse.move(outside, y);
     await page.mouse.up();
     await expect(dialog).toBeVisible();
     await expect(code).toHaveValue("000000");
+    expect(
+      await code.evaluate((node: HTMLInputElement) => [node.selectionStart, node.selectionEnd]),
+    ).toEqual([0, 6]);
     await page.keyboard.press("Backspace");
     await expect(code).toHaveValue("");
 

@@ -234,11 +234,6 @@
     font-size: var(--button-sm-size);
     padding-inline: var(--space-4);
     flex: none;
-    &:disabled {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--on-primary);
-    }
   }
   @container (width <= 68rem) {
     .inner {

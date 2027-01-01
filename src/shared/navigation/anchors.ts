@@ -4,7 +4,7 @@ import type { AnchorsByPage, PageContext } from "./types";
 const howItWorks = { to: `#${showcaseSections.how}`, label: "how" } as const;
 const services = { to: `#${showcaseSections.services}`, label: "services" } as const;
 const about = { to: `#${showcaseSections.about}`, label: "about" } as const;
-export const requestAnchor = `#${showcaseSections.request}` as const;
+const requestAnchor = `#${showcaseSections.request}` as const;
 const joinAnchor = `#${showcaseSections.join}` as const;
 const questions = { to: `#${showcaseSections.questions}`, label: "questions" } as const;
 const noAnchors = [] as const;
@@ -17,7 +17,7 @@ export function pageAnchors(id: PageContext["id"]) {
   return (id && anchorsByPage[id]) ?? noAnchors;
 }
 
-// Primary links sit outside the navigation list.
+// Keep direct links to the inline forms valid independently of the header actions.
 export function isPageAnchor(id: PageContext["id"], hash: string) {
   return (
     (id === "forCustomers" && hash === requestAnchor) ||

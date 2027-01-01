@@ -37,11 +37,17 @@ export function AddRequest({ revision, disabled, classNames }: AddRequestProps) 
     const city = fields.city.trim() || demoCities[country][0];
     const previous = mutation.isError && mutation.variables;
     // Keep the entire normalized draft on an uncertain retry, even after a language switch.
-    if (previous && previous.message === message && previous.city === city) {
+    if (
+      previous &&
+      previous.country === country &&
+      previous.message === message &&
+      previous.city === city
+    ) {
       mutation.mutate(previous);
       return;
     }
     const request = {
+      country,
       message,
       city,
       language: lang,

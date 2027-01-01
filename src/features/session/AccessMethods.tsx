@@ -1,20 +1,22 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { focusWithoutScroll } from "@/shared/focus";
+import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { href } from "@/shared/config/routes";
-import { useSectionPages } from "@/shared/navigation/useSectionPages";
-import { useSiteLocale } from "@/shared/navigation/useSiteLocale";
 import { useRootClass, useStyleMap } from "@/shared/styles";
-import { Button, Input, LabeledDivider, Link } from "@/shared/ui";
+import { Button, Input, LabeledDivider, linkStyles } from "@/shared/ui";
 import { isSixDigitCode, requiredEmail, requiredText } from "@/shared/validation/fields";
 import { EmailCodeStep } from "./EmailCodeStep";
+import { RegistrationAgreement } from "./RegistrationAgreement";
 import type { AccessFields, AccessMethodsProps, ActiveDelivery } from "./types";
 import styles from "./AccessMethods.module.scss";
 
 export function AccessMethods({
-  registration,
+  mode,
+  children,
   defaultEmail = "",
+  onRegister,
   onTelegram,
   onRequestCode,
   onEmail,
@@ -24,9 +26,16 @@ export function AccessMethods({
   const s = useStyleMap(styles, classNames);
   const dividerClasses = useRootClass(s.divider);
   const fieldClasses = useRootClass(s.field);
-  const locale = useSiteLocale();
-  const pages = useSectionPages();
   const [delivery, setDelivery] = useState<ActiveDelivery>(null);
+  const [accepted, setAccepted] = useState(false);
+  const registering = mode === "register";
+  const telegram = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
+  useIsomorphicLayoutEffect(() => {
+    if (delivery || !returning.current) return;
+    returning.current = false;
+    focusWithoutScroll(telegram.current);
+  }, [delivery]);
   const {
     register,
     handleSubmit,
@@ -44,14 +53,16 @@ export function AccessMethods({
       setDelivery({ ...receipt, email, resent: Boolean(delivery) });
     },
   });
+  const blocked = request.isPending || (registering && !accepted);
   const submit = handleSubmit(({ email, code }) => {
-    if (request.isPending) return;
+    if (blocked) return;
     if (!delivery) request.mutate(email);
     else if (!isSixDigitCode(code) || !onEmail({ email: delivery.email, code }))
       setError("code", { type: "validate" }, { shouldFocus: true });
   });
 
   function changeEmail() {
+    returning.current = true;
     request.reset();
     reset();
     setDelivery(null);
@@ -59,7 +70,16 @@ export function AccessMethods({
 
   return (
     <>
-      {!delivery && registration?.options}
+      {!delivery && registering && (
+        <>
+          {children}
+          <RegistrationAgreement
+            checked={accepted}
+            onChange={setAccepted}
+            disabled={request.isPending}
+          />
+        </>
+      )}
       <form
         className={s.form}
         data-step={delivery ? "code" : "email"}
@@ -77,14 +97,14 @@ export function AccessMethods({
             }
             pending={request.isPending}
             failed={request.isError}
-            submitLabel={t(registration ? "auth.sign_up" : "auth.sign_in")}
+            submitLabel={t(registering ? "auth.sign_up" : "auth.sign_in")}
             onChangeEmail={changeEmail}
             onResend={() => request.mutate(delivery.email)}
             classNames={classNames}
           />
         ) : (
           <>
-            <Button className={s.telegram} onClick={onTelegram} disabled={request.isPending}>
+            <Button ref={telegram} className={s.telegram} onClick={onTelegram} disabled={blocked}>
               {t("auth.telegram")}
             </Button>
             <LabeledDivider classNames={dividerClasses}>{t("auth.or")}</LabeledDivider>
@@ -110,13 +130,22 @@ export function AccessMethods({
                 {t("auth.send_failed")}
               </p>
             )}
-            <Button type="submit" loading={request.isPending}>
+            <Button type="submit" disabled={blocked} loading={request.isPending}>
               {t("auth.email")}
             </Button>
-            {registration && <div className={s.afterSubmit}>{registration.hint}</div>}
-            <Link to={href(pages.privacy, locale)} target="_blank" className={s.link}>
-              {t("privacy.title")}
-            </Link>
+            {!registering && onRegister && (
+              <p className={s.switchMode}>
+                {t("auth.no_account")}{" "}
+                <Button
+                  className={s.switchAction}
+                  classNames={linkStyles}
+                  onClick={onRegister}
+                  disabled={request.isPending}
+                >
+                  {t("auth.sign_up")}
+                </Button>
+              </p>
+            )}
           </>
         )}
       </form>

@@ -28,6 +28,10 @@
   .action {
     max-width: 100%;
   }
+  .failure {
+    flex-basis: 100%;
+    color: var(--error);
+  }
   @media (max-width: 46rem) {
     .action {
       width: 100%;

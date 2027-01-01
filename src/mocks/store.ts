@@ -1,15 +1,15 @@
 import {
   defaultEmail,
   initial,
-  examples,
+  requestExamples,
   isPersonal,
   names,
   profiles,
   scenarioMethod,
   sessionFor,
 } from "./data/scenarios";
-import type { RegistrationIntent, RequestDraft } from "@/services/types";
-import type { SiteLocale } from "@/shared/config/types";
+import type { RequestDraft, VerificationResult } from "@/services/types";
+import type { Country, SiteLocale } from "@/shared/config/types";
 import { createTelegramHistory } from "./telegramHistory";
 import type { DemoLogin, LoginProfile, PersonalProfile, ScenarioPatch } from "./data/types";
 import type { StoredRequest, Listener } from "./types";
@@ -17,6 +17,8 @@ import type { StoredRequest, Listener } from "./types";
 function withProviderRole(profile: PersonalProfile): PersonalProfile {
   return profile === "customer" ? "incomplete" : profile;
 }
+
+const verificationLifetimeMs = 10 * 60_000;
 
 export function createMockStore() {
   let scenario = { ...initial };
@@ -28,6 +30,13 @@ export function createMockStore() {
   let owner: string = initial.profile;
 
   const savedProfiles = new Map<string, PersonalProfile>();
+  // Keep emails and Telegram identifiers out of browser query keys.
+  const scopes = new Map<string, string>();
+  function dataScope() {
+    const scope = scopes.get(owner) ?? crypto.randomUUID();
+    scopes.set(owner, scope);
+    return scope;
+  }
   const additions = new Map<string, StoredRequest>();
   const listeners = new Set<Listener>();
   const notify = () => listeners.forEach((listener) => listener());
@@ -48,13 +57,10 @@ export function createMockStore() {
     telegramAccounts: telegram.accounts,
     session(locale: SiteLocale) {
       const { profile, method } = scenario;
-      const history =
-        profile === "history" ||
-        (profile === "guest" &&
-          [...additions.values()].some((request) => request.owner === "guest"));
-      const response = sessionFor(profile, locale, history, method);
+      const response = sessionFor(profile, locale, method);
       return {
         ...response,
+        data_scope: dataScope(),
         display_name: displayName || response.display_name,
         session_revision: scenario.revision,
       };
@@ -75,48 +81,63 @@ export function createMockStore() {
       }
       notify();
     },
-    signIn(
-      login: DemoLogin,
-      intent: RegistrationIntent = "customer",
-      revision = scenario.revision,
-    ) {
-      if (revision !== scenario.revision) return false;
-      const guest = scenario.profile === "guest" || scenario.profile === "history";
+    // Called only after the email code or the Telegram identity has been confirmed.
+    // Looking up a candidate must not update the current session or Telegram history.
+    verify(login: DemoLogin, revision = scenario.revision): VerificationResult {
+      if (revision !== scenario.revision) return null;
+      const guest = scenario.profile === "guest";
       const switching = login.method === "telegram" && login.account !== undefined;
       if (switching) {
-        if (!isPersonal(scenario.profile)) return false;
-        if ((scenario.method ?? scenarioMethod(scenario.profile)) !== "telegram") return false;
-      } else if (!guest) return false;
+        if (!isPersonal(scenario.profile)) return null;
+        if ((scenario.method ?? scenarioMethod(scenario.profile)) !== "telegram") return null;
+      } else if (!guest) return null;
 
-      let nextOwner: string;
-      let profile: PersonalProfile;
-      if (login.method === "telegram") {
-        const account = telegram.signIn(login.account);
-        if (!account) return false;
-        nextOwner = account.id;
-        displayName = account.name;
-        profile = savedProfiles.get(nextOwner) ?? account.profile;
-      } else {
-        const email = login.email.trim().toLowerCase();
-        if (!email.includes("@")) return false;
-        nextOwner = email === defaultEmail ? "customer" : email;
-        displayName = email === defaultEmail ? names.customer : email;
-        profile = savedProfiles.get(nextOwner) ?? "customer";
-      }
-      if (guest) {
-        // Start each explicit sign-in with the chosen roles, then apply registration intent.
-        // Switching Telegram accounts always restores that account's own permissions.
-        if (loginProfile !== "auto") profile = loginProfile;
-        if (intent === "provider") profile = withProviderRole(profile);
-        for (const request of additions.values()) {
-          if (request.owner === owner) request.owner = nextOwner;
-        }
-      }
-      owner = nextOwner;
-      savedProfiles.set(owner, profile);
-      scenario = { ...scenario, revision: scenario.revision + 1, profile, method: login.method };
-      notify();
-      return true;
+      const preset = loginProfile;
+      const freshTelegram = login.method === "telegram" && guest && preset === "newTelegram";
+      const choice =
+        login.method === "telegram" ? (freshTelegram ? "new" : login.account) : undefined;
+      const account = login.method === "telegram" ? telegram.resolve(choice) : undefined;
+      const email = login.method === "email" ? login.email.trim().toLowerCase() : "";
+      if (!account && !email.includes("@")) return null;
+      const primary = email === defaultEmail;
+      const nextOwner = account?.id ?? (primary ? "customer" : email);
+      const label = account?.name ?? (primary ? names.customer : email);
+      // A Telegram identity outside the picker may already have a VEZDOM account.
+      const needsRegistration =
+        freshTelegram ||
+        (switching && choice === "new" && scenario.otherTelegram === "unregistered");
+      const existing =
+        savedProfiles.get(nextOwner) ??
+        (needsRegistration ? undefined : account?.profile) ??
+        (primary ? "customer" : undefined);
+      const expiresAt = Date.now() + verificationLifetimeMs;
+      return {
+        method: login.method,
+        label,
+        known: existing !== undefined,
+        commit(operation, intent) {
+          if (revision !== scenario.revision || Date.now() >= expiresAt) return false;
+          if (!existing && operation !== "register") return false;
+          let profile = existing ?? "customer";
+          if (guest && preset !== "auto" && preset !== "newTelegram") profile = preset;
+          if (intent === "provider") profile = withProviderRole(profile);
+          if (account) {
+            telegram.commit(account);
+            if (freshTelegram) loginProfile = "auto";
+          }
+          displayName = label;
+          owner = nextOwner;
+          savedProfiles.set(owner, profile);
+          scenario = {
+            ...scenario,
+            revision: scenario.revision + 1,
+            profile,
+            method: login.method,
+          };
+          notify();
+          return true;
+        },
+      };
     },
     becomeProvider(revision: number) {
       if (scenario.revision !== revision || !isPersonal(scenario.profile)) return false;
@@ -132,6 +153,7 @@ export function createMockStore() {
     reset() {
       additions.clear();
       savedProfiles.clear();
+      scopes.clear();
       telegram.reset();
       loginProfile = "auto";
       displayName = "";
@@ -140,6 +162,7 @@ export function createMockStore() {
       notify();
     },
     create(data: RequestDraft) {
+      if (!isPersonal(scenario.profile)) return null;
       const previous = additions.get(data.request_key);
       if (previous)
         return previous.owner === owner && JSON.stringify(previous.data) === JSON.stringify(data)
@@ -149,9 +172,10 @@ export function createMockStore() {
       additions.set(data.request_key, { owner, data, id });
       return id;
     },
-    requests() {
+    requests(country: Country) {
+      if (!isPersonal(scenario.profile)) return [];
       const extra = [...additions.values()]
-        .filter((r) => r.owner === owner)
+        .filter((r) => r.owner === owner && r.data.country === country)
         .reverse()
         .map(({ data, id }) => ({
           id,
@@ -160,8 +184,8 @@ export function createMockStore() {
           message: data.message,
           status: "received",
         }));
-      const seeded = owner !== "guest" && profiles.some((profile) => profile === owner);
-      return seeded ? [...extra, ...examples] : extra;
+      const seeded = profiles.some((profile) => profile === owner);
+      return seeded ? [...extra, ...requestExamples[country]] : extra;
     },
   };
 }

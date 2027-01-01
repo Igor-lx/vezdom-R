@@ -1,8 +1,10 @@
 import clsx from "clsx";
-import { useId, useState } from "react";
+import { useRef } from "react";
+import { useIsomorphicLayoutEffect } from "@/shared/hooks";
+import { focusWithoutScroll } from "@/shared/focus";
 import { useTranslation } from "react-i18next";
 import { useRootClass, useStyleMap } from "@/shared/styles";
-import { Checkbox, Dialog } from "@/shared/ui";
+import { Dialog } from "@/shared/ui";
 import type { AccessDialogProps } from "./types";
 import styles from "./SessionControl.module.scss";
 
@@ -14,7 +16,7 @@ const titles = {
 
 export function AccessDialog({
   mode,
-  initialIntent = "customer",
+  accountMissing,
   onClose,
   classNames,
   children,
@@ -22,43 +24,35 @@ export function AccessDialog({
 }: AccessDialogProps) {
   const { t } = useTranslation("terms");
   const s = useStyleMap(styles, classNames);
-  const dialogClasses = useRootClass(clsx(s.dialog, mode === "signIn" && s.signIn));
-  const registering = mode === "register";
-  const [asProvider, setAsProvider] = useState(initialIntent === "provider");
-  const descriptionId = useId();
-  const registration = registering
-    ? {
-        options: (
-          <>
-            <p className={s.hint}>{t("auth.existing")}</p>
-            <div className={s.option}>
-              <Checkbox
-                label={t("auth.register_provider")}
-                checked={asProvider}
-                onChange={(event) => setAsProvider(event.currentTarget.checked)}
-                aria-describedby={asProvider ? descriptionId : undefined}
-              />
-            </div>
-          </>
-        ),
-        hint: (
-          <p id={descriptionId} className={s.description} aria-hidden={!asProvider}>
-            {t("auth.provider_next")}
-          </p>
-        ),
-      }
-    : undefined;
+  const heading = useRef<HTMLSpanElement>(null);
+  const title = accountMissing ? "auth.account_missing" : titles[mode];
+  const previous = useRef(title);
+  useIsomorphicLayoutEffect(() => {
+    if (previous.current === title) return;
+    previous.current = title;
+    const dialog = heading.current?.closest("dialog");
+    if (dialog) dialog.scrollTop = 0;
+    // The verified contact takes focus on the completion step.
+    if (!accountMissing) focusWithoutScroll(heading.current);
+  }, [title, accountMissing]);
+  const dialogClasses = useRootClass(
+    mode === "switchTelegram" && !accountMissing
+      ? s.picker
+      : clsx(s.dialog, mode === "signIn" && !accountMissing && s.signIn),
+  );
   return (
     <Dialog
       open
-      title={t(titles[mode])}
+      title={
+        <span tabIndex={-1} ref={heading} className={s.heading}>
+          {t(title)}
+        </span>
+      }
       closeLabel={t("close", { ns: "translation" })}
       classNames={dialogClasses}
       onClose={onClose}
     >
-      {children ? (
-        children(asProvider ? "provider" : "customer", registration)
-      ) : (
+      {children ?? (
         <p role={loadFailed ? "alert" : "status"}>
           {t(loadFailed ? "auth.load_failed" : "auth.unavailable")}
         </p>

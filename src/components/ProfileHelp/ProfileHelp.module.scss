@@ -1,11 +1,14 @@
 @layer vezdom.site {
   .root {
     --profile-title-offset: 10px;
-    width: min(32rem, calc(100% - var(--space-6)));
   }
   .content {
     padding: clamp(var(--space-4), 4vw, var(--space-5));
     overflow-wrap: anywhere;
+  }
+  .description {
+    margin-block-start: var(--profile-title-offset);
+    text-wrap: pretty;
   }
   .list {
     display: grid;
@@ -27,7 +30,8 @@
     border-block-start: 1px solid var(--line);
     font-size: var(--button-sm-size);
   }
-  .support {
-    width: 100%;
+  .content .support {
+    justify-self: stretch;
+    margin-inline: var(--dialog-action-inset);
   }
 }
