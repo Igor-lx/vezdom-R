@@ -152,9 +152,8 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 | `Button`                      | `appearance`, `root`, `disabled`, `press`, `icon`, `label`, `spinner`, `small`, `primary`, `outline`, `text`, `danger` |
 | `Link`                        | `appearance`, `root`, `active`, `disabled`, `press`                                                                    |
 | `Card`                        | `root`                                                                                                                 |
-| `Input`                       | `root`, `label`, `control`, `hint`, `error`                                                                            |
-| `Textarea`                    | Те же части и `area`                                                                                                   |
-| `Select`                      | Части `Input`, а также `wrapper` и `icon`                                                                              |
+| `Input`, `Select`             | `root`, `label`, `control`, `hint`, `error`, `wrapper`, `icon`                                                         |
+| `Textarea`                    | `root`, `label`, `control`, `hint`, `error`, `area`                                                                    |
 | `Checkbox`, `Radio`           | `root`, `control`, `label`                                                                                             |
 | `CheckboxGroup`, `RadioGroup` | `root`, `legend`, `option`, `control`, `label`                                                                         |
 | `Dropdown`                    | `root`, `trigger`, `icon`, `label`, `arrow`, `options`                                                                 |
@@ -174,6 +173,7 @@ import { Button, Link, buttonStyles, linkStyles } from "@/shared/ui";
 - Внутренние ссылки используют React Router. Для внешних адресов, скачивания и перехода в новую вкладку используется обычная ссылка. У `disabled` нет адреса перехода.
 - Для полей передавайте `value` вместе с `onChange` или задавайте начальное значение через `defaultValue`. `ref` указывает на нативный элемент. Ошибка имеет приоритет над подсказкой. Отключение поля сохраняет ввод.
 - У `Input`, `Textarea` и `Select` проп `reserveMessage` оставляет одну строку под подсказку или ошибку. Пустая строка скрыта от скринридера. По умолчанию место не резервируется.
+- У `Input` проп `endIcon` принимает компонент иконки Lucide. Декоративная иконка справа использует ту же обёртку, что и шеврон `Select`, и не перехватывает нажатия.
 - В формах с React Hook Form задавайте `noValidate`, сохраняйте семантические `type` и `required`. Подключайте правила из `shared/validation/fields.ts` через `register`, передавайте локализованное сообщение в `error`. Поле связывает сообщение с вводом через `aria-describedby`.
 - У групп передавайте уникальные значения вариантов, общее имя и выбранное значение. В `onChange` группы сохраняют исходный тип числа или строки.
 - У `Input` и `Textarea` необязательный нативный проп `placeholder` принимает готовую строку. Для `Select` передайте первым дочерним элементом `<option value="" disabled hidden>{placeholder}</option>` и задайте пустое начальное значение. Подпись `label` остаётся видимой.

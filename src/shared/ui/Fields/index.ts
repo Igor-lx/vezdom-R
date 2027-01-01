@@ -1,4 +1,6 @@
 export { Input } from "./Input/Input";
+export { FilePicker } from "./FilePicker/FilePicker";
+export type { FilePickerProps } from "./FilePicker/types";
 export { Textarea } from "./Textarea/Textarea";
 export { Select } from "./Select/Select";
 export { Checkbox } from "./Checkbox/Checkbox";

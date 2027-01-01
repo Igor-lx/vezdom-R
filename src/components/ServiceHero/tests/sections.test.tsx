@@ -39,16 +39,13 @@ it("allows independent sections in another order without a router or page headin
 
 it("keeps the request heading and accepts form content without imposing controls", async () => {
   await initI18n("ru");
-  const view = render(<RequestSection />);
-  const section = view.getByRole("region", { name: "Оформить заявку" });
-  expect(view.getByText("Форма заявки")).toBeTruthy();
-  expect(section.querySelector("form, input, button")).toBeNull();
-  view.rerender(
+  const view = render(
     <RequestSection>
       <form aria-label="Заявка" />
     </RequestSection>,
   );
+  const section = view.getByRole("region", { name: "Оформить заявку" });
   expect(section.contains(view.getByRole("form"))).toBe(true);
-  expect(view.queryByText("Форма заявки")).toBeNull();
+  expect(section.querySelector("input, button")).toBeNull();
   view.unmount();
 });

@@ -14,13 +14,15 @@
 
 ## Рабочие параметры
 
-| Задача                                                         | Где править                              |
-| -------------------------------------------------------------- | ---------------------------------------- |
-| Адреса HTTP API, включая три способа выхода                    | [runtime/api.ts](runtime/api.ts)         |
-| Повторы запросов, обновление при фокусе и срок свежести сессии | [runtime/queries.ts](runtime/queries.ts) |
-| Домен для canonical и языки для hreflang                       | [runtime/search.ts](runtime/search.ts)   |
-| Ключи localStorage и sessionStorage                            | [runtime/storage.ts](runtime/storage.ts) |
-| Адреса локального сервера Vite, Playwright и предпросмотра     | [tooling/server.ts](tooling/server.ts)   |
+| Задача                                                          | Где править                              |
+| --------------------------------------------------------------- | ---------------------------------------- |
+| Адреса HTTP API, включая три способа выхода                     | [runtime/api.ts](runtime/api.ts)         |
+| Ограничения полей заявки, форматы и размер фото, способы оплаты | [runtime/request.ts](runtime/request.ts) |
+| Валюта страны и доступные валюты заявки                         | [countries.ts](countries.ts)             |
+| Повторы запросов, обновление при фокусе и срок свежести сессии  | [runtime/queries.ts](runtime/queries.ts) |
+| Домен для canonical и языки для hreflang                        | [runtime/search.ts](runtime/search.ts)   |
+| Ключи localStorage и sessionStorage                             | [runtime/storage.ts](runtime/storage.ts) |
+| Адреса локального сервера Vite, Playwright и предпросмотра      | [tooling/server.ts](tooling/server.ts)   |
 
 ## Справочники и адреса
 

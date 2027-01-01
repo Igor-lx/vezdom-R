@@ -4,7 +4,9 @@ import { preload } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { AppError } from "./app/AppError";
 import App from "./app/App";
-import { defaultLocale, localeFromUrl } from "./shared/config/locale";
+import { countries } from "./shared/config/countries";
+import { defaultLocale, localeFromUrl, pagePath } from "./shared/config/locale";
+import { cityNames } from "./shared/i18n/glossary";
 import { UI_TEXT_SELECTION_ENABLED } from "./shared/config/tuning/controls";
 import { initI18n } from "./shared/i18n";
 
@@ -15,8 +17,13 @@ document.documentElement.toggleAttribute("data-lock-ui-selection", !UI_TEXT_SELE
 const root = createRoot(container);
 
 async function start() {
-  const { lang } = localeFromUrl(window.location.pathname) ?? defaultLocale;
-  if (lang === "me") {
+  const { pathname } = window.location;
+  const { lang, country } = localeFromUrl(pathname) ?? defaultLocale;
+  // The storefront form can include Latin Extended city names such as Bečići.
+  const needsCityAlphabet =
+    /^\/?$/.test(pagePath(pathname)) &&
+    countries[country].cityExamples.some((key) => /[\u0100-\u024f]/u.test(cityNames[key][lang]));
+  if (lang === "me" || needsCityAlphabet) {
     const latinExt = new URL("./shared/styles/fonts/manrope-latin-ext.woff2", import.meta.url);
     preload(latinExt.href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   }

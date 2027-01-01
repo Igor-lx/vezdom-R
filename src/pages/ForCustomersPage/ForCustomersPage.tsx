@@ -4,6 +4,7 @@ import { HowItWorks } from "@/components/HowItWorks/HowItWorks";
 import { PageTitle } from "@/components/PageTitle/PageTitle";
 import { Questions } from "@/components/Questions/Questions";
 import { RequestSection } from "@/components/RequestSection/RequestSection";
+import { RequestForm } from "@/features/request/RequestForm";
 import { ServiceCatalog } from "@/components/ServiceCatalog/ServiceCatalog";
 import { ServiceHero } from "@/components/ServiceHero/ServiceHero";
 import { showcaseSections } from "@/shared/config/routes";
@@ -28,7 +29,9 @@ export function ForCustomersPage({ classNames }: ForCustomersPageProps) {
         <HowItWorks id={showcaseSections.how} classNames={roadmapClasses} />
         <ServiceCatalog id={showcaseSections.services} classNames={plainSectionClasses} />
         <AboutService id={showcaseSections.about} classNames={aboutClasses} />
-        <RequestSection id={showcaseSections.request} classNames={plainSectionClasses} />
+        <RequestSection id={showcaseSections.request} classNames={plainSectionClasses}>
+          <RequestForm reserveAccessSpace />
+        </RequestSection>
         <div className={s.anchorSlot}>
           <Questions id={showcaseSections.questions} classNames={questionClasses} />
         </div>

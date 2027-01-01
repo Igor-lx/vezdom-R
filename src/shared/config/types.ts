@@ -7,10 +7,12 @@ export type CountryRegistry = Record<
   {
     region: string;
     callingCode: `+${number}`;
+    currency: string;
     cityExamples: readonly [CityKey, CityKey];
   }
 >;
 export type Country = keyof typeof countries;
+export type Currency = (typeof countries)[Country]["currency"] | "EUR";
 export type SiteLocale = { country: Country; lang: Language };
 export type ResolvedLocale = SiteLocale | null;
 export type LocaleChange = Partial<SiteLocale>;

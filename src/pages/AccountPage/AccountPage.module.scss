@@ -6,17 +6,28 @@
     overflow-wrap: anywhere;
   }
   .list {
+    container-type: inline-size;
     list-style: none;
     padding: 0;
   }
   .row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22% 12rem;
     align-items: baseline;
     gap: var(--space-1) var(--space-4);
     padding-block: var(--space-3);
     border-top: 1px solid var(--line);
+    @container (width < 44rem) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+  .status {
+    text-align: end;
+    color: var(--primary);
+    font-weight: var(--medium);
   }
   .city {
     font-size: var(--label-size);

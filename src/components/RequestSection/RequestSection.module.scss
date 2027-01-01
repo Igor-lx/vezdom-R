@@ -1,11 +1,6 @@
-@use "../../shared/styles/formPreview";
-
 @layer vezdom.site {
   .root {
     --request-panel-width: 56%;
-    --request-preview-height: 51rem;
-    --request-access-gap: var(--space-7);
-    --access-gap: var(--request-access-gap);
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--request-panel-width);
@@ -26,19 +21,12 @@
   }
   .panel {
     background: var(--wash);
-  }
-  // После подключения формы высоту определяет её содержимое.
-  .panel[data-preview] {
-    @include formPreview.placeholder;
-    min-block-size: var(--request-preview-height);
+    padding: 0;
   }
   @container (width < 44rem) {
     .intro,
     .panel {
       grid-column: 1 / -1;
-    }
-    .panel[data-preview] {
-      min-block-size: min(var(--request-preview-height), 75svh);
     }
   }
 }

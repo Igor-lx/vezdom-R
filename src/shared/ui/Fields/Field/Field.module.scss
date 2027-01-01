@@ -27,6 +27,17 @@
     &[aria-invalid="true"] {
       border-color: var(--error);
     }
+    @media (forced-colors: none) {
+      &:focus {
+        --input-focus: var(--primary);
+        outline: none;
+        border-color: var(--input-focus);
+        box-shadow: inset 0 0 0 1px var(--input-focus);
+        &[aria-invalid="true"] {
+          --input-focus: var(--error);
+        }
+      }
+    }
   }
   .area {
     resize: vertical;
@@ -37,8 +48,10 @@
     min-width: 0;
     select {
       appearance: none;
-      padding-right: 42px;
       text-overflow: ellipsis;
+    }
+    .control {
+      padding-inline-end: var(--field-icon-space, 42px);
     }
     .icon {
       position: absolute;

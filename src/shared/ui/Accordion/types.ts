@@ -1,7 +1,12 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type { StyleProps } from "@/shared/styles";
 
-export type AccordionItem = { id: string; label: ReactNode; content: ReactNode };
+export type AccordionItem = {
+  id: string;
+  label: ReactNode;
+  content: ReactNode;
+  ref?: Ref<HTMLDetailsElement>;
+};
 export type AccordionProps = {
   items: readonly AccordionItem[];
   heading?: ReactNode;

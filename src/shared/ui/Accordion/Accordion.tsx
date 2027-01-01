@@ -47,9 +47,10 @@ export function Accordion({
           )}
         </div>
       )}
-      {items.map(({ id, label, content }) => (
+      {items.map(({ id, label, content, ref }) => (
         <details
           key={id}
+          ref={ref}
           name={multiple ? undefined : groupId}
           className={classes.item}
           onToggle={(event) => {

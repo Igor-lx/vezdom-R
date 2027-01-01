@@ -1,10 +1,10 @@
 import { useCallback, useRef } from "react";
-import { focusWithoutScroll } from "@/shared/focus";
+import { focusWithoutScroll } from "./focusWithoutScroll";
 import { useIsomorphicLayoutEffect } from "@/shared/hooks";
 
-// A disabled button loses focus, and email sign-in replaces registration with static text.
+// The original trigger may have been disabled or replaced while the action was pending.
 // Leave native dialog restoration and any new user-selected focus intact.
-export function useSessionFocus(waiting: boolean) {
+export function useActionFocus(waiting: boolean) {
   const actionRef = useRef<HTMLButtonElement>(null);
   const requested = useRef(false);
   useIsomorphicLayoutEffect(() => {

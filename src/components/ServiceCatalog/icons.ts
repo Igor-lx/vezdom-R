@@ -19,4 +19,6 @@ export const icons = {
   tailoring:
     "M8 8l12 12M8 16 20 4M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
   tutoring: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14M5 9h3m8 0h3",
+  nanny:
+    "M3 11h18a9 7 0 0 1-18 0Zm9 0V3a8 8 0 0 1 8 8M3 11V8a2 2 0 0 0-2-2M9 20a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm10 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
 } as const satisfies CatalogIcons;

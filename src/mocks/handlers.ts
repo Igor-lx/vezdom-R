@@ -4,7 +4,16 @@ import { API_PREFIX, apiEndpoints } from "@/shared/config/runtime/api";
 import { defaultLocale, isCountry, parseLocale } from "@/shared/config/locale";
 import { companies, bookings, isPersonal, requestExamples } from "./data/scenarios";
 import { store } from "./store";
-import { requestSchema, sessionRevisionSchema } from "@/services/contracts";
+import { customerRequestSchema, requestSchema, sessionRevisionSchema } from "@/services/contracts";
+
+async function readCustomerRequest(request: Request) {
+  const data = await request.formData();
+  const text = data.get("request");
+  if (typeof text !== "string") return null;
+  const fields: unknown = JSON.parse(text);
+  if (!fields || typeof fields !== "object") return null;
+  return { ...fields, photo: data.get("photo") };
+}
 
 async function simulate() {
   const { delay: ms, mode } = store.get();
@@ -78,9 +87,12 @@ export const handlers = [
     if (!isPersonal(scenario.profile)) return new HttpResponse(null, { status: 401 });
     const error = await simulate();
     if (error) return error;
-    const payload: unknown = await request.json().catch(() => null);
+    const multipart = request.headers.get("content-type")?.startsWith("multipart/form-data");
+    const payload: unknown = await (
+      multipart ? readCustomerRequest(request) : request.json()
+    ).catch(() => null);
     const owner = sessionRevisionSchema.safeParse(payload);
-    const body = requestSchema.safeParse(payload);
+    const body = (multipart ? customerRequestSchema : requestSchema).safeParse(payload);
     if (!body.success) return HttpResponse.json({ error: "invalid_request" }, { status: 400 });
     // Never assign a delayed request to another user after a scenario change or reset.
     if (

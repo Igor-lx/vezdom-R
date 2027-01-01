@@ -1,4 +1,5 @@
 import type { AriaAttributes, ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import type { ClassNames, StyleProps } from "@/shared/styles";
 type FieldPart = "root" | "label" | "control" | "error" | "hint";
 export type FieldProps<Extra extends string = never> = {
@@ -14,6 +15,7 @@ type Attributes = {
 };
 
 export type FrameProps = FieldProps<"wrapper" | "icon" | "area"> & {
+  endIcon?: LucideIcon;
   id?: string;
   describedBy?: string;
   invalid?: AriaAttributes["aria-invalid"];

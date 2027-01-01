@@ -137,7 +137,7 @@ export const cityNames = {
   Kotor: tr("Котор", "Kotor", "Kotor"),
   Tivat: tr("Тиват", "Tivat", "Tivat"),
 };
-const contactExample = "{{callingCode}}… / name@email.com / @username";
+const contactExample = "{{callingCode}}… / email / @username";
 
 const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -183,15 +183,120 @@ export function createGlossary(forms = words) {
       `${cap(en.request.one)} form`,
       `Obrazac za ${me.request.one}`,
     ),
+    "request.send": tr("Отправить", "Send", "Pošalji"),
+    "request.service": tr("Категория услуги", "Service category", "Kategorija usluge"),
+    "request.choose": tr("Выберите категорию", "Choose a category", "Izaberite kategoriju"),
+    "request.error.category": tr(
+      "Выберите категорию. Если ни одна не подходит, выберите «{{other}}».",
+      "Choose a category. If none fits, choose “{{other}}”.",
+      "Izaberite kategoriju. Ako nijedna ne odgovara, izaberite „{{other}}”.",
+    ),
+    "request.city": tr("Город или район", "Town or area", "Grad ili naselje"),
+    "request.task": tr("Описание задачи", "Task description", "Opis zadatka"),
+    "request.example": tr(
+      "Опишите задачу, важные детали и желаемый результат.",
+      "Describe the task, key details and the result you need.",
+      "Opišite zadatak, važne detalje i željeni rezultat.",
+    ),
+    "request.clear": tr("Очистить форму", "Clear form", "Očistite obrazac"),
+    "request.more": tr("Дополнительные сведения", "Additional details", "Dodatne informacije"),
+    "request.details": tr(
+      "Сроки, бюджет, способ оплаты",
+      "Timing, budget, payment method",
+      "Rokovi, budžet, način plaćanja",
+    ),
+    "request.timing": tr("Желаемые сроки выполнения", "Preferred dates", "Željeni rok izvršenja"),
+    "request.period": tr("Дата или период", "Date or time frame", "Datum ili period"),
+    "request.budget": tr("Ориентировочный бюджет", "Estimated budget", "Okvirni budžet"),
+    "request.estimate": tr("Сумма", "Amount", "Iznos"),
+    "request.currency": tr("Валюта", "Currency", "Valuta"),
+    "request.error.budget": tr(
+      "Укажите сумму больше нуля. После запятой допустимо до двух цифр.",
+      "Enter a positive amount with up to two decimal places.",
+      "Unesite iznos veći od nule sa najviše dvije decimale.",
+    ),
+    "request.error.currency": tr("Выберите валюту.", "Select a currency.", "Izaberite valutu."),
+    "request.payment": tr(
+      "Предпочтительный способ оплаты",
+      "Preferred payment method",
+      "Željeni način plaćanja",
+    ),
+    "request.payment.discuss": tr("По договорённости", "By agreement", "Po dogovoru"),
+    "request.payment.cash": tr("Наличными", "Cash", "Gotovinom"),
+    "request.payment.invoice": tr(
+      "По счёту или банковским переводом",
+      "Invoice or bank transfer",
+      "Po računu ili bankovnim prenosom",
+    ),
+    "request.photo": tr("Прикрепить фото", "Attach a photo", "Dodajte fotografiju"),
+    "request.photo.remove": tr("Удалить фото", "Remove photo", "Uklonite fotografiju"),
+    "request.photo.types": tr(
+      "JPG, PNG или WebP до {{size}} МБ",
+      "JPG, PNG or WebP up to {{size}} MB",
+      "JPG, PNG ili WebP do {{size}} MB",
+    ),
+    "request.photo.privacy": tr(
+      "Не пересылайте сканы документов, фото с персональными или банковскими данными.",
+      "Do not send document scans or photos containing personal or banking details.",
+      "Ne šaljite skenirana dokumenta ni fotografije sa ličnim ili bankovnim podacima.",
+    ),
+    "request.name": tr("Ваше имя", "Your name", "Vaše ime"),
+    "request.nameHint": tr("Укажите имя", "Enter your name", "Unesite ime"),
+    "request.contact": tr("Контактные данные", "Contact details", "Kontakt podaci"),
+    "request.required": tr("Обязательные поля", "Required fields", "Obavezna polja"),
+    "request.error.city": tr(
+      "Укажите город или район.",
+      "Enter a town or area.",
+      "Unesite grad ili naselje.",
+    ),
+    "request.error.task": tr("Опишите задачу.", "Describe the task.", "Opišite zadatak."),
+    "request.error.short": tr(
+      "Опишите задачу подробнее, минимум {{min}} символов.",
+      "Add more detail, at least {{min}} characters.",
+      "Opišite zadatak u najmanje {{min}} znakova.",
+    ),
+    "request.error.contact": tr(
+      `Укажите телефон, email или имя в ${words.telegram} с @.`,
+      `Enter a phone number, email or ${words.telegram} @username.`,
+      `Unesite telefon, email ili ${words.telegram} korisničko ime sa @.`,
+    ),
+    "request.error.photo": tr(
+      "Не удалось открыть фото. Выберите другой файл.",
+      "Can’t open this photo. Choose another file.",
+      "Fotografiju nije moguće otvoriti. Izaberite drugi fajl.",
+    ),
+    "request.error.size": tr(
+      "Выберите фото размером до {{size}} МБ.",
+      "Choose a photo up to {{size}} MB.",
+      "Izaberite fotografiju do {{size}} MB.",
+    ),
+    "request.error.send": tr(
+      `Не удалось отправить ${ru.request.object}. Проверьте соединение и попробуйте ещё раз.`,
+      `We couldn’t send your ${en.request.one}. Check your connection and try again.`,
+      `Slanje ${me.request.of} nije uspjelo. Provjerite vezu i pokušajte ponovo.`,
+    ),
+    "request.next": tr(
+      `Если потребуется уточнить детали, с вами свяжется ${ru.manager.one}. Отслеживать статус ${ru.request.of} можно в разделе «<requests>{{section}}</requests>» личного кабинета.`,
+      `A ${en.manager} will contact you if we need more details. You can track your ${en.request.one} under <requests>{{section}}</requests> in your account.`,
+      `Ako budu potrebne dodatne informacije, kontaktiraće vas ${me.manager.one}. Status zahtjeva možete pratiti u odjeljku „<requests>{{section}}</requests>” na svom nalogu.`,
+    ),
+    "request.status.received": tr("Принята", "Received", "Primljen"),
+    "request.status.proposal": tr(
+      `Есть ${ru.proposal}`,
+      `${cap(en.proposal)} available`,
+      `${cap(me.proposal.one)} je dostupna`,
+    ),
+    "request.status.completed": tr("Выполнена", "Completed", "Završen"),
+    "request.status.unknown": tr("Статус уточняется", "Status pending", "Status se provjerava"),
     "request.intro": tr(
-      "Расскажите, что нужно сделать и в каком городе. Укажите, как с вами удобнее связаться.",
-      "Tell us what you need done and in which town. Let us know how best to reach you.",
-      "Opišite šta treba uraditi i u kom gradu. Navedite kako vam najviše odgovara da vas kontaktiramo.",
+      "Выберите категорию услуги, укажите город и опишите задачу. Оставьте контактные данные для уточнения деталей.",
+      "Select a service category, enter your town and describe the task. Include your contact details so we can follow up.",
+      "Izaberite kategoriju usluge, navedite grad i opišite zadatak. Ostavite kontakt podatke kako bismo se dogovorili o detaljima.",
     ),
     "request.access": tr(
-      `Чтобы оформить ${ru.request.object},<br/>${guestLinks.ru}`,
-      `To submit a ${en.request.one},<br/>${guestLinks.en}`,
-      `Da biste poslali ${me.request.one},<br/>${guestLinks.me}`,
+      `Чтобы оформить ${ru.request.object}, ${guestLinks.ru}`,
+      `To submit a ${en.request.one}, ${guestLinks.en}`,
+      `Da biste poslali ${me.request.one}, ${guestLinks.me}`,
     ),
     "request.new": tr(`Новая ${ru.request.one}`, `New ${en.request.one}`, `Novi ${me.request.one}`),
     "request.received": tr(
@@ -552,6 +657,11 @@ export function createGlossary(forms = words) {
       "Школьные предметы, иностранные языки, уроки музыки, рисования, творческие занятия.",
       "School subjects, foreign languages, music lessons, drawing and other creative activities.",
       "Školski predmeti, strani jezici, časovi muzike, crtanja, kreativne radionice.",
+    ),
+    "catalog.nanny": tr(
+      "Присмотр за ребёнком на пару часов или каждый день, прогулки, встречи после школы.",
+      "Occasional or regular childcare, walks, school pick-ups.",
+      "Povremeno ili redovno čuvanje djece, šetnje, preuzimanje iz škole.",
     ),
     "catalog.other-services": tr(
       "Опишите, что вам нужно. Уточним детали и подскажем, чем можем помочь.",
@@ -1101,8 +1211,9 @@ export function createGlossary(forms = words) {
     ),
     "business-support": tr("Помощь бизнесу", "Business support", "Podrška poslovanju"),
     "staff-recruitment": tr("Поиск сотрудников", "Find employees", "Pronalaženje zaposlenih"),
-    tailoring: tr("Услуги портного", "Tailoring services", "Krojačke usluge"),
-    tutoring: tr("Услуги репетитора", "Private tutoring", "Privatni časovi"),
+    tailoring: tr("Портной", "Tailor", "Krojač"),
+    tutoring: tr("Репетитор", "Tutor", "Privatni nastavnik"),
+    nanny: tr("Няня", "Nanny", "Dadilja"),
     "other-services": tr(
       "Помощь с персональной задачей",
       "Help with a personal task",

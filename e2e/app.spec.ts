@@ -32,25 +32,31 @@ test("the app opens the home page directly with no development UI", async ({ pag
   expect(tools).toEqual([]);
 });
 
-test("the first page preloads each required font once for its language", async ({ page }) => {
-  for (const lang of ["ru", "en", "me"]) {
-    await page.goto(`/montenegro/${lang}`);
+test("the first page preloads each required font once for its language and city examples", async ({
+  page,
+}) => {
+  // The Resource Timing buffer can fill up with Vite modules before the last font finishes.
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.endsWith(".woff2")) requests.push(request.url());
+  });
+  for (const [market, count] of [
+    ["montenegro/ru", 3],
+    ["montenegro/en", 4],
+    ["montenegro/me", 4],
+    ["serbia/en", 3],
+  ] as const) {
+    requests.length = 0;
+    await page.goto("/" + market);
     await expect(page.locator("main h1")).toBeVisible();
-    const { preloads, requests } = await page.evaluate(async () => {
+    const preloads = await page.evaluate(async () => {
       await document.fonts.ready;
       const links = document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]');
-      return {
-        preloads: Array.from(links, (link) => link.href).sort(),
-        requests: performance
-          .getEntriesByType("resource")
-          .map(({ name }) => name)
-          .filter((name) => new URL(name).pathname.endsWith(".woff2"))
-          .sort(),
-      };
+      return Array.from(links, (link) => link.href).sort();
     });
-    expect(preloads).toHaveLength(lang === "me" ? 4 : 3);
+    expect(preloads).toHaveLength(count);
     expect(new Set(requests).size).toBe(requests.length);
-    expect(requests).toEqual(preloads);
+    expect(requests.sort()).toEqual(preloads);
   }
 });
 
@@ -110,7 +116,9 @@ test("the request prompt opens the shared dialogs and follows the session", asyn
   await expect(dialog).toHaveAccessibleName("Вход");
   await dialog.getByRole("button", { name: "Продолжить с Telegram" }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(request.getByRole("button")).toHaveCount(0);
+  await expect(login).toHaveCount(0);
+  await expect(register).toHaveCount(0);
+  await expect(request.getByRole("button", { name: "Отправить", exact: true })).toBeEnabled();
   await expect(page).toHaveURL(url);
   await page.getByRole("button", { name: "Выйти" }).click();
   await expect(login).toBeVisible();
@@ -1112,8 +1120,8 @@ test("the catalog keeps three equal columns and groups small sections on shared 
 }) => {
   await page.goto("/montenegro/ru");
   const catalog = page.locator("#services");
-  await expect(catalog.getByRole("link")).toHaveCount(15);
-  await expect(catalog.locator("a svg[viewBox]:not(.lucide)")).toHaveCount(15);
+  await expect(catalog.getByRole("link")).toHaveCount(16);
+  await expect(catalog.locator("a svg[viewBox]:not(.lucide)")).toHaveCount(16);
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1440, 1024, 768]) {
     await page.setViewportSize({ width, height: 900 });
@@ -1130,7 +1138,11 @@ test("the catalog keeps three equal columns and groups small sections on shared 
       expect(box.x).toBe(sizes[index % 3]!.x);
       expect(box.y).toBe(sizes[index - (index % 3)]!.y);
     }
-    expect(new Set(sizes.map(({ y }) => y)).size).toBe(5);
+    expect(new Set(sizes.map(({ y }) => y)).size).toBe(6);
+    const headings = await catalog
+      .locator("h3")
+      .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
+    expect(headings.at(-1)).toBeCloseTo(headings[0]!, 0);
   }
 });
 
@@ -1161,8 +1173,9 @@ test("the grouped catalog follows the selected country and opens both kinds of d
   await expect(page).toHaveURL(/\/serbia\/ru#services$/);
   const auto = catalog.getByRole("list", { name: "Автомобиль" });
   for (const [label, slug] of [
-    ["Услуги портного", "tailoring"],
-    ["Услуги репетитора", "tutoring"],
+    ["Портной", "tailoring"],
+    ["Репетитор", "tutoring"],
+    ["Няня", "nanny"],
   ] as const) {
     await catalog.getByRole("link", { name: label }).click();
     await expect(page).toHaveURL("/serbia/ru/services/" + slug);

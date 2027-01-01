@@ -26,7 +26,8 @@ export const catalogRows = [
   ["housing"],
   ["auto"],
   ["business", "documents"],
-  ["specialists", "other"],
+  ["specialists"],
+  ["other"],
 ] as const satisfies readonly (readonly CatalogSection[])[];
 
 // Service IDs are their route slugs. Car rental opens its own catalog.
@@ -52,5 +53,6 @@ export const catalog = [
   { id: "staff-recruitment", section: "business" },
   { id: "tailoring", section: "specialists" },
   { id: "tutoring", section: "specialists" },
+  { id: "nanny", section: "specialists" },
   { id: "other-services", section: "other" },
 ] as const satisfies readonly CatalogItem[];

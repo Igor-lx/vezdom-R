@@ -10,6 +10,7 @@ export function Field({
   hint,
   reserveMessage,
   classNames,
+  endIcon: EndIcon,
   children,
   invalid,
   describedBy,
@@ -20,18 +21,26 @@ export function Field({
   const message = error || hint;
   const noteId = message ? controlId + "-note" : undefined;
   const description = [describedBy, noteId].filter(Boolean).join(" ") || undefined;
+  const control = children(
+    {
+      id: controlId,
+      "aria-invalid": Boolean(error) || (invalid ?? false),
+      "aria-describedby": description,
+    },
+    classes,
+  );
   return (
     <div className={classes.root}>
       <label className={classes.label} htmlFor={controlId}>
         {label}
       </label>
-      {children(
-        {
-          id: controlId,
-          "aria-invalid": Boolean(error) || (invalid ?? false),
-          "aria-describedby": description,
-        },
-        classes,
+      {EndIcon ? (
+        <div className={classes.wrapper}>
+          {control}
+          <EndIcon className={classes.icon} aria-hidden="true" />
+        </div>
+      ) : (
+        control
       )}
       {reserveMessage && !message && (
         <small className={classes.hint} aria-hidden="true">

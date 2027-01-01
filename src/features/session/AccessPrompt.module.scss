@@ -5,6 +5,13 @@
     font-size: clamp(var(--text-size), 1.4vw, 1.125rem);
     margin-top: var(--access-gap, var(--space-7));
     text-wrap: balance;
+    // Let the translated text reserve exactly as many lines as the guest actions.
+    &[inert] {
+      visibility: hidden;
+      > span {
+        display: inline-block;
+      }
+    }
   }
   .accessLink {
     text-decoration: underline;

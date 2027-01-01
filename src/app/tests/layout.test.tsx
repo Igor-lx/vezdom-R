@@ -82,7 +82,10 @@ it("updates cabinet links without rendering the surrounding layout on login, swi
     footer.queryAllByRole("link", { name: /кабинет/i }).map((link) => link.textContent);
   expect(cabinetLabels()).toEqual([]);
   const request = within(screen.getByRole("region", { name: "Оформить заявку" }));
-  const guestActions = () => request.queryAllByRole("button").map((button) => button.textContent);
+  const guestActions = () =>
+    request
+      .queryAllByRole("button", { name: /^(войдите|зарегистрируйтесь)$/ })
+      .map((button) => button.textContent);
   const accessLabels = ["войдите", "зарегистрируйтесь"];
   expect(guestActions()).toEqual(accessLabels);
   for (const [session, labels] of [

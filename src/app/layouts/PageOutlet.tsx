@@ -2,6 +2,7 @@ import { useContext, useMemo, useState } from "react";
 import { Navigate, Outlet, useLocation, useMatches, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageAccess } from "@/entities/session";
+import { RequestDraftScope } from "@/features/request/RequestForm";
 import { NotFoundPage } from "@/pages/NotFoundPage/NotFoundPage";
 import { resolvePageContext } from "@/shared/navigation/pageContext";
 import type { VisiblePage } from "@/shared/navigation/types";
@@ -62,6 +63,12 @@ export function PageOutlet() {
 
   switch (page.status) {
     case "ready":
+      if (page.id === "forCustomers" || page.id === "accountRequest")
+        return (
+          <RequestDraftScope>
+            <Outlet />
+          </RequestDraftScope>
+        );
       return <Outlet />;
     case "missing":
       return <DeniedEntry key={key} fromPrivatePage={inside} />;

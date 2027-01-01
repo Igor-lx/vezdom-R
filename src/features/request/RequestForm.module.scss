@@ -1,0 +1,154 @@
+@layer vezdom.site {
+  .root {
+    // Поправки к верхнему и нижнему полям. Плюс увеличивает, минус уменьшает.
+    --form-top-adjust: -5px;
+    --form-bottom-adjust: 0px;
+    --form-gap: var(--space-4);
+    --clear-size: var(--space-6);
+    --clear-inset: var(--space-2);
+    --form-edge: calc(var(--clear-size) + 2 * var(--clear-inset));
+    --form-rule: color-mix(in srgb, var(--rule) 45%, transparent);
+    display: grid;
+    position: relative;
+    // Mirror the prompt's intrinsic height. Extra space below stays outside the grid.
+    grid-template-rows: minmax(var(--form-edge), 1fr) auto auto minmax(var(--form-edge), 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: clamp(var(--space-4), 2.5cqi, var(--space-6));
+    margin-block-end: var(--form-bottom-adjust);
+    container-type: inline-size;
+    color: var(--primary);
+    overflow-wrap: anywhere;
+  }
+  .fields {
+    grid-row: 2;
+    display: grid;
+    gap: var(--form-gap);
+    min-width: 0;
+    margin: var(--form-top-adjust) 0 0;
+    padding: 0;
+    border: 0;
+    :is(select, input, textarea) {
+      scroll-margin-block-start: calc(var(--header-offset, 0px) + var(--space-7));
+      &:not(:hover, :focus, [aria-invalid="true"]) {
+        border-color: color-mix(in srgb, var(--rule) 70%, var(--surface));
+      }
+      &::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+    }
+    select:required:invalid {
+      color: var(--muted);
+    }
+    option {
+      color: var(--ink);
+    }
+    label:has(~ :required, ~ div > :required)::after {
+      content: " *" / "";
+      color: var(--error);
+    }
+  }
+  .clear {
+    position: absolute;
+    inset-block-start: var(--clear-inset);
+    inset-inline-end: var(--clear-inset);
+    inline-size: var(--clear-size);
+    min-height: var(--clear-size);
+    padding: 0;
+    color: var(--muted);
+    svg {
+      width: var(--icon-sm);
+      height: var(--icon-sm);
+    }
+    @media (hover: hover) {
+      &:enabled:hover {
+        background: var(--error-bg);
+        color: var(--error);
+      }
+    }
+  }
+  .contacts {
+    display: grid;
+    align-items: start;
+    gap: var(--form-gap);
+    @container (width >= 33rem) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+  .bottom {
+    grid-row: 3;
+    margin-block-start: var(--space-5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    border-top: 1px solid var(--form-rule);
+    padding-top: var(--space-5);
+  }
+  .required {
+    color: var(--muted);
+    font-size: var(--label-size);
+    &::before {
+      content: "* " / "";
+      color: var(--error);
+    }
+  }
+  .submit {
+    min-inline-size: min(14rem, 100%);
+    --disabled-bg: color-mix(in srgb, var(--primary) 12%, var(--wash));
+    @container (width < 27rem) {
+      width: 100%;
+    }
+  }
+  .root:has(> .access) {
+    padding-block-end: var(--space-3);
+  }
+  .root:has(> .access:not([inert])) .submit:disabled {
+    cursor: not-allowed;
+  }
+  .root .access,
+  .failure {
+    grid-area: 4 / 1;
+    margin-block: var(--space-3) var(--space-5);
+    @container (width < 27rem) {
+      margin-block-end: var(--space-4);
+    }
+  }
+  .root .access {
+    text-align: end;
+    font-size: var(--text-size);
+    @container (width < 27rem) {
+      text-align: center;
+    }
+    @container (width < 16rem) {
+      font-size: var(--label-size);
+    }
+  }
+  .failure {
+    scroll-margin-block: calc(var(--header-offset, 0px) + var(--form-gap)) var(--form-gap);
+    color: var(--error);
+  }
+  .receiptContent {
+    --dialog-gap: calc(var(--space-5) + var(--space-1));
+    padding: var(--space-6) clamp(var(--space-5), 6vw, var(--space-6))
+      calc(var(--space-6) + var(--space-2));
+  }
+  .receiptTitle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--primary);
+    svg {
+      flex: none;
+    }
+  }
+  .receipt {
+    color: var(--muted);
+    text-wrap: pretty;
+    a {
+      white-space: nowrap;
+      text-decoration: underline;
+    }
+  }
+}

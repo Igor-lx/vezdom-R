@@ -10,13 +10,14 @@ export function Input({
   id,
   className,
   classNames,
+  endIcon,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
 }: InputProps) {
   const field = { label, error, hint, reserveMessage, id, classNames, invalid, describedBy };
   return (
-    <Field {...field}>
+    <Field {...field} endIcon={endIcon}>
       {(attributes, classes) => (
         <input {...attributes} {...props} className={clsx(classes.control, className)} />
       )}

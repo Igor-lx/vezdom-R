@@ -115,7 +115,7 @@ test("page copy is selectable while headings and bold captions use the shared sw
   await page.evaluate(() => document.fonts.ready);
   for (const paragraph of [
     page.getByText("Нужен мастер, квартира", { exact: false }),
-    page.getByText(/^Расскажите, что нужно сделать/),
+    page.getByText(/^Выберите категорию услуги, укажите город/),
     prompt,
   ]) {
     await expect(paragraph).toHaveCSS("cursor", "auto");

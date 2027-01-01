@@ -82,6 +82,7 @@ export function AccessMethods({
       )}
       <form
         className={s.form}
+        data-mode={mode}
         data-step={delivery ? "code" : "email"}
         onSubmit={submit}
         noValidate

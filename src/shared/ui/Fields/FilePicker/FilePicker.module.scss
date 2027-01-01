@@ -1,0 +1,27 @@
+@layer vezdom.ui {
+  .root {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    position: relative;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--rule);
+    &:hover:has(:enabled) {
+      border-color: var(--field-hover);
+    }
+    &:has(:focus-visible) {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    &:has([aria-invalid="true"]) {
+      border-color: var(--error);
+    }
+  }
+  .input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}

@@ -1,0 +1,35 @@
+@layer vezdom.site {
+  .item {
+    border-block: 1px solid var(--form-rule);
+  }
+  .summary {
+    padding-block: var(--space-3);
+    font-weight: var(--medium);
+    font-size: var(--button-sm-size);
+    &:hover .title {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .examples {
+    font-weight: var(--regular);
+    color: var(--muted);
+    font-size: var(--label-size);
+    display: block;
+    margin-block-start: var(--space-1);
+  }
+  .icon {
+    flex: none;
+  }
+  .content,
+  .pair {
+    display: grid;
+    gap: var(--form-gap);
+  }
+  .pair {
+    align-items: start;
+    @container (width >= 35rem) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+}

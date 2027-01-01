@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { requestListOptions } from "@/entities/requests";
+import { requestListOptions, requestStatusKey } from "@/entities/requests";
 import { useDataScope } from "@/entities/session";
 import { useStyleMap } from "@/shared/styles";
 import { Button } from "@/shared/ui";
@@ -32,10 +32,11 @@ export function RequestList({ classNames }: RequestListProps) {
 
   return (
     <ul className={s.list}>
-      {query.data.map(({ id, city, message }) => (
+      {query.data.map(({ id, city, message, status }) => (
         <li key={id} className={s.row}>
           <span>{message}</span>
           <span className={s.city}>{city}</span>
+          <span className={s.status}>{t(requestStatusKey(status), { ns: "terms" })}</span>
         </li>
       ))}
     </ul>

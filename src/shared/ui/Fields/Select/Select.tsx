@@ -17,12 +17,9 @@ export function Select({
 }: SelectProps) {
   const field = { label, error, hint, reserveMessage, id, classNames, invalid, describedBy };
   return (
-    <Field {...field}>
+    <Field {...field} endIcon={ChevronDown}>
       {(attributes, classes) => (
-        <div className={classes.wrapper}>
-          <select {...attributes} {...props} className={clsx(classes.control, className)} />
-          <ChevronDown className={classes.icon} aria-hidden="true" />
-        </div>
+        <select {...attributes} {...props} className={clsx(classes.control, className)} />
       )}
     </Field>
   );

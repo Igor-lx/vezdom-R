@@ -13,6 +13,15 @@ import type { CreateRequest } from "./types";
 
 export { ApiError } from "./http";
 
+function requestBody(body: CreateRequest) {
+  if (!("photo" in body)) return body;
+  const { photo, ...fields } = body;
+  const data = new FormData();
+  data.set("request", JSON.stringify(fields));
+  if (photo) data.set("photo", photo);
+  return data;
+}
+
 function logoutAt(path: string) {
   return (revision: number) =>
     request(path, logoutSchema, undefined, { session_revision: revision });
@@ -42,7 +51,7 @@ export const api = {
   requests: (country: Country, signal?: AbortSignal) =>
     request(apiEndpoints.requests + "?country=" + country, requestsSchema, signal),
   createRequest: (body: CreateRequest) =>
-    request(apiEndpoints.createRequest, createdRequestSchema, undefined, body),
+    request(apiEndpoints.createRequest, createdRequestSchema, undefined, requestBody(body)),
   companies: (country: Country, signal?: AbortSignal) =>
     request(apiEndpoints.companies + "?country=" + country, companiesSchema, signal),
   bookings: (country: Country, signal?: AbortSignal) =>

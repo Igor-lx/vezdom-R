@@ -27,7 +27,7 @@ import type {
   SessionControlProps,
 } from "./types";
 import { useLogout } from "./useLogout";
-import { useSessionFocus } from "./useSessionFocus";
+import { useActionFocus } from "@/shared/focus";
 
 // This scope mounts before the lazy form. Only an open/pending dialog observes navigation.
 function PageAccessDialog({
@@ -76,7 +76,7 @@ export function SessionControl({ classNames, children, dialog }: SessionControlP
   const active = state.status === "ready" ? state.value : null;
   const { mutate, isPending, isError } = useLogout(active);
   const [mode, setMode] = useState<DialogMode>(null);
-  const { actionRef, requestFocus } = useSessionFocus(
+  const { actionRef, requestFocus } = useActionFocus(
     mode !== null || state.status === "loading" || isPending,
   );
 

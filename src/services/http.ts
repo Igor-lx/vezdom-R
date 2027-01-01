@@ -27,8 +27,11 @@ export async function request<T>(
       ? {}
       : {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-VEZDOM-Request": "1" },
-          body: JSON.stringify(body),
+          headers: {
+            "X-VEZDOM-Request": "1",
+            ...(body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+          },
+          body: body instanceof FormData ? body : JSON.stringify(body),
         }),
   });
   if (!response.ok) throw new ApiError(response.status);

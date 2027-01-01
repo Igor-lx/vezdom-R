@@ -1,0 +1,35 @@
+@layer vezdom.site {
+  .root {
+    --currency-width: 5.375rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--currency-width);
+    grid-template-rows: auto auto;
+    column-gap: var(--space-3);
+    min-width: 0;
+    // Keep controls level when the budget label wraps on a phone.
+    > div {
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+    }
+    label {
+      align-self: end;
+    }
+    &:has([role="alert"]) {
+      grid-template-rows: auto auto auto;
+    }
+  }
+  .currency {
+    --field-icon-space: var(--space-6);
+    cursor: pointer;
+    + svg {
+      transition: transform var(--motion);
+    }
+  }
+  select.currency:open + svg {
+    transform: translateY(-50%) rotate(180deg);
+  }
+  input.currency:enabled:active + svg {
+    transform: translateY(-50%) rotate(180deg);
+    transition: none;
+  }
+}

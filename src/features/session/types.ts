@@ -20,6 +20,7 @@ export type GuestAccess =
   (Record<RegistrationIntent, GuestControls> & { onRequest: VoidFunction }) | null;
 export type AccessPromptProps = StyleProps<"access" | "accessLink"> & {
   intent: RegistrationIntent;
+  reserveSpace?: boolean;
 };
 export type ProviderButtonProps = Pick<ButtonProps, "className" | "classNames"> & {
   showFailure?: boolean;

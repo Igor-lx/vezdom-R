@@ -234,7 +234,11 @@ test("the customer cabinet opens the shared request form on its own private page
   await expect(page).toHaveURL("/serbia/ru/account/request");
   await expect(action).toHaveCount(0);
   await expect(page.locator("main h1")).toHaveText("Оформить заявку");
-  await expect(page.getByRole("region", { name: "Оформить заявку" })).toContainText("Форма заявки");
+  await expect(
+    page
+      .getByRole("form", { name: "Форма заявки" })
+      .getByRole("button", { name: "Отправить", exact: true }),
+  ).toBeEnabled();
   await expect(page.locator("#questions, #services")).toHaveCount(0);
   await expect(page.getByRole("main").getByRole("link", { name: "Главная" })).toHaveAttribute(
     "href",
