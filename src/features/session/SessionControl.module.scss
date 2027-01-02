@@ -88,10 +88,11 @@
   .signIn {
     --access-methods-gap: 42px; // Заголовок «Вход» → способы входа.
   }
-  @media (max-height: 740px) {
+  // На невысоких экранах сохраняем нижнее поле регистрации за счёт интервалов у согласия.
+  @media (max-height: 780px) {
     .dialog {
       --agreement-gap: var(--space-5);
-      --role-agreement-extra: var(--space-3);
+      --role-agreement-extra: var(--space-2);
     }
   }
   @media (max-width: 420px) and (max-height: 740px) {

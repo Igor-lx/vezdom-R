@@ -185,8 +185,13 @@ test("the market sets the currency without reinterpreting a typed amount", async
   const header = page.getByRole("banner");
   const currency = task.locator("[name=currency]");
   const budget = task.locator("[name=budget]");
+  const fieldFonts = () =>
+    task
+      .locator("[name=timing], [name=budget], [name=currency], [name=payment]")
+      .evaluateAll((fields) => fields.map((field) => getComputedStyle(field).font));
   await task.locator("summary").click();
   await expect(currency).toHaveValue("EUR");
+  expect(new Set(await fieldFonts()).size).toBe(1);
   const arrow = task.locator("[name=currency] + svg");
   await expect(arrow).toBeVisible();
   await expect(currency).toHaveCSS(
@@ -208,6 +213,7 @@ test("the market sets the currency without reinterpreting a typed amount", async
   await header.getByRole("button", { name: "Страна Черногория" }).click();
   await header.getByRole("link", { name: "Сербия" }).click();
   await expect(currency.locator("option")).toHaveText(["RSD", "EUR"]);
+  expect(new Set(await fieldFonts()).size).toBe(1);
   await expect(arrow).toBeVisible();
   expect(await currency.evaluate((el) => el.getBoundingClientRect().width)).toBe(fixedWidth);
   await expect(currency).toHaveValue("EUR");
