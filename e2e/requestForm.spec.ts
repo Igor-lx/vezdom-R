@@ -185,13 +185,22 @@ test("the market sets the currency without reinterpreting a typed amount", async
   const header = page.getByRole("banner");
   const currency = task.locator("[name=currency]");
   const budget = task.locator("[name=budget]");
-  const fieldFonts = () =>
-    task
-      .locator("[name=timing], [name=budget], [name=currency], [name=payment]")
+  async function checkFieldFonts() {
+    const fonts = await task
+      .locator("[name=timing], [name=budget], [name=payment]")
       .evaluateAll((fields) => fields.map((field) => getComputedStyle(field).font));
+    expect(new Set(fonts).size).toBe(1);
+    const reference = await budget.evaluate((field) => {
+      const { fontFamily, fontWeight, fontSize } = getComputedStyle(field);
+      return { fontFamily, fontWeight, size: parseFloat(fontSize) };
+    });
+    await expect(currency).toHaveCSS("font-family", reference.fontFamily);
+    await expect(currency).toHaveCSS("font-weight", reference.fontWeight);
+    await expect(currency).toHaveCSS("font-size", `${reference.size - 1}px`);
+  }
   await task.locator("summary").click();
   await expect(currency).toHaveValue("EUR");
-  expect(new Set(await fieldFonts()).size).toBe(1);
+  await checkFieldFonts();
   const arrow = task.locator("[name=currency] + svg");
   await expect(arrow).toBeVisible();
   await expect(currency).toHaveCSS(
@@ -213,7 +222,7 @@ test("the market sets the currency without reinterpreting a typed amount", async
   await header.getByRole("button", { name: "Страна Черногория" }).click();
   await header.getByRole("link", { name: "Сербия" }).click();
   await expect(currency.locator("option")).toHaveText(["RSD", "EUR"]);
-  expect(new Set(await fieldFonts()).size).toBe(1);
+  await checkFieldFonts();
   await expect(arrow).toBeVisible();
   expect(await currency.evaluate((el) => el.getBoundingClientRect().width)).toBe(fixedWidth);
   await expect(currency).toHaveValue("EUR");
@@ -249,6 +258,11 @@ test("Serbian currency is optional without an amount and budget errors reopen th
   await submit(page).click();
   await expect(budget).toBeFocused();
   await expect(task.getByRole("alert")).toBeVisible();
+  const tops = await task
+    .locator("[name=timing], [name=budget], [name=currency]")
+    .evaluateAll((fields) => fields.map((field) => Math.round(field.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(3);
+  expect(new Set(tops).size).toBe(1);
   await budget.fill("");
   await expect(task.getByRole("alert")).toHaveCount(0);
   await expect(currency).toHaveJSProperty("required", false);

@@ -1,0 +1,16 @@
+@mixin button($size: var(--space-6)) {
+  inline-size: $size;
+  min-height: $size;
+  padding: 0;
+  color: var(--muted);
+  svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+  @media (hover: hover) {
+    &:enabled:hover {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+  }
+}

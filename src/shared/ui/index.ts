@@ -1,5 +1,6 @@
 export * from "./Button";
 export * from "./Fields";
+export * from "./DateRangePicker";
 export * from "./Dropdown";
 export * from "./Link";
 export * from "./NavLinks";

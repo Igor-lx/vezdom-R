@@ -11,6 +11,7 @@ export function Field({
   reserveMessage,
   classNames,
   endIcon: EndIcon,
+  endAction,
   children,
   invalid,
   describedBy,
@@ -34,10 +35,14 @@ export function Field({
       <label className={classes.label} htmlFor={controlId}>
         {label}
       </label>
-      {EndIcon ? (
+      {EndIcon || endAction ? (
         <div className={classes.wrapper}>
           {control}
-          <EndIcon className={classes.icon} aria-hidden="true" />
+          {EndIcon ? (
+            <EndIcon className={classes.icon} aria-hidden="true" />
+          ) : (
+            <div className={classes.action}>{endAction}</div>
+          )}
         </div>
       ) : (
         control

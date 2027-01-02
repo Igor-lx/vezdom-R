@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { paymentOptions, requestLimits } from "@/shared/config/runtime/request";
+import { paymentOptions } from "@/shared/config/runtime/request";
 import { useStyleMap } from "@/shared/styles";
-import { Accordion, Input, Select } from "@/shared/ui";
+import { Accordion, Select } from "@/shared/ui";
 import { BudgetFields } from "./BudgetFields";
+import { TimingField } from "./TimingField";
 import type { PreferencesProps } from "./types";
 import styles from "./Preferences.module.scss";
 
@@ -22,12 +23,7 @@ export function Preferences({ register, control, ref, children, classNames }: Pr
       content: (
         <>
           <div className={s.pair}>
-            <Input
-              {...register("timing")}
-              label={t("request.timing")}
-              maxLength={requestLimits.timing}
-              placeholder={t("request.period")}
-            />
+            <TimingField control={control} />
             <BudgetFields register={register} control={control} />
           </div>
           <Select {...register("payment")} label={t("request.payment")}>

@@ -2,6 +2,7 @@ import type { Control, UseFormRegister, UseFormSetValue } from "react-hook-form"
 import type { CustomerRequest } from "@/services/types";
 import type { Currency } from "@/shared/config/types";
 import type { StyleProps } from "@/shared/styles";
+import type { InputProps } from "@/shared/ui";
 import type { useRequestForm } from "./useRequestForm";
 import type { ReactNode, Ref } from "react";
 
@@ -39,6 +40,7 @@ export type PreferencesProps = StyleProps<
 };
 export type BudgetFieldsProps = Pick<PreferencesProps, "control" | "register"> &
   StyleProps<"root" | "currency">;
+export type TimingFieldProps = Pick<PreferencesProps, "control"> & Pick<InputProps, "classNames">;
 export type TaskPhotoProps = StyleProps<
   "root" | "picker" | "caption" | "thumb" | "remove" | "note" | "error"
 > & {

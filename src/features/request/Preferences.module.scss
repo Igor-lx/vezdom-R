@@ -29,7 +29,22 @@
   .pair {
     align-items: start;
     @container (width >= 35rem) {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      // Оба года и кнопка календаря должны помещаться в поле одновременно.
+      grid-template-columns: minmax(15.5rem, 2fr) minmax(0, 3fr);
+      grid-template-rows: auto auto;
+      row-gap: 0;
+      &:has([role="alert"]) {
+        grid-template-rows: auto auto auto;
+      }
+      > div {
+        align-self: stretch;
+        grid-row: 1 / -1;
+        grid-template-rows: subgrid;
+      }
+      > div > label {
+        align-self: end;
+        text-wrap: balance;
+      }
     }
   }
 }

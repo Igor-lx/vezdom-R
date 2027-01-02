@@ -1,0 +1,261 @@
+@use "../../styles/clearAction";
+
+@layer vezdom.ui {
+  .trigger {
+    width: var(--control-sm);
+    min-height: var(--control-sm);
+    padding: 0;
+  }
+  .panel {
+    --calendar-gap: var(--space-2);
+    --calendar-inset: calc(var(--space-4) + var(--space-1));
+    --calendar-day: 2.25rem;
+    // Отступ текста от левого края поля и сужение списка с каждой стороны.
+    --month-text-inset: var(--space-4);
+    --month-picker-inset: var(--space-1);
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    width: min(42rem, 100% - 2 * var(--calendar-gap));
+    max-height: calc(100dvh - 2 * var(--calendar-gap));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-raised);
+    color: var(--ink);
+    font: var(--regular) var(--text-size) / var(--control-leading) var(--font-body);
+    font-variant-numeric: tabular-nums;
+    &:empty {
+      visibility: hidden;
+    }
+  }
+  .months {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .month {
+    display: grid;
+    // Keep the action aligned even when the two months have different week counts.
+    grid-template-rows: auto auto 1fr var(--space-6);
+    padding: var(--calendar-inset) var(--calendar-inset) var(--space-3);
+    min-width: 0;
+    & + & {
+      border-inline-start: 1px solid var(--line);
+    }
+    table {
+      align-self: start;
+      width: 100%;
+      table-layout: fixed;
+      border-spacing: 0 var(--space-1);
+    }
+    th {
+      height: var(--space-6);
+      font-size: var(--caption-size);
+      font-weight: var(--medium);
+      text-transform: capitalize;
+      color: var(--muted);
+    }
+    td {
+      text-align: center;
+      padding: 0;
+      font-size: var(--label-size);
+      &[data-between] {
+        background: var(--wash);
+      }
+      > span {
+        color: color-mix(in srgb, var(--muted) 48%, var(--surface));
+      }
+    }
+  }
+  .heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto calc(var(--caption-sm-size) * var(--control-leading));
+    align-items: baseline;
+    gap: var(--space-1);
+    color: var(--primary);
+    font-size: var(--text-size);
+    font-weight: var(--strong);
+  }
+  .subtitle {
+    font-size: var(--label-size);
+    font-weight: var(--regular);
+    color: var(--muted);
+  }
+  .optional {
+    grid-area: 2 / 1 / 3 / -1;
+    font-size: var(--caption-sm-size);
+    font-weight: var(--regular);
+    color: var(--muted);
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block: var(--space-3);
+  }
+  .monthSelect {
+    label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    select {
+      --field-icon-space: var(--space-6);
+      min-height: var(--space-6);
+      padding-block: var(--space-1);
+      padding-inline-start: var(--month-text-inset);
+      font-size: var(--button-sm-size);
+      text-transform: capitalize;
+      text-align: start;
+      text-align-last: start;
+      font-weight: var(--medium);
+      background: var(--wash);
+      border-color: transparent;
+      &:disabled {
+        background: var(--paper);
+      }
+      option {
+        text-align: start;
+        padding-inline-start: var(--month-text-inset);
+      }
+    }
+    @supports (appearance: base-select) and (width: anchor-size(width)) {
+      select,
+      select::picker(select) {
+        appearance: base-select;
+      }
+      select::picker-icon,
+      option::checkmark {
+        display: none;
+      }
+      select::picker(select) {
+        margin-inline: var(--month-picker-inset);
+        margin-block: var(--space-1);
+        min-inline-size: 0;
+        inline-size: calc(anchor-size(width) - 2 * var(--month-picker-inset));
+        max-block-size: min(18rem, 42dvh);
+        padding-block: var(--space-1);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-raised);
+        background: var(--surface);
+        overscroll-behavior: contain;
+      }
+      select option {
+        padding-block: var(--space-2);
+        padding-inline-start: calc(var(--month-text-inset) - var(--month-picker-inset));
+        font: inherit;
+        font-weight: var(--regular);
+        &:checked {
+          background: var(--wash);
+          font-weight: var(--medium);
+        }
+        &:enabled:is(:hover, :focus-visible) {
+          background: var(--line);
+        }
+      }
+    }
+  }
+  .arrow,
+  .day {
+    padding: 0;
+    width: var(--space-6);
+    min-height: var(--space-6);
+  }
+  .day {
+    width: min(100%, var(--calendar-day));
+    min-height: var(--calendar-day);
+    font-size: inherit;
+    font-weight: var(--regular);
+    &[aria-current="date"] {
+      border-color: var(--rule);
+    }
+  }
+  .clear {
+    justify-self: end;
+    min-height: var(--space-6);
+    padding: 0 var(--space-1);
+    font-size: var(--label-size);
+    font-weight: var(--regular);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    background: var(--surface);
+    padding: var(--space-4) var(--calendar-inset);
+    border-top: 1px solid var(--line);
+    button {
+      font-weight: var(--medium);
+    }
+  }
+  @media (max-width: 40rem) {
+    .panel {
+      --calendar-inset: clamp(var(--space-3), 4vw, var(--space-4));
+      width: min(23rem, 100% - 2 * var(--calendar-gap));
+      scroll-padding-block-end: calc(var(--control-sm) + 2 * var(--space-3));
+    }
+    .months {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .month + .month {
+      border-inline-start: none;
+      border-top: 1px solid var(--line);
+    }
+    .footer {
+      padding: var(--space-3) var(--calendar-inset);
+      gap: var(--space-2);
+      button {
+        padding-inline: var(--space-2);
+      }
+    }
+  }
+}
+@layer vezdom.states {
+  .footer .clearRange {
+    @include clearAction.button;
+    margin-inline-end: auto;
+    background: var(--wash);
+    border-color: var(--line);
+  }
+  .panel :is(.arrow, .day):disabled {
+    color: color-mix(in srgb, var(--muted) 65%, var(--surface));
+    background: transparent;
+    border-color: transparent;
+  }
+  @media (hover: hover) {
+    :is(.trigger, .arrow, .day):enabled:hover {
+      background: var(--wash);
+      text-decoration: none;
+    }
+  }
+  .panel .day[data-boundary][aria-pressed="false"] {
+    color: var(--primary);
+    background: var(--wash);
+    border-color: var(--rule);
+  }
+  .day[aria-pressed="true"]:enabled {
+    color: var(--on-primary);
+    background: var(--primary);
+    border-color: var(--primary);
+    font-weight: var(--strong);
+  }
+  @media (forced-colors: active) {
+    .day[aria-pressed="true"]:enabled {
+      outline: 2px solid Highlight;
+    }
+  }
+}

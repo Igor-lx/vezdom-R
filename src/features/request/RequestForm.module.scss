@@ -1,3 +1,5 @@
+@use "../../shared/styles/clearAction";
+
 @layer vezdom.site {
   .root {
     // Поправки к верхнему и нижнему полям. Плюс увеличивает, минус уменьшает.
@@ -49,23 +51,10 @@
     }
   }
   .clear {
+    @include clearAction.button(var(--clear-size));
     position: absolute;
     inset-block-start: var(--clear-inset);
     inset-inline-end: var(--clear-inset);
-    inline-size: var(--clear-size);
-    min-height: var(--clear-size);
-    padding: 0;
-    color: var(--muted);
-    svg {
-      width: var(--icon-sm);
-      height: var(--icon-sm);
-    }
-    @media (hover: hover) {
-      &:enabled:hover {
-        background: var(--error-bg);
-        color: var(--error);
-      }
-    }
   }
   .contacts {
     display: grid;

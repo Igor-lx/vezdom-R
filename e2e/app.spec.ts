@@ -100,6 +100,18 @@ test("the first access dialog waits for its whole form before opening", async ({
   await expect(trigger).toBeFocused();
 });
 
+test("clicking menu padding keeps focus in the dropdown until Escape", async ({ page }) => {
+  await page.goto("/montenegro/ru");
+  const trigger = page.getByRole("button", { name: "Страна Черногория" });
+  await trigger.click();
+  const options = page.getByRole("banner").getByRole("link", { name: "Сербия" }).locator("..");
+  await options.click({ position: { x: 12, y: 3 } });
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+});
+
 test("the request prompt opens the shared dialogs and follows the session", async ({ page }) => {
   const url = "/montenegro/ru#request";
   await page.goto(url);

@@ -46,11 +46,12 @@ export function Dropdown({
       <div
         id={id}
         className={classes.options}
+        tabIndex={-1}
         hidden={!open}
         onClick={(event) => {
           if (!(event.target instanceof Element)) return;
           const action = event.target.closest("button,a");
-          if (action && action.getAttribute("aria-disabled") !== "true") close();
+          if (action && !action.matches(':disabled, [aria-disabled="true"]')) close();
         }}
       >
         {children}

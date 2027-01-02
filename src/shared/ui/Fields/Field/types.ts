@@ -14,8 +14,11 @@ type Attributes = {
   "aria-describedby": string | undefined;
 };
 
-export type FrameProps = FieldProps<"wrapper" | "icon" | "area"> & {
+export type FieldEnd =
+  { endIcon?: LucideIcon; endAction?: never } | { endIcon?: never; endAction?: ReactNode };
+export type FrameProps = FieldProps<"wrapper" | "icon" | "area" | "action"> & {
   endIcon?: LucideIcon;
+  endAction?: ReactNode;
   id?: string;
   describedBy?: string;
   invalid?: AriaAttributes["aria-invalid"];

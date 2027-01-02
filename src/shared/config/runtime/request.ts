@@ -6,6 +6,7 @@ export const requestLimits = {
   name: 100,
   contact: 180,
   timing: 160,
+  calendarMonthsAhead: 12, // Текущий месяц показывается дополнительно.
   budget: 100,
 } as const;
 

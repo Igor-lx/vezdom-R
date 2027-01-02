@@ -46,12 +46,22 @@
   .wrapper {
     position: relative;
     min-width: 0;
-    select {
+    > select {
       appearance: none;
       text-overflow: ellipsis;
     }
-    .control {
+    > .control {
       padding-inline-end: var(--field-icon-space, 42px);
+    }
+    &:has(> .action) > .control {
+      padding-inline-end: calc(var(--control-sm) + var(--space-1));
+    }
+    .action {
+      position: absolute;
+      inset-inline-end: var(--space-1);
+      inset-block: 0;
+      display: grid;
+      align-items: center;
     }
     .icon {
       position: absolute;

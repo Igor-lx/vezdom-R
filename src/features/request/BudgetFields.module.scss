@@ -1,6 +1,10 @@
 @layer vezdom.site {
   .root {
-    --currency-width: 5.375rem;
+    // ADR (принято): прописные коды EUR/RSD визуально крупнее соседних значений.
+    // Только для кода валюты в заявке (Input и Select) сохраняем разницу −1px.
+    // Подпись и остальные поля остаются штатными. Проверка — e2e/requestForm.spec.ts.
+    --currency-width: 5.125rem;
+    --currency-font-size: calc(var(--text-size) - 1px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--currency-width);
     grid-template-rows: auto auto;
@@ -14,12 +18,14 @@
     label {
       align-self: end;
     }
-    &:has([role="alert"]) {
+    // On wide forms the parent subgrid owns all rows, including the error row.
+    &:where(:has([role="alert"])) {
       grid-template-rows: auto auto auto;
     }
   }
   .currency {
     --field-icon-space: var(--space-6);
+    font-size: var(--currency-font-size);
     cursor: pointer;
     + svg {
       transition: transform var(--motion);
